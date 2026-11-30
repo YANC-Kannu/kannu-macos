@@ -26,6 +26,8 @@ import XCTest
 /// - the tokens keep the values the Timer and Usage tabs measure, so a tab that joins them matches
 ///   those two;
 /// - the Agents tab draws text through the token sizes only, with no size written in place;
+/// - the Notes view's lists do too: the only sizes written in place are the editor's, counted here,
+///   so a new one in a list fails;
 /// - a chat's name takes the width it is given: it is never cut at a number of characters.
 ///
 /// Each scanner has a planted-offender test.
@@ -35,6 +37,11 @@ final class NotchMetricsRulesTests: XCTestCase {
     static let tokensPath = "Kannu/sizing/NotchMetrics.swift"
     static let agentsPath = "Kannu/components/AgentStatus/NotchAgentStatusView.swift"
     static let labelPath = "Kannu/components/AgentStatus/AgentChatNameLabel.swift"
+    static let notesPath = "Kannu/components/Notch/NotchNotesView.swift"
+
+    /// The editor's own sizes in the Notes view: its toolbar, its title and its text.
+    static let notesEditorLiteralSizes = 8
+    static let notesEditorMarker = "struct NoteEditorView"
 
     private static func read(_ path: String) throws -> String {
         try String(contentsOf: Lexer.repoRoot.appendingPathComponent(path), encoding: .utf8)
@@ -59,6 +66,15 @@ final class NotchMetricsRulesTests: XCTestCase {
     func testTheAgentsTabDrawsTextAtTokenSizesOnly() throws {
         XCTAssertEqual(Self.literalSizes(in: try Self.read(Self.agentsPath)), [],
                        "The Agents tab writes a text size in place. Use a NotchMetrics size (docs/NOTCH-DESIGN.md, \"Tokens\").")
+    }
+
+    func testTheNotesListsDrawTextAtTokenSizesOnly() throws {
+        let notes = try Self.read(Self.notesPath)
+        let marker = try XCTUnwrap(notes.range(of: Self.notesEditorMarker), "The Notes editor was not found — update this test.")
+        XCTAssertEqual(Self.literalSizes(in: String(notes[..<marker.lowerBound])), [],
+                       "A Notes or Clipboard list writes a text size in place. Use a NotchMetrics size.")
+        XCTAssertEqual(Self.literalSizes(in: String(notes[marker.lowerBound...])).count, Self.notesEditorLiteralSizes,
+                       "The Notes editor's own sizes changed. If that was meant, change the count here.")
     }
 
     func testAChatNameIsNeverCutAtANumberOfCharacters() throws {

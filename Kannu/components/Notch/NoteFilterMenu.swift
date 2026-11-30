@@ -43,6 +43,10 @@ struct NoteFilterMenu: View {
     @Binding var tag: String
     @Binding var colorIndex: Int?
     let showAll: () -> Void
+    /// The list's two occasional actions, here rather than resting in the header
+    /// (docs/NOTCH-DESIGN.md, the admission test). Nil leaves the item out.
+    var createFromClipboard: (() -> Void)? = nil
+    var clearNotes: (() -> Void)? = nil
 
     var body: some View {
         Menu {
@@ -69,6 +73,15 @@ struct NoteFilterMenu: View {
             if isNarrowing {
                 Divider()
                 Button(String(localized: "Show all"), action: showAll)
+            }
+            if createFromClipboard != nil || clearNotes != nil {
+                Divider()
+                if let createFromClipboard {
+                    Button(String(localized: "Create from Clipboard"), action: createFromClipboard)
+                }
+                if let clearNotes {
+                    Button(String(localized: "Clear Notes"), action: clearNotes)
+                }
             }
         } label: {
             Image(systemName: "line.3.horizontal.decrease")
