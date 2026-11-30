@@ -4,6 +4,17 @@ Each commit must add one new entry under `## [Unreleased]` before committing.
 
 ## [Unreleased]
 
+### 2026-11-29 - The attention alert is on by default
+- **Developer label:** "lets make the sound for agent notification default"
+- **Agent label:** Claude Code (Fable 5.2) — `attentionAlertEnabled` defaults to true, for everyone who never chose
+- **Changes:**
+  - `attentionAlertEnabled` defaults to true. Only the switch in Brain › Agents ever stores it, so an install that
+    never touched it starts alerting after the update (David's choice), and one that turned it off stays off. The
+    sound stays Glass. Every gate holds: nothing before the Terms and onboarding, a yellow already showing at launch
+    never alerts, one alert per session per episode.
+  - `AttentionAlertRulesTests` pins the new default. The unarchived change `add-attention-alert` says "on by default"
+    in its requirement, with a scenario for an install that switched it off.
+
 ### 2026-11-29 - The notch's Notes are a flat list that opens into a preview
 - **Developer label:** "i dont like how this looks are there other designs possible that is more modern"
 - **Agent label:** Claude Code (Fable 5.2) — a flat Notes list with a click-to-open preview, and the notch's rules applied to its editor and the Clipboard list

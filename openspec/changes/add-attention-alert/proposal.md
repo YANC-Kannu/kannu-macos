@@ -7,7 +7,7 @@ David decided on 16 Nov that 2.0's beta.2 gets a local attention alert: a short 
 when an agent turns yellow, also while the Mac is locked. Yellow only.
 
 ## What Changes
-- A new **attention alert**, off by default. When a visible agent session enters `awaitingInput`, Kannu plays a sound
+- A new **attention alert**, on by default since 2.0.1 (it shipped off in 2.0.0). When a visible agent session enters `awaitingInput`, Kannu plays a sound
   and runs one shimmer across the notch. The sound is None (shimmer only), Kannu alarm (the timer's `timer.mp3`, played
   once and faded out as the flash ends) or one of the 14 macOS system sounds; Glass is the default.
 - **One alert per session per yellow episode.** A session that stays yellow never alerts again. Leaving yellow and

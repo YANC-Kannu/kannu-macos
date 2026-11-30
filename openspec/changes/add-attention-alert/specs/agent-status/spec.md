@@ -1,14 +1,19 @@
 ## ADDED Requirements
 
-### Requirement: The attention alert is off by default
-Kannu SHALL ship the attention alert switched off (`Defaults[.attentionAlertEnabled]`, default `false`). Brain › Agents
+### Requirement: The attention alert is on by default
+Kannu SHALL ship the attention alert switched on (`Defaults[.attentionAlertEnabled]`, default `true`), for a new install
+and for an install that never chose. An install that switched it off SHALL stay off. Brain › Agents
 SHALL offer a switch for it, a sound picker (`Defaults[.attentionAlertSound]`) and a button that previews the chosen
 sound. The picker SHALL list None, then Kannu alarm (the timer's bundled `timer.mp3`), then the 14 macOS system sounds by
 name, with Glass as the default. A saved system sound's stored value SHALL keep loading. The preview button SHALL be
 disabled while None is chosen. Settings search SHALL land on the switch's row.
 
-#### Scenario: A fresh install stays quiet
+#### Scenario: A fresh install alerts
 - **WHEN** a new user finishes onboarding and an agent turns yellow
+- **THEN** Kannu plays Glass and runs the shimmer
+
+#### Scenario: An install that switched it off
+- **WHEN** a user who turned the alert off updates Kannu and an agent turns yellow
 - **THEN** Kannu plays no sound and runs no shimmer
 
 #### Scenario: Previewing a sound

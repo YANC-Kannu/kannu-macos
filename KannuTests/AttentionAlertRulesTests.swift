@@ -18,7 +18,7 @@
 
 import XCTest
 
-/// The attention alert's wiring, which is AppKit and SwiftUI, so its text is read: off by default,
+/// The attention alert's wiring, which is AppKit and SwiftUI, so its text is read: on by default,
 /// started only by the bridge inside `continueLaunch()`, gated on the Terms and onboarding, drawn on
 /// the notch and on the lock-screen pill, a shimmer that ends by itself, and Reduce Motion's glow.
 /// `AttentionAlertTests` pins the rules themselves.
@@ -66,11 +66,13 @@ final class AttentionAlertRulesTests: XCTestCase {
         return result
     }
 
-    // MARK: - Off by default
+    // MARK: - On by default
 
-    func testTheAlertIsOffByDefault() throws {
+    /// On since 2.0.1 (David, 2026-11-29: "lets make the sound for agent notification default"), for
+    /// everyone who never chose: nothing but the switch ever stores the key. The gates below still hold.
+    func testTheAlertIsOnByDefault() throws {
         let constants = try Self.source("Kannu/models/Constants.swift")
-        XCTAssertTrue(constants.contains(#"static let attentionAlertEnabled = Key<Bool>("attentionAlertEnabled", default: false)"#))
+        XCTAssertTrue(constants.contains(#"static let attentionAlertEnabled = Key<Bool>("attentionAlertEnabled", default: true)"#))
     }
 
     // MARK: - Nothing before the Terms and onboarding
