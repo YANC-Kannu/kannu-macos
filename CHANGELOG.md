@@ -4,6 +4,37 @@ Each commit must add one new entry under `## [Unreleased]` before committing.
 
 ## [Unreleased]
 
+### 2026-11-29 - The Timer tab's tasks are cards like its presets
+- **Developer label:** "can this tasks view look more like the preset view in design"
+- **Agent label:** Claude Code (Fable 5.2) — three full-notch mockups, David picked the one that keeps the list, and the card was built from it
+- **Changes:**
+  - A task's row on the Timer tab's Tasks page is a card drawn as a preset's is: a 24 pt disc in the task's colour
+    (`TaskColorDisc`, new), the title in that colour over the caption and tags, and Start timing on a small neutral
+    circle. The card's fill is neutral with no outline; the tinted glass and its tinted edge are gone from these rows.
+  - On a local task the disc is the done tick: `TaskDoneTick` takes an optional `disc:` and then draws the disc with
+    its check on top, faint under the pointer and whole once ticked. The separate tick beside play is gone, so the
+    title keeps its width. The popover's and Brain's ticks are unchanged.
+  - A card is 42 pt (`sideTaskRowHeight`, was 36): two whole cards and most of a third in the 122 pt page, and two
+    whole cards under the search field. Linked merge request rows keep 36 pt through `sideLinkRowHeight`.
+  - Tests: `TaskColorRulesTests` reads the card for the disc, the title's colour and no tinted glass, with planted
+    offenders; `TimerComposerMetricsTests` measures the card, its disc and its two lines.
+  - docs/NOTCH-DESIGN.md, rule 7's open exception says what the cards are now. OpenSpec change
+    `update-timer-tab-hierarchy`: the requirement gains the card and three scenarios.
+
+### 2026-11-29 - The Timer tab drops what says nothing and keeps one filled control
+- **Developer label:** "how do we manage clutter, what could we bring in to tackle that"
+- **Agent label:** Claude Code (Fable 5.2) — the notch's rules applied to the idle Timer tab, with no control removed
+- **Changes:**
+  - `TaskTimeMath.caption(tracked:estimate:)` is nil with no estimate and under a minute tracked. The Timer tab's
+    rows, the Tasks popover's rows and Now card, the typed search and Brain's task summary all ask it, so none shows
+    "No estimate" or "0m tracked". They used to decide three ways (always, over zero, a minute or more).
+  - The Timer tab's task rows and task card draw a scrim behind their glass, as the Notes cards do. Over a skin it is
+    dark under light text and light under dark text.
+  - Start is the tab's one filled control. Reset is a plain icon-only button with its name as tooltip and label; the
+    rail's icons and the New Task button have no fill at rest, and a rail icon still fills while open.
+  - docs/NOTCH-DESIGN.md: the three exceptions this closes leave the table. OpenSpec change
+    `update-timer-tab-hierarchy`: one ADDED requirement on `notch`. The snapshot boards it lists are not built yet.
+
 ### 2026-11-29 - Design rules for the whole notch, and a count that notices a new control
 - **Developer label:** "how do we manage clutter, what could we bring in to tackle that"
 - **Agent label:** Claude Code (Fable 5.2) — notch design rules, a ledger of control sites, and a rules test that reads it

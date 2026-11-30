@@ -80,6 +80,24 @@ struct TaskGlassBackground: View {
     }
 }
 
+/// A task's colour as the disc that leads its card on the timer tab's Tasks page, drawn as a
+/// preset's is: the colour as a gradient inside a thin ring. Glass is a quiet disc of the notch's
+/// own foreground, so every card leads with the same shape. Decorative on its own; on a local task
+/// `TaskDoneTick` draws it as its label and says what a click does.
+struct TaskColorDisc: View {
+    @Environment(\.notchForeground) private var notchForeground
+    let color: TaskColor
+    var size: CGFloat = 24
+
+    var body: some View {
+        Circle()
+            .fill(color.tint.map { AnyShapeStyle($0.gradient) } ?? AnyShapeStyle(notchForeground.opacity(0.12)))
+            .overlay(Circle().strokeBorder(notchForeground.opacity(0.3), lineWidth: TaskColorMetrics.strokeWidth))
+            .frame(width: size, height: size)
+            .accessibilityHidden(true)
+    }
+}
+
 /// A task's colour as a small dot before its title. Glass draws nothing — the plain look rows had
 /// before colours — but keeps the frame, so the column still lines up. Decorative: the first tag it
 /// comes from is already in the row's text.

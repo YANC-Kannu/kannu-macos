@@ -18,9 +18,10 @@
 
 import SwiftUI
 
-/// One icon in the timer tab's task rail (search, filter, Refresh, Time to log): the session name
-/// field's look, smaller — a 21 pt square with a dim fill and a 10 pt glyph, brighter while what
-/// it opens is open. Only the look: each caller wraps it in its own button or menu.
+/// One icon in the timer tab's task rail (search, filter, Refresh, Time to log): a plain 10 pt
+/// glyph in a 21 pt square, which fills only while what it opens is open. At rest it has no fill:
+/// Start is the tab's one filled control (docs/NOTCH-DESIGN.md, rule 1). Only the look: each caller
+/// wraps it in its own button or menu.
 struct TimerRailIcon: View {
     @Environment(\.notchForeground) private var notchForeground
     private typealias M = TimerComposerMetrics
@@ -45,6 +46,6 @@ struct RailIconBackground: View {
 
     var body: some View {
         RoundedRectangle(cornerRadius: TimerComposerMetrics.railCornerRadius, style: .continuous)
-            .fill(notchForeground.opacity(isActive ? 0.16 : 0.08))
+            .fill(notchForeground.opacity(isActive ? 0.16 : 0))
     }
 }

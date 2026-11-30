@@ -21,9 +21,13 @@ import XCTest
 /// Where a task's colour shows is view code, so it is read from the source (the
 /// `TimerSideColumnRulesTests` idiom):
 ///
-/// - the notch popover's Up next rows and its Now card, and the timer tab's Tasks page rows, draw
-///   their background through `TaskGlassBackground(color: manager.color(of: task))` — no bare
-///   `Color.white.opacity` fill is left on them, or that row would ignore the task's colour;
+/// - the notch popover's Up next rows and its Now card draw their background through
+///   `TaskGlassBackground(color: manager.color(of: task))` — no bare `Color.white.opacity` fill is
+///   left on them, or that row would ignore the task's colour;
+/// - the timer tab's Tasks page rows are cards like a preset's (David, 2026-11-29): the colour is
+///   a disc before the title (`TaskColorDisc`, or the done tick drawn as one on a local task) and
+///   the title's own colour, on a neutral card — no tinted glass behind it, which would show the
+///   colour a third time;
 /// - Brain's task rows lead with a `TaskColorDot` of the same colour, once a listed task has one;
 /// - `TaskColorViews.swift` never uses `.help(`: its views sit in the notch, where it never renders
 ///   (docs/TOOLTIPS.md);
@@ -64,7 +68,7 @@ final class TaskColorRulesTests: XCTestCase {
 
     func testTheTimerTaskRowsShowTheTaskColour() throws {
         let column = try Self.read(Self.sideColumnPath)
-        XCTAssertEqual(Self.glassProblems(in: column, function: "func row(_ task: TaskItem"), [])
+        XCTAssertEqual(Self.discProblems(in: column, function: "func row(_ task: TaskItem"), [])
     }
 
     func testBrainTaskRowsLeadWithTheTaskColourDot() throws {
@@ -120,6 +124,38 @@ final class TaskColorRulesTests: XCTestCase {
             """
         XCTAssertEqual(Self.glassProblems(in: good, function: "func row(_ task: TaskItem"), [])
         XCTAssertEqual(Self.glassProblems(in: good, function: "func missing("), ["func missing( not found"])
+    }
+
+    func testTheDiscScannerCatchesPlantedOffenders() {
+        let good = """
+            private func row(_ task: TaskItem, tooltipEdge: HoverTooltipEdge) -> some View {
+                let color = manager.color(of: task)
+                return HStack {
+                    if TaskDoneTicks.canTick(task) {
+                        TaskDoneTick(title: task.title, isTicked: false, disc: color, discSize: 24) { }
+                    } else {
+                        TaskColorDisc(color: color, size: 24)
+                    }
+                    Text("a").foregroundStyle(color.tint ?? Color.primary)
+                }
+                .background(RoundedRectangle(cornerRadius: 16).fill(notchForeground.opacity(0.04)))
+            }
+            """
+        let function = "func row(_ task: TaskItem"
+        XCTAssertEqual(Self.discProblems(in: good, function: function), [])
+        XCTAssertEqual(Self.discProblems(in: good.replacingOccurrences(of: "disc: color, ", with: ""), function: function),
+                       ["a local task's tick is not its colour disc"])
+        XCTAssertEqual(Self.discProblems(in: good.replacingOccurrences(of: "TaskColorDisc(color: color, size: 24)", with: "EmptyView()"), function: function),
+                       ["a task that cannot be ticked has no colour disc"])
+        XCTAssertEqual(Self.discProblems(in: good.replacingOccurrences(of: ".foregroundStyle(color.tint ?? Color.primary)", with: ""), function: function),
+                       ["the title is not in the task's colour"])
+        XCTAssertEqual(Self.discProblems(in: good.replacingOccurrences(
+                           of: ".background(RoundedRectangle(cornerRadius: 16).fill(notchForeground.opacity(0.04)))",
+                           with: ".background(TaskGlassBackground(color: manager.color(of: task)))"), function: function),
+                       ["the card keeps a tinted glass behind it: the colour would show three times"])
+        XCTAssertEqual(Self.discProblems(in: good.replacingOccurrences(of: "notchForeground.opacity(0.04)", with: "Color.white.opacity(0.04)"), function: function),
+                       ["func row(_ task: TaskItem keeps a bare .fill(Color.white.opacity("])
+        XCTAssertEqual(Self.discProblems(in: good, function: "func missing("), ["func missing( not found"])
     }
 
     func testTheDotScannerCatchesPlantedOffenders() {
@@ -220,6 +256,24 @@ extension TaskColorRulesTests {
         let expected = base.map { "\(tinted), base: \($0))" } ?? "\(tinted))"
         var problems: [String] = []
         if !body.contains(expected) { problems.append("\(function) does not use \(expected)") }
+        problems += bareFills.filter { body.contains($0) }.map { "\(function) keeps a bare \($0)" }
+        return problems
+    }
+
+    /// What keeps a timer tab task card from showing its colour as a preset's card does: no disc of
+    /// the task's colour (the tick's on a local task, a plain one otherwise), a title that is not
+    /// in it, a tinted glass left behind the card, or a bare white fill.
+    static func discProblems(in source: String, function: String) -> [String] {
+        guard let body = body(of: function, in: source) else { return ["\(function) not found"] }
+        var problems: [String] = []
+        if !(body.contains("let color = manager.color(of: task)") && body.contains("disc: color")) {
+            problems.append("a local task's tick is not its colour disc")
+        }
+        if !body.contains("TaskColorDisc(color: color") { problems.append("a task that cannot be ticked has no colour disc") }
+        if !body.contains(".foregroundStyle(color.tint ?? Color.primary)") { problems.append("the title is not in the task's colour") }
+        if body.contains("TaskGlassBackground(") {
+            problems.append("the card keeps a tinted glass behind it: the colour would show three times")
+        }
         problems += bareFills.filter { body.contains($0) }.map { "\(function) keeps a bare \($0)" }
         return problems
     }

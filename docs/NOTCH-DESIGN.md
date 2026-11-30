@@ -172,7 +172,7 @@ exception is meant.
 | 2 | Delete in red in a note card's hover tray, and a green tick after a copy (`NotchNotesView.swift`) | The Delete shows only on hover, and the tick only for a moment after the copy: each is a state, not a resting control | Standing |
 | 2 | The Stats graphs' series colours (`NotchStatsView.swift`) | A chart tells its series apart by colour | Standing |
 | 4 | The Notes and Clipboard lists sit on one surface in the notch's fill, and the Timer tab's rows and task card have a scrim. The Agents tab's cards sit on a material over a skin, which does the same job. The Usage, Stats and Shelf cards have not been checked | Predates the rule | Open for the three not checked |
-| 7 | The Agents tab's cards and the Timer tab's rows are separate boxes with a fill, and over a skin a stroke (`NotchAgentStatusView.swift`, `TaskColorViews.swift`) | Predates the rule | Open |
+| 7 | The Agents tab's cards are separate boxes with a fill, and over a skin a stroke (`NotchAgentStatusView.swift`). The Timer tab's task cards are separate boxes too, drawn as its preset cards are: a neutral fill and, since 2026-11-29, no stroke. Its task detail card keeps a tinted fill and a stroke (`TimerSideColumn.swift`, `TaskColorViews.swift`) | Predates the rule | Open |
 | 5 | A tag pill that reads only "+N" | The `tags` spec asks for "+N" for the rest, always | Standing until that spec changes |
 
 Reviewed against rules 1 to 5 so far: the Notes list (2026-11-16, and again on 2026-11-29, when it became a flat

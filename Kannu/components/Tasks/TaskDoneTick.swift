@@ -29,6 +29,10 @@ struct TaskDoneTick: View {
     var isEnabled = true
     var size: CGFloat = 13
     var tooltipEdge: HoverTooltipEdge = .above
+    /// The timer tab's task cards: the task's colour disc is the tick (David, 2026-11-29). The
+    /// check shows on the disc under the pointer and stays once ticked. Nil draws the plain circle.
+    var disc: TaskColor?
+    var discSize: CGFloat = 24
     let toggle: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -42,12 +46,16 @@ struct TaskDoneTick: View {
                 withAnimation(.snappy(duration: 0.18), toggle)
             }
         } label: {
-            Image(systemName: symbol)
-                .font(.system(size: size, weight: .regular))
-                .foregroundStyle(isTicked ? Color.primary : Color.secondary)
-                .contentTransition(.symbolEffect(.replace))
-                .padding(4)
-                .contentShape(Circle())
+            if let disc {
+                discLabel(disc)
+            } else {
+                Image(systemName: symbol)
+                    .font(.system(size: size, weight: .regular))
+                    .foregroundStyle(isTicked ? Color.primary : Color.secondary)
+                    .contentTransition(.symbolEffect(.replace))
+                    .padding(4)
+                    .contentShape(Circle())
+            }
         }
         .buttonStyle(.plain)
         .disabled(!isEnabled)
@@ -57,6 +65,21 @@ struct TaskDoneTick: View {
         .accessibilityLabel(Text(verbatim: isTicked
             ? String(localized: "Mark \(title) not done")
             : String(localized: "Mark \(title) done")))
+    }
+
+    /// The disc with its check: faint under the pointer, whole once ticked. Dark on a colour,
+    /// which every preset is light enough to carry; the text's own colour on the quiet glass disc.
+    private func discLabel(_ disc: TaskColor) -> some View {
+        TaskColorDisc(color: disc, size: discSize)
+            .overlay {
+                if isTicked || (isHovered && isEnabled) {
+                    Image(systemName: "checkmark")
+                        .font(.system(size: discSize * 0.45, weight: .bold))
+                        .foregroundStyle(disc.tint == nil ? Color.primary : Color.black.opacity(0.8))
+                        .opacity(isTicked ? 1 : 0.6)
+                }
+            }
+            .contentShape(Circle())
     }
 
     private var symbol: String {

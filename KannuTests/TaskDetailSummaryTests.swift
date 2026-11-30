@@ -223,6 +223,7 @@ final class TaskDetailSummaryTests: XCTestCase {
         XCTAssertEqual(over.overtime, "10m over")
         XCTAssertTrue(over.showsTime)
         XCTAssertFalse(summary(TaskItem(title: "Fresh")).showsTime, "no estimate and nothing tracked: nothing beside Start")
+        XCTAssertFalse(summary(TaskItem(title: "Barely"), tracked: 30).showsTime, "under a minute reads \"0m tracked\"")
         XCTAssertTrue(summary(TaskItem(title: "Tracked"), tracked: 300).showsTime)
         XCTAssertTrue(summary(TaskItem(title: "Estimated", localEstimateSeconds: 3600)).showsTime)
     }

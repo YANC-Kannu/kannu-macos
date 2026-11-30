@@ -133,8 +133,17 @@ enum TimerComposerMetrics {
     /// The column's centre sits over 100 pt in from the notch's side, well clear of its 24 pt
     /// bottom corner radius, so the flat bottom edge is the one that counts.
     static let sidePagerFooterOffset: CGFloat = 14
-    /// One task row: key and title on one line, "42m of 2h" and the tags under it, and ▶.
-    static let sideTaskRowHeight: CGFloat = 36
+    /// One task row, a card like a preset's: the colour disc, the title over "42m of 2h" and the
+    /// tags, and ▶. 42 pt is the tallest card that leaves two whole ones under the search field
+    /// (`sideListHeight`: 122 − 24 − 6 = 92 = 2 × (42 + 4)).
+    static let sideTaskRowHeight: CGFloat = 42
+    /// The disc that leads a task's card: its colour, and on a local task its done tick.
+    static let sideTaskDiscSize: CGFloat = 24
+    /// A task card's corner radius, the preset cards' own.
+    static let sideCardRadius: CGFloat = 16
+    /// A linked merge request's row (`TimerLinkedMRsPage`): two lines and no disc, so it keeps the
+    /// height task rows had before they became cards.
+    static let sideLinkRowHeight: CGFloat = 36
     /// A row's second line, the caption and its tag chips (`TaskTagChips`): one `SideChip` tall (a
     /// 10 pt line and 2 pt above and below) in every row, tags or not, so every title sits on the
     /// same line. With the 12 pt title and the 1 pt between them it fits the row
@@ -161,7 +170,7 @@ enum TimerComposerMetrics {
     /// The shown page's height: the composer's, name field included (`totalHeight(style)`), so the
     /// page — list, card, divider — ends on the line Start and Reset end on; never past the budget
     /// less the bottom inset. The labels live in the footer, so the page starts level with the
-    /// session name field. 122 pt beside the stacked composer: three task rows.
+    /// session name field. 122 pt beside the stacked composer: two task cards and most of a third.
     static func sidePageHeight(budget: CGFloat, style: Style) -> CGFloat {
         max(0, min(budget - sideBottomInset, totalHeight(style)))
     }
