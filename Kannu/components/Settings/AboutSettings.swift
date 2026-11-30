@@ -134,7 +134,7 @@ struct About: View {
             } header: {
                 SettingsSectionHeader("Diagnostics")
             } footer: {
-                SettingsFooter("A freeze leaves no crash report, so Kannu notes what it was doing in ~/Library/Logs/Kannu. Reporting opens a GitHub issue with nothing identifying you, for you to review; Kannu sends nothing itself.")
+                SettingsFooter("A freeze leaves no crash report, so Kannu notes what it was doing in ~/Library/Logs/Kannu. Reporting opens a GitHub issue for you to review; Kannu sends nothing itself.")
             }
         }
         .navigationTitle("About")

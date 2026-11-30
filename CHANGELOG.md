@@ -4,6 +4,17 @@ Each commit must add one new entry under `## [Unreleased]` before committing.
 
 ## [Unreleased]
 
+### 2026-11-29 - A report's footer says only what is true
+- **Developer label:** "nothing identifying you is wrong right, no need to over state"
+- **Agent label:** Claude Code (Fable 5.2) — drop the over-stated privacy claim from the Diagnostics footer and the crash alert
+- **Changes:**
+  - Brain › About › Diagnostics: the footer no longer says a report has "nothing identifying you". The button above
+    it sends the report macOS wrote, which carries the Mac's model code. It now reads "Reporting opens a GitHub issue
+    for you to review; Kannu sends nothing itself."
+  - The crash alert at the next launch loses "with no name and nothing identifying your Mac" for the same reason.
+  - The footer's catalog key moves with its text and keeps its 17 translations, each with that clause taken out. The
+    crash alert's text has no catalog entry, before or after.
+
 ### 2026-11-29 - The attention alert is on by default
 - **Developer label:** "lets make the sound for agent notification default"
 - **Agent label:** Claude Code (Fable 5.2) — `attentionAlertEnabled` defaults to true, for everyone who never chose
