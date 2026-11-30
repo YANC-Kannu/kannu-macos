@@ -42,7 +42,7 @@ final class TimerComposerMetricsTests: XCTestCase {
 
     /// David: the list's bottom lines up with Start and Reset. The page is the composer's own
     /// height (name field included) at every budget, never past the budget less its inset, and
-    /// holds three task rows beside the stacked composer.
+    /// holds two whole task cards and part of a third beside the stacked composer.
     func testThePageEndsWhereTheComposerDoes() {
         for style in [M.Style.manualWithPresets, .ruler] {
             for budget: CGFloat in [M.minimumTabBudget, 160, 200] {
@@ -51,8 +51,10 @@ final class TimerComposerMetricsTests: XCTestCase {
                 XCTAssertLessThanOrEqual(page + M.sideBottomInset, max(budget, M.minimumTabBudget))
             }
         }
-        XCTAssertGreaterThanOrEqual(M.sidePageHeight(budget: M.minimumTabBudget, style: .manualWithPresets),
-                                    M.sideTaskRowsHeight(count: 3), "three task rows beside the stacked composer")
+        let page = M.sidePageHeight(budget: M.minimumTabBudget, style: .manualWithPresets)
+        XCTAssertGreaterThanOrEqual(page, M.sideTaskRowsHeight(count: 2) + M.sideTaskRowHeight / 2,
+                                    "two task cards and at least half of a third beside the stacked composer")
+        XCTAssertLessThan(page, M.sideTaskRowsHeight(count: 3), "a third whole card: this test's own text is out of date")
         XCTAssertGreaterThan(M.sideBottomInset, 0, "the list would touch the labels' line")
     }
 
@@ -181,13 +183,14 @@ final class TimerComposerMetricsTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(M.sideTaskRowHeight, 32, "two lines of text and a ▶ need the room")
     }
 
-    /// Tags beside the caption keep the row 36 pt: a tag chip (`SideChip`: a 10 pt semibold line, 2 pt
-    /// above and below) and the caption (11 pt medium) fit the caption line, and the 12 pt semibold
-    /// title, the 1 pt between and that line fit the row. Measured with the fonts the row draws: Geist for
+    /// A task's card is 42 pt (David, 2026-11-29: cards like the presets'), the tallest that leaves two
+    /// whole cards under the search field; its disc fits it, and so do its two lines of text: a tag
+    /// chip (`SideChip`: a 10 pt semibold line, 2 pt above and below) and the caption (11 pt medium) fit
+    /// the caption line, and the 12 pt semibold title, the 1 pt between and that line fit the card. Measured with the fonts the row draws: Geist for
     /// the title and the caption (`SettingsTheme.font`), the system font for the chip, which keeps it
     /// because Geist's 10 pt line is a point taller (docs/SETTINGS.md, "The notch").
     /// `NotchTagFilterRulesTests` pins those fonts in the sources.
-    func testATagChipKeepsTheTaskRow36Points() throws {
+    func testATaskCardHoldsItsDiscAndItsTwoLines() throws {
         func line(_ size: CGFloat, _ weight: NSFont.Weight) -> CGFloat {
             ceil(NSLayoutManager().defaultLineHeight(for: .systemFont(ofSize: size, weight: weight)))
         }
@@ -196,11 +199,15 @@ final class TimerComposerMetricsTests: XCTestCase {
             let font = try XCTUnwrap(NSFont(name: face, size: size), "\(face) did not load from Kannu/Fonts")
             return ceil(NSLayoutManager().defaultLineHeight(for: font))
         }
-        XCTAssertEqual(M.sideTaskRowHeight, 36)
+        XCTAssertEqual(M.sideTaskRowHeight, 42)
+        XCTAssertLessThanOrEqual(M.sideTaskDiscSize + 2 * 4, M.sideTaskRowHeight, "the disc touches the card's edge")
+        XCTAssertGreaterThanOrEqual(M.sideTaskDiscSize, 22, "the disc is a local task's done tick: it stays easy to hit")
+        XCTAssertLessThanOrEqual(M.sideCardRadius, M.sideTaskRowHeight / 2, "the corners would meet")
+        XCTAssertEqual(M.sideLinkRowHeight, 36, "a linked merge request's row has no disc and keeps the old height")
         XCTAssertLessThanOrEqual(line(10, .semibold) + 2 * 2, M.sideTaskCaptionHeight, "a chip is taller than the caption line")
         XCTAssertLessThanOrEqual(try geistLine(11, "Geist-Medium"), M.sideTaskCaptionHeight)
         XCTAssertLessThanOrEqual(try geistLine(12, "Geist-SemiBold") + 1 + M.sideTaskCaptionHeight, M.sideTaskRowHeight,
-                                 "the title and the caption line overflow the row")
+                                 "the title and the caption line overflow the card")
     }
 
     /// The test target carries none of the app's resources, so the row's Geist faces come from the

@@ -265,7 +265,7 @@ final class NotchTagFilterRulesTests: XCTestCase {
         XCTAssertEqual(Self.chipProblems(column: Self.plant("        .fixedSize()\n", "", in: column), chips: chips),
                        ["the caption's overtime can shorten: it is not a text of its own at its full width"])
         XCTAssertEqual(Self.chipProblems(column: Self.plant("size: 12, weight: .semibold", "size: 13, weight: .semibold", in: column), chips: chips),
-                       ["the row's title font or its 36 pt height changed: TimerComposerMetricsTests measures them"])
+                       ["the row's title font or its height constant changed: TimerComposerMetricsTests measures them"])
         XCTAssertEqual(Self.chipProblems(column: Self.plant(".padding(.vertical, 2)", ".padding(.vertical, 3)", in: column), chips: chips),
                        ["SideChip's font or padding changed: TimerComposerMetricsTests measures them"])
         XCTAssertEqual(Self.chipProblems(column: column, chips: Self.plant("SideChip(\"+\\(tags.count - 1)\")", "", in: chips)),
@@ -393,7 +393,7 @@ final class NotchTagFilterRulesTests: XCTestCase {
             problems.append("the caption's overtime can shorten: it is not a text of its own at its full width")
         }
         if !(row.contains("font: SettingsTheme.font(size: 12, weight: .semibold)") && row.contains(".frame(height: M.sideTaskRowHeight)")) {
-            problems.append("the row's title font or its 36 pt height changed: TimerComposerMetricsTests measures them")
+            problems.append("the row's title font or its height constant changed: TimerComposerMetricsTests measures them")
         }
         let chip = body(of: "struct SideChip: View", in: column) ?? ""
         if !(chip.contains(".font(.system(size: 10, weight: .semibold, design: monospaced ? .monospaced : .default))")
