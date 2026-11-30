@@ -50,7 +50,7 @@ final class AgentHookInstaller: ObservableObject {
     private static let logger = os.Logger(subsystem: "com.kannu.app", category: "AgentHookInstaller")
 
     static let scriptName = AgentHookLayout.scriptName
-    private static let scriptVersionMarker = "KANNU_HOOK_SCRIPT_VERSION=50"
+    private static let scriptVersionMarker = "KANNU_HOOK_SCRIPT_VERSION=51"
 
     private static var home: URL {
         FileManager.default.homeDirectoryForCurrentUser
@@ -280,6 +280,14 @@ final class AgentHookInstaller: ObservableObject {
         fi
 
         python3 <<'PY'
+        import sys
+        # v51: Python reading its program from stdin puts the current directory first on sys.path, as an
+        # empty entry, and a host may run this hook in the agent's project folder (Claude Code runs hooks in
+        # its current directory). A json.py or tempfile.py there would then run inside Kannu's hook, as the
+        # user, on every event. Python adds that entry after its own startup imports and sys is built in, so
+        # nothing has been loaded from it yet. Dropping every relative entry here keeps each import below,
+        # the ones inside functions too, out of that folder. Keep it the first statement (REGRESSIONS 1).
+        sys.path[:] = [p for p in sys.path if p.startswith("/")]
         import fcntl, json, os, re, signal, tempfile, time
         from pathlib import Path
 
@@ -2893,7 +2901,7 @@ final class AgentHookInstaller: ObservableObject {
     /// front of users who run Claude Code only in Claude Desktop, where a status line never runs.
     static let usageScriptName = "kannu-usage-status.sh"
     static let usageFileName = "claude-usage.json"
-    private static let usageScriptVersionMarker = "KANNU_USAGE_SCRIPT_VERSION=4"
+    private static let usageScriptVersionMarker = "KANNU_USAGE_SCRIPT_VERSION=5"
     private static let usageChainMarkerPrefix = "# KANNU_USAGE_CHAIN_B64="
 
     static var claudeUsageScriptURL: URL { home.appendingPathComponent(".claude/\(usageScriptName)") }
@@ -2972,6 +2980,11 @@ final class AgentHookInstaller: ObservableObject {
 
         if command -v python3 >/dev/null 2>&1; then
         python3 <<'PY'
+        import sys
+        # v5: as in the agent hook (v51). Python reading its program from stdin puts the current directory
+        # first on sys.path, so a json.py or tempfile.py in the folder this status line runs in would run
+        # here. Nothing has been loaded from that entry yet; drop every relative one before any import.
+        sys.path[:] = [p for p in sys.path if p.startswith("/")]
         import datetime, json, os, tempfile, time
 
         raw = os.environ.get("KANNU_INPUT", "")
@@ -3060,6 +3073,9 @@ final class AgentHookInstaller: ObservableObject {
 
         if command -v python3 >/dev/null 2>&1; then
         python3 <<'PY'
+        import sys
+        # v5: the same guard as the first program, for the same reason. Keep it the first statement.
+        sys.path[:] = [p for p in sys.path if p.startswith("/")]
         import json, os, datetime
 
         raw = os.environ.get("KANNU_INPUT", "")

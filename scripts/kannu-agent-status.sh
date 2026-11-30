@@ -1,6 +1,6 @@
 #!/bin/bash
 # Installed by Kannu: reports AI agent status for the notch traffic light.
-# KANNU_HOOK_SCRIPT_VERSION=50
+# KANNU_HOOK_SCRIPT_VERSION=51
 # Usage: kannu-agent-status.sh <state> <provider> [hook_event] [matcher_key]
 #        (hook JSON arrives on stdin)
 
@@ -50,6 +50,14 @@ if ! command -v python3 >/dev/null 2>&1; then
 fi
 
 python3 <<'PY'
+import sys
+# v51: Python reading its program from stdin puts the current directory first on sys.path, as an
+# empty entry, and a host may run this hook in the agent's project folder (Claude Code runs hooks in
+# its current directory). A json.py or tempfile.py there would then run inside Kannu's hook, as the
+# user, on every event. Python adds that entry after its own startup imports and sys is built in, so
+# nothing has been loaded from it yet. Dropping every relative entry here keeps each import below,
+# the ones inside functions too, out of that folder. Keep it the first statement (REGRESSIONS 1).
+sys.path[:] = [p for p in sys.path if p.startswith("/")]
 import fcntl, json, os, re, signal, tempfile, time
 from pathlib import Path
 

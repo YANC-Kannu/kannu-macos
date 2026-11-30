@@ -266,6 +266,30 @@ version could assume. Rules:
 Guards: the `HookScriptTests` out-of-order group, and `AgentHookLayoutTests`, which pins the blocking
 sets to the script's `HT_NOTE_EVENTS` and `POLICY_DENY_EVENTS`.
 
+**v51 addendum (2026-12-01): nothing is imported from the agent's folder.** For a program read from
+stdin, which the heredoc is, Python puts the current directory first on `sys.path`, as an empty entry.
+Claude Code runs hooks in its own current directory, the agent's folder. So up to v50, a `json.py`,
+`tempfile.py` or `signal.py` there ran inside Kannu's hook, as the user, on every event (SessionStart
+included) and before any tool was approved. Reproduced on 2026-12-01 in a scratch folder with a
+harmless planted module, under Homebrew's 3.13 and `/usr/bin/python3` 3.9. `json.py` ran under both.
+Of 52 standard-library names sampled, 11 ran under 3.13 and 23 under 3.9. A harmless file with such
+a name also cost every event its status write, silently, while the host still got its allow line.
+Cursor's own hook log on that Mac shows its user hooks running in `~/.cursor` and `~/.claude`, never
+in a project, so Cursor did not reach the hole that way. Rules:
+- The Python body's first statement is `import sys`, and its second drops every relative `sys.path`
+  entry. Python adds the folder's entry after its own startup imports, and `sys` is built in, so
+  nothing has come from the folder yet. An import above them looks there before the guard runs.
+- The heredoc line stays exactly `python3 <<'PY'` (the v48 rule). `python3 -I` would also ignore
+  `PYTHONPATH` and the user site directory, but it changes that line, so the pre-commit hook's body
+  check and the tests' body extraction would have to change with it. A `PYTHONPATH` that the user or
+  the host sets still applies.
+- The usage status line (`KANNU_USAGE_SCRIPT_VERSION` 5) runs two programs the same way, and both
+  carry the same guard.
+
+Guards: the `HookScriptTests` v51 group (12 planted modules, each lazy import reached once, under both
+Pythons; the first two statements pinned) and the `UsageScriptTests` v5 group (both programs, in both
+copies).
+
 ---
 
 ## 2. The active-state staleness window must exceed the longest tool call
