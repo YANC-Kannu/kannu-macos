@@ -140,7 +140,7 @@ needs a row of its own, or a line under "Not counted" with the reason.
 | `Kannu/components/Notch/NotchStatsView.swift` | Stats | 1 |
 | `Kannu/components/Notch/NotchLLMUsageView.swift` | Usage | 2 |
 | `Kannu/components/AgentStatus/NotchAgentStatusView.swift` | Agents | 10 |
-| `Kannu/components/Notch/NotchNotesView.swift` | Notes | 23 |
+| `Kannu/components/Notch/NotchNotesView.swift` | Notes | 26 |
 | `Kannu/components/Notch/NoteFilterMenu.swift` | Notes | 2 |
 | `Kannu/components/Notch/NoteTagsRow.swift` | Notes | 3 |
 | `Kannu/components/Notch/TasksPopover.swift` | Popover | 11 |

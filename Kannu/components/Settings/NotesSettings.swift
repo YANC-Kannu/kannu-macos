@@ -78,6 +78,13 @@ struct NotesSettingsView: View {
         )
     }
 
+    /// Opens the note a deep link names, if it names one: on the next turn, so it lands after the reset a visit
+    /// starts with and after the observer that takes other Notes links back to the list.
+    private func openLinkedNote(_ id: String?) {
+        guard enableNotes, let id, let linked = NoteBrainLink.noteID(in: id, tabPrefix: highlightID("")) else { return }
+        DispatchQueue.main.async { openNoteID = linked }
+    }
+
     /// The open note, while Notes is on and the note is still saved.
     private var openNote: NoteItem? {
         guard enableNotes, let id = openNoteID else { return nil }
@@ -148,6 +155,11 @@ struct NotesSettingsView: View {
             openNoteID = nil
             returnTo = id
         }
+        // The one link that lands on a note's page: the notch's Open in Brain, which names the note
+        // (`NoteBrainLink`). Its own observer, after the one above, which takes every Notes link back to the list.
+        .onChange(of: highlights.activeHighlightID, initial: true) { _, id in
+            openLinkedNote(id)
+        }
         .onChange(of: enableNotes) { _, _ in
             openNoteID = nil
         }
@@ -175,6 +187,9 @@ struct NotesSettingsView: View {
                 return
             }
             #endif
+            // A visit opens on the list, unless a link to one note is what opened Brain: the user asked for that note
+            // just now, and the link is still active when this runs after it arrived.
+            openLinkedNote(highlights.activeHighlightID)
             // One read, not a subscription: the page opens on what is saved, and the subscription below takes over once
             // Brain is on screen.
             copyFromStores()

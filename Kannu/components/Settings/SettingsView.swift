@@ -174,6 +174,11 @@ private struct SettingsSearchEntry: Identifiable {
 /// Highlight ids that external callers (outside this file) can deep-link to. Typed constants
 /// so the string can never drift from the row's own `.settingsHighlight(id:)` registration.
 enum SettingsDeepLink {
+    /// Brain › Notes, on one note's own page: the notch's Open in Brain (`NoteBrainLink`).
+    static func note(_ id: UUID) -> String {
+        SettingsTab.notes.highlightID(for: NoteBrainLink.title(for: id))
+    }
+
     static let smartCaffeinateHighlightID = SettingsTab.agentStatus.highlightID(for: "Smart caffeinate")
     static let securityFindingsHighlightID = SettingsTab.agentSecurity.highlightID(for: "Security findings")
     /// Brain › Tasks › Sources, on its first row, Local tasks, which is always there: where the notch

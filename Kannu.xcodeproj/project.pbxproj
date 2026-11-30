@@ -149,6 +149,8 @@
 		AA1000000000000000000921 /* CursorComposerStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000000000000000000920 /* CursorComposerStore.swift */; };
 		AA1000000000000000000B01 /* WisprFlowMeetingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000000000000000000B02 /* WisprFlowMeetingsStore.swift */; };
 		AA1000000000000000000B03 /* NoteDisplayText.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000000000000000000B04 /* NoteDisplayText.swift */; };
+		AA1000000000000000000C01 /* NotePreviewSelection.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000000000000000000C02 /* NotePreviewSelection.swift */; };
+		AA1000000000000000000C03 /* NoteBrainLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000000000000000000C04 /* NoteBrainLink.swift */; };
 		AA1000000000000000000B05 /* NoteFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000000000000000000B06 /* NoteFilter.swift */; };
 		AA1000000000000000000923 /* CursorPlanUsage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000000000000000000922 /* CursorPlanUsage.swift */; };
 		AA100000000000000000009F /* AgentExecutionClock.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA100000000000000000009E /* AgentExecutionClock.swift */; };
@@ -325,6 +327,8 @@
 		AA1000000000000000000920 /* CursorComposerStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CursorComposerStore.swift; path = Kannu/managers/AgentStatus/CursorComposerStore.swift; sourceTree = SOURCE_ROOT; };
 		AA1000000000000000000B02 /* WisprFlowMeetingsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WisprFlowMeetingsStore.swift; path = Kannu/managers/WisprFlowMeetingsStore.swift; sourceTree = SOURCE_ROOT; };
 		AA1000000000000000000B04 /* NoteDisplayText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NoteDisplayText.swift; path = Kannu/models/NoteDisplayText.swift; sourceTree = SOURCE_ROOT; };
+		AA1000000000000000000C02 /* NotePreviewSelection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotePreviewSelection.swift; path = Kannu/models/NotePreviewSelection.swift; sourceTree = SOURCE_ROOT; };
+		AA1000000000000000000C04 /* NoteBrainLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NoteBrainLink.swift; path = Kannu/models/NoteBrainLink.swift; sourceTree = SOURCE_ROOT; };
 		AA1000000000000000000B06 /* NoteFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NoteFilter.swift; path = Kannu/models/NoteFilter.swift; sourceTree = SOURCE_ROOT; };
 		AA1000000000000000000922 /* CursorPlanUsage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CursorPlanUsage.swift; path = Kannu/managers/LLMUsage/Quota/CursorPlanUsage.swift; sourceTree = SOURCE_ROOT; };
 		AA100000000000000000009E /* AgentExecutionClock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AgentExecutionClock.swift; path = Kannu/managers/AgentStatus/AgentExecutionClock.swift; sourceTree = SOURCE_ROOT; };
@@ -852,6 +856,8 @@
 				AA1000000000000000000921 /* CursorComposerStore.swift in Sources */,
 				AA1000000000000000000B01 /* WisprFlowMeetingsStore.swift in Sources */,
 				AA1000000000000000000B03 /* NoteDisplayText.swift in Sources */,
+				AA1000000000000000000C01 /* NotePreviewSelection.swift in Sources */,
+				AA1000000000000000000C03 /* NoteBrainLink.swift in Sources */,
 				AA1000000000000000000B05 /* NoteFilter.swift in Sources */,
 				AA1000000000000000000923 /* CursorPlanUsage.swift in Sources */,
 				AA100000000000000000009F /* AgentExecutionClock.swift in Sources */,

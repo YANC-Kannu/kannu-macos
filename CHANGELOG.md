@@ -4,6 +4,40 @@ Each commit must add one new entry under `## [Unreleased]` before committing.
 
 ## [Unreleased]
 
+### 2026-11-29 - The notch's Notes are a flat list that opens into a preview
+- **Developer label:** "i dont like how this looks are there other designs possible that is more modern"
+- **Agent label:** Claude Code (Fable 5.2) — a flat Notes list with a click-to-open preview, and the notch's rules applied to its editor and the Clipboard list
+- **Changes:**
+  - A note is one flat row: a colour dot, the title, the preview in the room left, the first tag and the time, with
+    hairlines between rows. The two-column grid of bordered cards is gone, and so is the hover capsule with its
+    shadow: on hover the time gives way to pin, copy and delete as plain glyphs.
+  - A click on a row opens the note beside the list, which narrows to dots and titles. The preview keeps its title,
+    date, first tag and controls on one line ("…" for pin, copy and delete; Edit; Open in Brain; Close) and gives the
+    rest to the note's text: a first version spent three lines on those and left the text two. Close or a click on
+    the open row returns to the full list, and a double click goes to the editor. `NotePreviewSelection` (new, pure,
+    tested) picks the open note and drops one the list no longer has.
+  - Open in Brain, on the preview and in a row's right-click menu, opens Brain on that note's own page and closes
+    the notch. `NoteBrainLink` (new, pure, tested) names the note in one of Brain's deep links; Brain › Notes opens
+    the page when one arrives and still opens every other visit on the list. "Open in Brain" is in all 17 languages.
+  - Search is one control: the magnifier becomes the field in the header line and comes back when it is closed or
+    left empty. "Filtered · Show all" moves beside the title.
+  - The Notes and Clipboard lists each sit on one smooth surface in the notch's fill, so a skin shows only around
+    them. Their top fade shows only once rows have scrolled under it: drawn at rest it darkened the first row and
+    looked like a stray shadow (the Timer tab's fix, whose fade views are now shared).
+  - The header holds filter, search and a smaller "+". Create from Clipboard and Clear Notes are items in the filter
+    menu. One confirmation, on the list, serves a delete from a row or from the preview.
+  - docs/NOTCH-DESIGN.md gains rule 7, "surfaces are flat"; the Notes view's ledger row is 26, with the preview's
+    controls in and two header buttons out.
+  - Delete Note in the editor and Clear History in the Clipboard list are plain neutral glyphs, as the Notes header's
+    are; Clear History loses its filled circle. The alerts they open keep their red button.
+  - The editor's six colour dots are one dot in the note's colour, with the six in its menu by name. It reuses the
+    "Color" string and the colour names.
+  - The character count shows only once a note has text.
+  - The Notes and Clipboard lists move to `NotchMetrics`: both headings at 13 pt (from 16 and 18), cards at a 10 pt
+    radius with a 12 pt title and an 11 pt preview, Clipboard rows at 12 pt, a 16 pt inset. The editor's sizes stay.
+  - docs/NOTCH-DESIGN.md records the editor and the Clipboard list as reviewed. OpenSpec change
+    `update-notes-editor-hierarchy`: one ADDED requirement on `notch`.
+
 ### 2026-11-29 - The Agents tab shows a chat's state colour once
 - **Developer label:** "can we apply the same principles in the chats as well as the notes tab"
 - **Agent label:** Claude Code (Fable 5.2) — the notch's rules applied to the Agents tab
