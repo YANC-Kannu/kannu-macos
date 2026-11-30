@@ -656,7 +656,9 @@ private struct TimerTasksPage: View {
     /// and ▶. The text is a button of its own: clicking it expands the task into its card, in the
     /// column's own frame.
     private func row(_ task: TaskItem, tooltipEdge: HoverTooltipEdge) -> some View {
-        let progress = TaskTimeMath.progress(tracked: manager.trackedSeconds(of: task), estimate: task.effectiveEstimateSeconds)
+        // No text while the time would say nothing ("No estimate", "0m tracked"): the key stands alone.
+        let time = TaskTimeMath.caption(tracked: manager.trackedSeconds(of: task), estimate: task.effectiveEstimateSeconds)
+        let progress: (text: String?, over: Int?) = (time?.text, time?.over)
         let isTicked = manager.doneTicks.isTicked(task.id)
         return HStack(spacing: 8) {
             Button {
@@ -727,6 +729,7 @@ private struct TimerTasksPage: View {
         .padding(.horizontal, 10)
         .frame(height: M.sideTaskRowHeight)
         .background(TaskGlassBackground(color: manager.color(of: task)))
+        .background(SideTextScrim())
     }
 
     /// Opens the task's card in place of the list.
@@ -1050,10 +1053,25 @@ private struct TimerLinkedMRsPage: View {
     }
 }
 
+/// A calm surface under a task row's or the task card's text, behind its glass: a skin's texture
+/// ran straight under the translucent rows and took the text's contrast (docs/NOTCH-DESIGN.md,
+/// rule 4; the Notes cards have the same). Over a plain fill it is that fill, so nothing shows.
+/// Over a skin there is no fill, and the scrim takes the side the text is read against: dark under
+/// light text, light under dark text, which a light skin gives.
+private struct SideTextScrim: View {
+    @Environment(\.notchFill) private var notchFill
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: 10, style: .continuous)
+            .fill((notchFill ?? (colorScheme == .dark ? Color.black : Color.white)).opacity(0.45))
+    }
+}
+
 /// The dark fades at a list's top and bottom edges, over the rows. The bottom one always says
 /// "more below"; the top one appears only once rows have scrolled under it — at rest it darkened
 /// the first row's top 16 pt, which read as a black gap above a misaligned list.
-private struct SideListEdgeFades: View {
+struct SideListEdgeFades: View {
     @Environment(\.notchFill) private var notchFill
     let showsTop: Bool
 
@@ -1078,14 +1096,14 @@ private struct SideListEdgeFades: View {
 
 /// How far a side list has scrolled, for `SideListEdgeFades`. A preference, not
 /// `onScrollGeometryChange`: the deployment target is macOS 14.
-private struct SideListOffsetKey: PreferenceKey {
+struct SideListOffsetKey: PreferenceKey {
     static var defaultValue: CGFloat = 0
     static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
 }
 
-private let sideListSpace = "sideList"
+let sideListSpace = "sideList"
 
-private extension View {
+extension View {
     /// On a ScrollView's content: reports where the content's top edge is in the list's space.
     func sideListOffsetProbe() -> some View {
         background(GeometryReader { proxy in
@@ -1232,6 +1250,7 @@ private struct TimerTaskDetail: View {
         // Exactly the column's width and the page's height: no word on the card can widen it.
         .frame(width: width, height: height, alignment: .topLeading)
         .background(TaskGlassBackground(color: manager.color(of: task), base: 0.08))
+        .background(SideTextScrim())
         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 

@@ -4,6 +4,20 @@ Each commit must add one new entry under `## [Unreleased]` before committing.
 
 ## [Unreleased]
 
+### 2026-11-29 - The Timer tab drops what says nothing and keeps one filled control
+- **Developer label:** "how do we manage clutter, what could we bring in to tackle that"
+- **Agent label:** Claude Code (Fable 5.2) — the notch's rules applied to the idle Timer tab, with no control removed
+- **Changes:**
+  - `TaskTimeMath.caption(tracked:estimate:)` is nil with no estimate and under a minute tracked. The Timer tab's
+    rows, the Tasks popover's rows and Now card, the typed search and Brain's task summary all ask it, so none shows
+    "No estimate" or "0m tracked". They used to decide three ways (always, over zero, a minute or more).
+  - The Timer tab's task rows and task card draw a scrim behind their glass, as the Notes cards do. Over a skin it is
+    dark under light text and light under dark text.
+  - Start is the tab's one filled control. Reset is a plain icon-only button with its name as tooltip and label; the
+    rail's icons and the New Task button have no fill at rest, and a rail icon still fills while open.
+  - docs/NOTCH-DESIGN.md: the three exceptions this closes leave the table. OpenSpec change
+    `update-timer-tab-hierarchy`: one ADDED requirement on `notch`. The snapshot boards it lists are not built yet.
+
 ### 2026-11-29 - Design rules for the whole notch, and a count that notices a new control
 - **Developer label:** "how do we manage clutter, what could we bring in to tackle that"
 - **Agent label:** Claude Code (Fable 5.2) — notch design rules, a ledger of control sites, and a rules test that reads it

@@ -152,9 +152,7 @@ struct TimerTaskSuggestions: View {
 
     /// "42m of 2h", or "42m tracked"; nothing for a task with neither time nor an estimate.
     private func progressText(_ task: TaskItem) -> String? {
-        let tracked = manager.trackedSeconds(of: task)
-        guard tracked > 0 || task.effectiveEstimateSeconds != nil else { return nil }
-        return TaskTimeMath.progress(tracked: tracked, estimate: task.effectiveEstimateSeconds).text
+        TaskTimeMath.caption(tracked: manager.trackedSeconds(of: task), estimate: task.effectiveEstimateSeconds)?.text
     }
 
     /// What VoiceOver reads for a row, and announces when the keyboard highlights it.
@@ -211,9 +209,8 @@ struct TimerTaskPickInfo: View {
                     SideChip(key, monospaced: true, truncates: true)
                         .accessibilityLabel(Text(verbatim: String(localized: "Task \(key)")))
                 }
-                let tracked = manager.trackedSeconds(of: task)
-                if tracked > 0 || task.effectiveEstimateSeconds != nil {
-                    Text(verbatim: TaskTimeMath.progress(tracked: tracked, estimate: task.effectiveEstimateSeconds).text)
+                if let time = TaskTimeMath.caption(tracked: manager.trackedSeconds(of: task), estimate: task.effectiveEstimateSeconds)?.text {
+                    Text(verbatim: time)
                         .font(SettingsTheme.font(size: 11, weight: .medium))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
