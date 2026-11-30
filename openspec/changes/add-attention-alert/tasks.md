@@ -16,7 +16,7 @@ Nothing is committed, pushed or opened as a PR without David's yes in the curren
   (`LockScreenLiveActivityOverlay`).
 
 ## 3. Setting
-- [x] 3.1 `Defaults` keys `attentionAlertEnabled` (false) and `attentionAlertSound`.
+- [x] 3.1 `Defaults` keys `attentionAlertEnabled` (false in 2.0.0; true since 2.0.1, task 6.1) and `attentionAlertSound`.
 - [x] 3.2 The Brain › Agents row with the sound picker and the preview button, its `settingsSearchIndex` entry, and
   every new string in all 17 languages.
 
@@ -36,3 +36,8 @@ Nothing is committed, pushed or opened as a PR without David's yes in the curren
 - [x] 5.4 `bash .githooks/pre-commit` with the CHANGELOG entry staged. [Mac]
 - [x] 5.5 David's yes to commit, push and open the PR into `development`. [David]
 - [ ] 5.6 A live check on the installed build: a real yellow, unlocked and locked. [Mac] [David]
+
+## 6. On by default (2.0.1)
+- [x] 6.1 `attentionAlertEnabled` defaults to true, for everyone who never chose (David, 2026-11-29). The requirement
+  and its scenarios say so; `AttentionAlertRulesTests` pins the new default. No string changes.
+- [ ] 6.2 A live check on the installed build: a yellow after updating from 2.0.0 with the switch never touched. [David]

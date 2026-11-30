@@ -1477,8 +1477,8 @@ extension Defaults.Keys {
     /// While on, the manual switch is hidden from the notch panel and its value is ignored.
     static let smartCaffeinate = Key<Bool>("smartCaffeinate", default: false)
     /// Attention alert: a sound and a shimmer across the notch when an agent turns yellow, on the
-    /// lock screen too. Off by default (`AttentionAlertManager`).
-    static let attentionAlertEnabled = Key<Bool>("attentionAlertEnabled", default: false)
+    /// lock screen too. On by default since 2.0.1, for everyone who never chose (`AttentionAlertManager`).
+    static let attentionAlertEnabled = Key<Bool>("attentionAlertEnabled", default: true)
     static let attentionAlertSound = Key<AttentionAlertSound>("attentionAlertSound", default: .glass)
 
     // MARK: Agent Status Mobile Notifications
