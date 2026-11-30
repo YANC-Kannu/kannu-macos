@@ -4,6 +4,26 @@ Each commit must add one new entry under `## [Unreleased]` before committing.
 
 ## [Unreleased]
 
+### 2026-11-29 - The Agents tab shows a chat's state colour once
+- **Developer label:** "can we apply the same principles in the chats as well as the notes tab"
+- **Agent label:** Claude Code (Fable 5.2) — the notch's rules applied to the Agents tab
+- **Changes:**
+  - A chat's state word is drawn in plain ink, secondary when inactive. The three-dot light beside it carries the
+    colour, once per row.
+  - With smart caffeinate off, the Keep awake switch is drawn in plain ink instead of orange, the cup beside it as
+    before. With it on there is no switch: the cup, a larger sparkle and "Auto" (new, in all 17 languages). A cup-only
+    switch was tried first and hid both the state and the mode.
+  - The caffeinate row draws above the cards below it, which painted over its tooltips.
+  - `Kannu/sizing/NotchMetrics.swift` (new) names the sizes the Timer and Usage tabs already shared: text at 13, 12,
+    11 and 10 pt, a 10 pt card radius, a 16 pt inset. The Agents tab moves to them: a row's title 10 → 12 pt, cards
+    8 pt apart with 10 pt of padding. `NotchMetricsRulesTests` pins that the tab draws text only at token sizes.
+  - A chat's name and its agent line take the card's width and truncate there. They were cut at 12, 16 or 18
+    characters, so a name ended in "…" in a card that was mostly empty. The hover marquee uses the measured width.
+  - On the pinned security card, Details is the one filled button; Acknowledge and Copy for agent are plain text.
+  - The empty state has no green "detected" dot: a detected tool is at full strength, the others dimmed.
+  - docs/NOTCH-DESIGN.md records the tab as reviewed. OpenSpec change `update-agents-tab-hierarchy`: one ADDED
+    requirement on `notch`.
+
 ### 2026-11-29 - The Timer tab's tasks are cards like its presets
 - **Developer label:** "can this tasks view look more like the preset view in design"
 - **Agent label:** Claude Code (Fable 5.2) — three full-notch mockups, David picked the one that keeps the list, and the card was built from it
