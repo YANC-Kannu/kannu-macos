@@ -285,8 +285,8 @@ final class AgentHookInstaller: ObservableObject {
         # empty entry, and a host may run this hook in the agent's project folder (Claude Code runs hooks in
         # its current directory). A json.py or tempfile.py there would then run inside Kannu's hook, as the
         # user, on every event. Python adds that entry after its own startup imports and sys is built in, so
-        # nothing has been loaded from it yet. Dropping every relative entry here keeps each import below,
-        # the ones inside functions too, out of that folder. Keep it the first statement (REGRESSIONS 1).
+        # nothing has been loaded from it yet. Dropping every relative entry here means no import below,
+        # the ones inside functions too, finds a module through it. Keep it the first statement (REGRESSIONS 1).
         sys.path[:] = [p for p in sys.path if p.startswith("/")]
         import fcntl, json, os, re, signal, tempfile, time
         from pathlib import Path

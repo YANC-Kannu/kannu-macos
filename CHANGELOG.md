@@ -4,7 +4,20 @@ Each commit must add one new entry under `## [Unreleased]` before committing.
 
 ## [Unreleased]
 
-### 2026-12-01 - The hook never imports a module from the agent's folder
+### 2026-12-01 - Act on CodeRabbit's review of #100: the v51 wording promises only the default import path
+- **Developer label:** CodeRabbit's finding on #100, verified against the guard: the heading and the v51 addendum promised more than the guard does
+- **Agent label:** Claude Code (Opus 5.5) — scope the v51 wording to the working-directory entry and keep the `PYTHONPATH` caveat
+- **Changes:**
+  - The 2026-12-01 entry below is now titled "The hook drops the agent's folder from its default import path". Its
+    heredoc bullet adds that a `PYTHONPATH` the user or the host sets still applies, and a `sitecustomize.py` on it
+    still runs before the guard. The guard removes only relative entries, and Python's startup makes every
+    `PYTHONPATH` entry absolute, so an entry pointing into the folder survives the guard.
+  - docs/REGRESSIONS.md entry 1, v51 addendum: the title is scoped the same way, and the `PYTHONPATH` rule names
+    the `sitecustomize.py` case.
+  - The hook's comment, in both copies, now says no import finds a module through the dropped entry, not that every
+    import stays out of the folder. The script's behaviour is unchanged, so its version stays 51.
+
+### 2026-12-01 - The hook drops the agent's folder from its default import path
 - **Developer label:** "Fix a likely code-execution hole in Kannu's agent hook script (v50), for every user who has hooks installed"
 - **Agent label:** Claude Code (Opus 5.5) — confirm the hole in a scratch folder, then keep the hook's and the status line's Python off the agent's folder
 - **Changes:**
@@ -16,6 +29,8 @@ Each commit must add one new entry under `## [Unreleased]` before committing.
     `/usr/bin/python3` 3.9. A harmless file with such a name also made every event's status write fail silently. Cursor's
     own hook log shows its user hooks running in `~/.cursor` and `~/.claude`, not in the project.
   - The heredoc line stays `python3 <<'PY'` (docs/REGRESSIONS.md entry 1, v48), which `python3 -I` would have changed.
+    So a `PYTHONPATH` that the user or the host sets still applies, and a `sitecustomize.py` on it still runs before
+    the guard.
   - Usage status line v5: both of its stdin programs carry the same guard, in both copies.
   - Installs pick both up through the existing version migrations: every installed provider's hook script at launch,
     and the usage script while Live Claude Code limits is on.
