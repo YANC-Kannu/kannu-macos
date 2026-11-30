@@ -4,6 +4,15 @@ Each commit must add one new entry under `## [Unreleased]` before committing.
 
 ## [Unreleased]
 
+### 2026-11-29 - Version 2.0.1, build 16
+- **Developer label:** "ok we can push this as 2.0.1"
+- **Agent label:** Claude Code (Fable 5.2) — the version, the build and the release notes for 2.0.1
+- **Changes:**
+  - `MARKETING_VERSION` 2.0.0 → 2.0.1 and `CURRENT_PROJECT_VERSION` 15 → 16, in both configurations. 2.0.0 holds
+    build 15, so Sparkle orders 2.0.1 after it. The codename stays Horus.
+  - docs/release-notes/2.0.1.md: the attention alert now on, the quieter Timer, Agents and Notes tabs, and what a
+    report contains.
+
 ### 2026-11-29 - A report's footer says only what is true
 - **Developer label:** "nothing identifying you is wrong right, no need to over state"
 - **Agent label:** Claude Code (Fable 5.2) — drop the over-stated privacy claim from the Diagnostics footer and the crash alert
