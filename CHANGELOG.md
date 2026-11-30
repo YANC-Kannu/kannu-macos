@@ -4,6 +4,20 @@ Each commit must add one new entry under `## [Unreleased]` before committing.
 
 ## [Unreleased]
 
+### 2026-11-29 - Design rules for the whole notch, and a count that notices a new control
+- **Developer label:** "how do we manage clutter, what could we bring in to tackle that"
+- **Agent label:** Claude Code (Fable 5.2) — notch design rules, a ledger of control sites, and a rules test that reads it
+- **Changes:**
+  - docs/NOTCH-DESIGN.md (new) states once, for the whole notch, the rules that Brain's task rows and the notch's
+    Notes each got on their own: three rungs (glance, act, manage), six rules, an admission test for a new control,
+    the standing exceptions as built, and a ledger of control sites per view file. No app behaviour changes.
+  - `NotchControlBudgetRulesTests` counts the control sites in each notch view (a control's constructor, a shared
+    control's call, a gesture modifier; nothing inside a menu, an alert, a dialog or a preview) and compares them
+    with the doc's ledger table, the only copy of the numbers. A commit that adds a control fails until that file's
+    row changes. Measured today: the Timer tab 59 sites in 7 files, Notes 28, Home 20, Agents 10, the header 8.
+  - AGENTS.md, "UI": one paragraph that points at the doc and names the test, which pins the pointer.
+  - OpenSpec change `add-notch-design-rules`: two ADDED requirements on a new `notch` capability.
+
 ### 2026-11-27 - Build 15 for the 2.0.0 release
 - **Developer label:** "release our 2.0 app"
 - **Agent label:** Claude Code (Opus 5.5) — set 2.0.0's build above the last beta, and keep the release notes to what was tested

@@ -567,10 +567,11 @@ extension NotchTooltipCoverageRulesTests {
 
 extension NotchTooltipCoverageRulesTests {
 
-    /// Every Swift file under the eight notch folders, keyed by repo-relative path.
-    static func notchSources() -> [String: String] {
+    /// Every Swift file under the eight notch folders (or the folders a caller names), keyed by
+    /// repo-relative path.
+    static func notchSources(in folders: [String] = scannedFolders) -> [String: String] {
         var out: [String: String] = [:]
-        for folder in scannedFolders {
+        for folder in folders {
             let root = repoRoot.appendingPathComponent(folder)
             guard let walker = FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil) else { continue }
             for case let url as URL in walker where url.pathExtension == "swift" {
