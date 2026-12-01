@@ -4,6 +4,20 @@ Each commit must add one new entry under `## [Unreleased]` before committing.
 
 ## [Unreleased]
 
+### 2026-12-01 - Three fixes older than 2.0.1, from its review
+- **Developer label:** "Already in 2.0.0 (3)"
+- **Agent label:** Claude Code (Opus 5.5) — three findings from CodeRabbit's review of #99 that 2.0.0 already had
+- **Changes:**
+  - Deleting a note made in Apple Notes asks first whenever sync is on and the note is linked
+    (`NoteItem.deleteReachesNotes`), from a row, the preview or the editor. It used to ask only while sync read the
+    whole account, so after the scope narrowed, a note still listed went to Recently Deleted in Notes without a
+    word. Brain › Notes already asked this way.
+  - Cmd-V while a field in the notch's Notes list has focus (the search) pastes into it. A draft from the clipboard
+    is made only when no field has focus.
+  - The crash alert's two texts and its three buttons are in the string catalog, in all 17 languages. They never
+    were.
+  - docs/release-notes/2.0.1.md lists the three under Fixes.
+
 ### 2026-12-01 - Open in Brain opens its note once
 - **Developer label:** "Brain revisit reopens note (1)"
 - **Agent label:** Claude Code (Opus 5.5) — a one-shot request in place of reading the link's highlight, from CodeRabbit's review of #99

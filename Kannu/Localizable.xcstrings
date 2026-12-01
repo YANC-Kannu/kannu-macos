@@ -323,6 +323,536 @@
         }
       }
     },
+    "Ignore" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تجاهل"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorovat"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorieren"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignore"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorer"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Figyelmen kívül hagyás"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignora"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "무시"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Negeren"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignoruj"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Игнорировать"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ละเว้น"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yok Say"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ігнорувати"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "忽略"
+          }
+        }
+      }
+    },
+    "macOS wrote a report about it. Nothing has been sent anywhere. Reporting it opens a GitHub issue with the details filled in — the version, the failure and the stack — for you to read and submit." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كتب macOS تقريرًا عن ذلك. لم يُرسَل أي شيء. يفتح الإبلاغ مشكلة على GitHub بتفاصيلها معبّأة — الإصدار والعطل والمكدّس — لتقرأها وترسلها."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS o tom sepsal hlášení. Nic nebylo odesláno. Nahlášení otevře issue na GitHubu s vyplněnými podrobnostmi – verzí, chybou a zásobníkem –, které si přečtete a odešlete."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS hat einen Bericht darüber geschrieben. Es wurde nichts gesendet. Beim Melden öffnet sich ein GitHub-Issue mit den ausgefüllten Details – Version, Fehler und Stack –, das du lesen und absenden kannst."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS wrote a report about it. Nothing has been sent anywhere. Reporting it opens a GitHub issue with the details filled in — the version, the failure and the stack — for you to read and submit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS escribió un informe al respecto. No se ha enviado nada. Informar abre un issue de GitHub con los detalles ya completados (la versión, el fallo y la pila) para que lo leas y lo envíes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS a rédigé un rapport à ce sujet. Rien n’a été envoyé. Le signalement ouvre une issue GitHub avec les détails déjà remplis — la version, l’erreur et la pile — à relire puis à envoyer."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A macOS jelentést írt róla. Semmi sem lett elküldve. A bejelentés egy kitöltött GitHub-issue-t nyit meg – a verzióval, a hibával és a veremmel –, amelyet elolvashatsz és beküldhetsz."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS ha scritto un rapporto in merito. Non è stato inviato nulla. La segnalazione apre una issue su GitHub con i dettagli già compilati (la versione, l’errore e lo stack) da leggere e inviare."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS가 이에 대한 보고서를 작성했습니다. 아무것도 전송되지 않았습니다. 보고하면 버전, 오류, 스택 등 세부 정보가 채워진 GitHub 이슈가 열리며, 읽어 본 후 제출할 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS heeft er een rapport over geschreven. Er is niets verstuurd. Melden opent een GitHub-issue met de details ingevuld – de versie, de fout en de stack –, zodat je het kunt lezen en versturen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS zapisał raport na ten temat. Nic nie zostało wysłane. Zgłoszenie otwiera issue na GitHubie z wypełnionymi szczegółami – wersją, błędem i stosem – do przeczytania i wysłania."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O macOS escreveu um relatório sobre isso. Nada foi enviado. Relatar abre uma issue no GitHub com os detalhes preenchidos (a versão, a falha e a pilha) para você ler e enviar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS составила отчёт об этом. Ничего никуда не отправлено. «Сообщить» откроет issue на GitHub с заполненными сведениями — версией, сбоем и стеком, — чтобы вы прочитали его и отправили."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS เขียนรายงานเกี่ยวกับเรื่องนี้ไว้ ยังไม่มีการส่งสิ่งใดออกไป การรายงานจะเปิด issue บน GitHub ที่กรอกรายละเอียดไว้แล้ว ได้แก่ เวอร์ชัน ข้อผิดพลาด และสแตก ให้คุณอ่านและส่ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS bununla ilgili bir rapor yazdı. Hiçbir yere bir şey gönderilmedi. Bildirmek, ayrıntıları (sürüm, hata ve yığın) doldurulmuş bir GitHub sorunu açar; okuyup gönderebilirsiniz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS склала звіт про це. Нічого нікуди не надіслано. «Повідомити» відкриє issue на GitHub із заповненими відомостями — версією, збоєм і стеком, — щоб ви прочитали його й надіслали."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 已就此写了一份报告。没有发送任何内容。报告会打开一个已填好详细信息（版本、故障和调用栈）的 GitHub 议题，供你阅读并提交。"
+          }
+        }
+      }
+    },
+    "Report It" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أبلغ عنه"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nahlásit"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Melden"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report It"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Informar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signaler"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bejelentés"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Segnala"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고하기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Melden"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zgłoś"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Relatar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сообщить"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "รายงาน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildir"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повідомити"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "报告"
+          }
+        }
+      }
+    },
+    "Show the Report" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إظهار التقرير"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zobrazit hlášení"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bericht zeigen"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show the Report"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar el informe"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher le rapport"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jelentés megjelenítése"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra il rapporto"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고서 보기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rapport tonen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaż raport"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar o relatório"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать отчёт"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แสดงรายงาน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raporu Göster"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показати звіт"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示报告"
+          }
+        }
+      }
+    },
+    "This is the most recent report macOS wrote about Kannu. Nothing has been sent anywhere. Reporting it opens a GitHub issue with the details filled in for you to read and submit." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذا أحدث تقرير كتبه macOS عن Kannu. لم يُرسَل أي شيء. يفتح الإبلاغ مشكلة على GitHub بتفاصيلها معبّأة لتقرأها وترسلها."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toto je nejnovější hlášení, které macOS o Kannu sepsal. Nic nebylo odesláno. Nahlášení otevře issue na GitHubu s vyplněnými podrobnostmi, které si přečtete a odešlete."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dies ist der neueste Bericht, den macOS über Kannu geschrieben hat. Es wurde nichts gesendet. Beim Melden öffnet sich ein GitHub-Issue mit den ausgefüllten Details, das du lesen und absenden kannst."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is the most recent report macOS wrote about Kannu. Nothing has been sent anywhere. Reporting it opens a GitHub issue with the details filled in for you to read and submit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este es el informe más reciente que macOS escribió sobre Kannu. No se ha enviado nada. Informar abre un issue de GitHub con los detalles ya completados para que lo leas y lo envíes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voici le rapport le plus récent que macOS a rédigé sur Kannu. Rien n’a été envoyé. Le signalement ouvre une issue GitHub avec les détails déjà remplis, à relire puis à envoyer."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez a legutóbbi jelentés, amelyet a macOS a Kannuról írt. Semmi sem lett elküldve. A bejelentés egy kitöltött GitHub-issue-t nyit meg, amelyet elolvashatsz és beküldhetsz."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo è il rapporto più recente che macOS ha scritto su Kannu. Non è stato inviato nulla. La segnalazione apre una issue su GitHub con i dettagli già compilati da leggere e inviare."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS가 Kannu에 대해 작성한 가장 최근 보고서입니다. 아무것도 전송되지 않았습니다. 보고하면 세부 정보가 채워진 GitHub 이슈가 열리며, 읽어 본 후 제출할 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit is het meest recente rapport dat macOS over Kannu heeft geschreven. Er is niets verstuurd. Melden opent een GitHub-issue met de details ingevuld, zodat je het kunt lezen en versturen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To najnowszy raport, który macOS zapisał na temat Kannu. Nic nie zostało wysłane. Zgłoszenie otwiera issue na GitHubie z wypełnionymi szczegółami do przeczytania i wysłania."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este é o relatório mais recente que o macOS escreveu sobre o Kannu. Nada foi enviado. Relatar abre uma issue no GitHub com os detalhes preenchidos para você ler e enviar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это последний отчёт, который macOS составила о Kannu. Ничего никуда не отправлено. «Сообщить» откроет issue на GitHub с заполненными сведениями, чтобы вы прочитали его и отправили."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "นี่คือรายงานล่าสุดที่ macOS เขียนเกี่ยวกับ Kannu ยังไม่มีการส่งสิ่งใดออกไป การรายงานจะเปิด issue บน GitHub ที่กรอกรายละเอียดไว้แล้วให้คุณอ่านและส่ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu, macOS'in Kannu hakkında yazdığı en son rapor. Hiçbir yere bir şey gönderilmedi. Bildirmek, ayrıntıları doldurulmuş bir GitHub sorunu açar; okuyup gönderebilirsiniz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це найновіший звіт, який macOS склала про Kannu. Нічого нікуди не надіслано. «Повідомити» відкриє issue на GitHub із заповненими відомостями, щоб ви прочитали його й надіслали."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这是 macOS 关于 Kannu 写的最新一份报告。没有发送任何内容。报告会打开一个已填好详细信息的 GitHub 议题，供你阅读并提交。"
+          }
+        }
+      }
+    },
     "—" : {
       "comment" : "A placeholder text used when GPU usage is not available.",
       "isCommentAutoGenerated" : true,

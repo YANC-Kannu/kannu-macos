@@ -925,6 +925,13 @@ struct NoteItem: Codable, Identifiable, Defaults.Serializable, Hashable {
     func isReadOnlyMirror(syncEnabled: Bool, scope: AppleNotesSyncScope) -> Bool {
         syncEnabled && scope == .wholeAccount && madeInAppleNotes != false && appleNotesId != nil
     }
+
+    /// Deleting it also moves its original in Notes to Recently Deleted, so the delete asks first: a note made in
+    /// Notes and linked to it, while sync is on. The note decides, not the scope: after the scope narrows, such a
+    /// note stays listed until the next sync drops it, and its delete still reaches Notes (Brain's rule too).
+    func deleteReachesNotes(syncEnabled: Bool) -> Bool {
+        syncEnabled && madeInAppleNotes != false && appleNotesId != nil
+    }
     
     static let colors: [Color] = [.yellow, .blue, .red, .green, .purple, .orange]
 

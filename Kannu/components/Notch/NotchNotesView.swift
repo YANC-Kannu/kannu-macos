@@ -94,7 +94,7 @@ struct NotchNotesView: View {
                             isReadOnly: editorIsReadOnly,
                             onOpenInNotes: openEditorNoteInNotes,
                             onDelete: editorStoredNote == nil ? nil : deleteEditorNote,
-                            deletesInAppleNotes: editorIsReadOnly && !editorIsWisprMeeting,
+                            deletesInAppleNotes: editorDeleteReachesNotes,
                             opensInWisprFlow: editorIsWisprMeeting,
                             tags: editorTags,
                             tagDraft: $editorTagDraft,
@@ -286,6 +286,14 @@ struct NotchNotesView: View {
         return note.isReadOnlyMirror(syncEnabled: enableAppleNotesSync, scope: appleNotesSyncScope)
     }
 
+    /// Deleting the open note also moves its original in Notes to Recently Deleted, so the editor's Delete asks
+    /// first (`NoteItem.deleteReachesNotes`). A Wispr Flow summary is never deleted from here.
+    private var editorDeleteReachesNotes: Bool {
+        guard !editorIsWisprMeeting, let id = selectedNoteId,
+              let note = savedNotes.first(where: { $0.id == id }) else { return false }
+        return note.deleteReachesNotes(syncEnabled: enableAppleNotesSync)
+    }
+
     private func openEditorNoteInNotes() {
         if editorIsWisprMeeting {
             WisprFlowMeetingsManager.shared.openWisprFlow()
@@ -320,6 +328,13 @@ struct NotchNotesView: View {
             return
         }
         
+        // In the list, a field with focus (the search) takes the paste: a draft is made from the
+        // clipboard only when no field has focus.
+        if !isEditing, let editor = NSApp.keyWindow?.firstResponder as? NSTextView, editor.isFieldEditor {
+            NSApp.sendAction(#selector(NSText.paste(_:)), to: nil, from: nil)
+            return
+        }
+
         // Check for file URLs first (higher quality source than icons)
         if let fileURLs = pasteboard.readObjects(forClasses: [NSURL.self], options: nil) as? [URL] {
             let imageExtensions = ["jpg", "jpeg", "png", "gif", "bmp", "tiff", "tif", "webp", "heic", "heif"]
@@ -1150,7 +1165,7 @@ struct NoteListView: View {
     /// Delete from a row or the preview: at once, or after the confirmation for a note that also
     /// leaves Apple Notes.
     private func requestDelete(_ note: NoteItem) {
-        if note.isReadOnlyMirror(syncEnabled: enableAppleNotesSync, scope: appleNotesSyncScope) {
+        if note.deleteReachesNotes(syncEnabled: enableAppleNotesSync) {
             noteAwaitingDelete = note
         } else {
             onDeleteItem(note)
