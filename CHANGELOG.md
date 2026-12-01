@@ -4,6 +4,42 @@ Each commit must add one new entry under `## [Unreleased]` before committing.
 
 ## [Unreleased]
 
+### 2026-12-01 - Act on CodeRabbit's review of #100: the v51 wording promises only the default import path
+- **Developer label:** CodeRabbit's finding on #100, verified against the guard: the heading and the v51 addendum promised more than the guard does
+- **Agent label:** Claude Code (Opus 5.5) — scope the v51 wording to the working-directory entry and keep the `PYTHONPATH` caveat
+- **Changes:**
+  - The 2026-12-01 entry below is now titled "The hook drops the agent's folder from its default import path". Its
+    heredoc bullet adds that a `PYTHONPATH` the user or the host sets still applies, and a `sitecustomize.py` on it
+    still runs before the guard. The guard removes only relative entries, and Python's startup makes every
+    `PYTHONPATH` entry absolute, so an entry pointing into the folder survives the guard.
+  - docs/REGRESSIONS.md entry 1, v51 addendum: the title is scoped the same way, and the `PYTHONPATH` rule names
+    the `sitecustomize.py` case.
+  - The hook's comment, in both copies, now says no import finds a module through the dropped entry, not that every
+    import stays out of the folder. The script's behaviour is unchanged, so its version stays 51.
+
+### 2026-12-01 - The hook drops the agent's folder from its default import path
+- **Developer label:** "Fix a likely code-execution hole in Kannu's agent hook script (v50), for every user who has hooks installed"
+- **Agent label:** Claude Code (Opus 5.5) — confirm the hole in a scratch folder, then keep the hook's and the status line's Python off the agent's folder
+- **Changes:**
+  - Hook v51: the Python in `kannu-agent-status.sh` (the copy embedded in `AgentHookInstaller` and the mirror) drops
+    every relative `sys.path` entry as its first statement. Python reading its program from stdin puts the current
+    directory first on `sys.path`, and Claude Code runs hooks in its current directory. So until now, a `json.py`
+    or `tempfile.py` in an agent's project folder ran inside Kannu's hook, as the user, on every event.
+  - Reproduced in a scratch folder with harmless planted modules, under Homebrew's Python 3.13 and
+    `/usr/bin/python3` 3.9. A harmless file with such a name also made every event's status write fail silently. Cursor's
+    own hook log shows its user hooks running in `~/.cursor` and `~/.claude`, not in the project.
+  - The heredoc line stays `python3 <<'PY'` (docs/REGRESSIONS.md entry 1, v48), which `python3 -I` would have changed.
+    So a `PYTHONPATH` that the user or the host sets still applies, and a `sitecustomize.py` on it still runs before
+    the guard.
+  - Usage status line v5: both of its stdin programs carry the same guard, in both copies.
+  - Installs pick both up through the existing version migrations: every installed provider's hook script at launch,
+    and the usage script while Live Claude Code limits is on.
+  - Tests: a `HookScriptTests` v51 group plants 12 modules in a stand-in project folder and runs the hook there under
+    both Pythons, reaching the lazy `shlex`, `hashlib` and `ctypes` imports once each. It also pins the guard as the
+    first two statements. A `UsageScriptTests` v5 group does the same for both programs and both copies.
+    `AgentHookLayoutTests` checks the question's version as a floor (50 or later) instead of exactly 50.
+  - docs/REGRESSIONS.md entry 1: v51 addendum.
+
 ### 2026-12-01 - Three fixes older than 2.0.1, from its review
 - **Developer label:** "Already in 2.0.0 (3)"
 - **Agent label:** Claude Code (Opus 5.5) — three findings from CodeRabbit's review of #99 that 2.0.0 already had

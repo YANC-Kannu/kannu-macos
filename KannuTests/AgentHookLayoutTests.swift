@@ -181,7 +181,10 @@ final class AgentHookLayoutTests: XCTestCase {
         let script = try String(contentsOf: Self.mirrorScriptURL, encoding: .utf8)
         XCTAssertTrue(script.contains("\nQUESTION_TOOL = \"\(AgentHookLayout.claudeQuestionTool)\"\n"))
         XCTAssertTrue(script.contains("\nQUESTION_MATCHER_KEY = \"\(AgentHookLayout.claudeQuestionMatcherKey)\"\n"))
-        XCTAssertTrue(script.contains("# KANNU_HOOK_SCRIPT_VERSION=50\n"), "v50 carries the question")
+        // A floor, not a number: every version since v50 carries the question.
+        let prefix = "# KANNU_HOOK_SCRIPT_VERSION="
+        let marker = try XCTUnwrap(script.components(separatedBy: "\n").first { $0.hasPrefix(prefix) })
+        XCTAssertGreaterThanOrEqual(try XCTUnwrap(Int(marker.dropFirst(prefix.count))), 50, "v50 carries the question")
     }
 
     func testTheCloudRelayLeavesTheQuestionGroupOut() {

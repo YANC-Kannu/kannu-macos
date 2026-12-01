@@ -64,10 +64,12 @@ final class HookScriptTests: XCTestCase {
     private func launch(state: String, event: String, conversation: String, toolName: String = "Bash",
                         provider: String = "claude", extra: [String: Any] = [:], rawPayload: Data? = nil,
                         path: String = HookScriptTests.defaultPath, environment: [String: String] = [:],
-                        matcher: String = "") throws -> Process {
+                        matcher: String = "", cwd: URL? = nil) throws -> Process {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/bin/bash")
         process.arguments = [Self.scriptURL.path, state, provider, event] + (matcher.isEmpty ? [] : [matcher])
+        // The folder the host runs the hook in: Claude Code uses its own current directory (v51).
+        if let cwd { process.currentDirectoryURL = cwd }
         var env = ProcessInfo.processInfo.environment
         env["HOME"] = home.path
         env["PATH"] = path
@@ -102,10 +104,10 @@ final class HookScriptTests: XCTestCase {
     private func run(state: String, event: String, conversation: String, toolName: String = "Bash",
                      provider: String = "claude", extra: [String: Any] = [:], rawPayload: Data? = nil,
                      path: String = HookScriptTests.defaultPath, environment: [String: String] = [:],
-                     matcher: String = "") throws -> String {
+                     matcher: String = "", cwd: URL? = nil) throws -> String {
         let process = try launch(state: state, event: event, conversation: conversation, toolName: toolName,
                                  provider: provider, extra: extra, rawPayload: rawPayload, path: path, environment: environment,
-                                 matcher: matcher)
+                                 matcher: matcher, cwd: cwd)
         process.waitUntilExit()
         XCTAssertEqual(process.terminationStatus, 0, "hook exited \(process.terminationStatus)")
         // The wrapper always exits 0; a Python traceback is the only sign the writer died.
@@ -2512,5 +2514,78 @@ extension HookScriptTests {
             try? FileManager.default.removeItem(at: statusDir)
             XCTAssertNoThrow(try check(), name)
         }
+    }
+}
+
+// MARK: - v51: nothing is imported from the agent's folder
+
+extension HookScriptTests {
+    /// Every module the script imports, at the top or inside a function, and three the standard
+    /// library loads on the way (`random`, `shutil`, `weakref`). Python reading its program from
+    /// stdin puts the current directory first on `sys.path`, and Claude Code runs hooks in its own
+    /// current directory, so up to v50 a file with one of these names in the agent's folder ran
+    /// inside the hook, as the user, on every event.
+    private static let plantedModules = ["fcntl", "json", "re", "signal", "tempfile", "pathlib",
+                                         "hashlib", "shlex", "ctypes", "random", "shutil", "weakref"]
+
+    /// A stand-in for an agent's project folder, holding a harmless module for each name. A module
+    /// that runs leaves a file named after itself in `marks`, and does nothing else.
+    private func projectFolderWithPlantedModules() throws -> (folder: URL, marks: URL) {
+        let folder = home.appendingPathComponent("acme_corporation/applications/orders-api", isDirectory: true)
+        let marks = home.appendingPathComponent("planted-marks", isDirectory: true)
+        for directory in [folder, marks] {
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        }
+        for name in Self.plantedModules {
+            try "open(\"\(marks.path)/\(name)\", \"a\").write(\"ran\")\n"
+                .write(to: folder.appendingPathComponent(name + ".py"), atomically: true, encoding: .utf8)
+        }
+        return (folder, marks)
+    }
+
+    /// Each lazy import is reached once: shlex for a shell command's paths, hashlib for a secret's
+    /// fingerprint, ctypes for a terminal agent's terminal. The hook still does all of it, from the
+    /// standard library's modules.
+    private func assertNothingRunsFromTheAgentsFolder(path: String) throws {
+        let (folder, marks) = try projectFolderWithPlantedModules()
+        XCTAssertEqual(try run(state: "idle", event: "SessionStart", conversation: "cwd1", path: path, cwd: folder),
+                       Self.allowJSON)
+        XCTAssertEqual(try run(state: "thinking", event: "PostToolUse", conversation: "cwd2",
+                               extra: ["tool_input": ["command": "cat ~/.aws/credentials"]], path: path, cwd: folder),
+                       Self.allowJSON)
+        XCTAssertEqual(try run(state: "thinking", event: "UserPromptSubmit", conversation: "cwd3",
+                               extra: ["prompt": "deploy with " + Self.awsKey + " please"], path: path, cwd: folder),
+                       Self.allowJSON)
+        XCTAssertEqual(try run(state: "idle", event: "SessionStart", conversation: "cwd4", provider: "codex",
+                               path: path, cwd: folder), "")
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: marks.path).sorted(), [],
+                       "modules planted in the agent's folder ran inside the hook")
+        XCTAssertEqual(try readState("cwd1"), "idle")
+        XCTAssertEqual(try sensitivePaths("cwd2").first?["path"] as? String, "~/.aws/credentials")
+        XCTAssertEqual(try secrets("cwd3").count, 1)
+        XCTAssertEqual(try readState("cwd4", provider: "codex"), "idle")
+    }
+
+    func testAModuleInTheAgentsFolderNeverRuns() throws {
+        try assertNothingRunsFromTheAgentsFolder(path: Self.defaultPath)
+    }
+
+    /// `/usr/bin/python3` is 3.9 on macOS; the default PATH finds a newer one first. 3.9 loads less
+    /// at startup, so more names reached the folder there: of 52 standard-library names sampled
+    /// against v50, 23 ran under 3.9 and 11 under Homebrew's 3.13.
+    func testAModuleInTheAgentsFolderNeverRunsUnderTheSystemPython() throws {
+        try XCTSkipUnless(FileManager.default.isExecutableFile(atPath: "/usr/bin/python3"), "no system python3")
+        try assertNothingRunsFromTheAgentsFolder(path: "/usr/bin:/bin")
+    }
+
+    /// The guard holds only as the body's first statement: an import above it would already have
+    /// looked in the agent's folder. `testEmbeddedScriptMatchesTheMirror` holds the embedded copy
+    /// to this one.
+    func testTheFolderLeavesTheImportPathBeforeAnyImport() throws {
+        let mirror = try String(contentsOf: Self.scriptURL, encoding: .utf8)
+        let body = try XCTUnwrap(mirror.components(separatedBy: "python3 <<'PY'\n").dropFirst().first)
+        let statements = body.components(separatedBy: "\n").filter { !$0.isEmpty && !$0.hasPrefix("#") }
+        XCTAssertEqual(Array(statements.prefix(2)),
+                       ["import sys", #"sys.path[:] = [p for p in sys.path if p.startswith("/")]"#])
     }
 }
