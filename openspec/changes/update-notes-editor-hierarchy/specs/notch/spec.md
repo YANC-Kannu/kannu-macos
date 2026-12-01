@@ -26,7 +26,8 @@ SHALL give the rest of its height to the note's text. Close or a click on the op
 A double click on a row SHALL open the editor. A note that leaves the list SHALL close its preview.
 
 **Into Brain.** Open in Brain, on the preview and in a row's context menu, SHALL open Brain › Notes on that note's own
-page and close the notch. Any other visit to Brain › Notes SHALL still open on the list.
+page and close the notch. Any other visit to Brain › Notes SHALL still open on the list. A Wispr Flow summary, which
+is never saved and has no page in Brain, SHALL NOT offer it. With no notes, the header SHALL show no magnifier.
 
 **The surface.** The Notes and Clipboard lists SHALL each sit on one surface in the notch's fill, and SHALL show their
 top fade only once rows have scrolled under it.

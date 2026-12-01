@@ -136,7 +136,7 @@ final class TaskColorRulesTests: XCTestCase {
                     } else {
                         TaskColorDisc(color: color, size: 24)
                     }
-                    Text("a").foregroundStyle(color.tint ?? Color.primary)
+                    Text("a").foregroundStyle(color.titleInk(on: notchForeground))
                 }
                 .background(RoundedRectangle(cornerRadius: 16).fill(notchForeground.opacity(0.04)))
             }
@@ -147,7 +147,7 @@ final class TaskColorRulesTests: XCTestCase {
                        ["a local task's tick is not its colour disc"])
         XCTAssertEqual(Self.discProblems(in: good.replacingOccurrences(of: "TaskColorDisc(color: color, size: 24)", with: "EmptyView()"), function: function),
                        ["a task that cannot be ticked has no colour disc"])
-        XCTAssertEqual(Self.discProblems(in: good.replacingOccurrences(of: ".foregroundStyle(color.tint ?? Color.primary)", with: ""), function: function),
+        XCTAssertEqual(Self.discProblems(in: good.replacingOccurrences(of: ".foregroundStyle(color.titleInk(on: notchForeground))", with: ""), function: function),
                        ["the title is not in the task's colour"])
         XCTAssertEqual(Self.discProblems(in: good.replacingOccurrences(
                            of: ".background(RoundedRectangle(cornerRadius: 16).fill(notchForeground.opacity(0.04)))",
@@ -270,7 +270,7 @@ extension TaskColorRulesTests {
             problems.append("a local task's tick is not its colour disc")
         }
         if !body.contains("TaskColorDisc(color: color") { problems.append("a task that cannot be ticked has no colour disc") }
-        if !body.contains(".foregroundStyle(color.tint ?? Color.primary)") { problems.append("the title is not in the task's colour") }
+        if !body.contains(".foregroundStyle(color.titleInk(on: notchForeground))") { problems.append("the title is not in the task's colour") }
         if body.contains("TaskGlassBackground(") {
             problems.append("the card keeps a tinted glass behind it: the colour would show three times")
         }

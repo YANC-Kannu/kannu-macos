@@ -681,7 +681,7 @@ private struct TimerTasksPage: View {
                 let isHovered = hoveredRowID == task.id
                 VStack(alignment: .leading, spacing: 1) {
                     HoverRevealText(task.title, font: SettingsTheme.font(size: 12, weight: .semibold), isActive: isHovered)
-                        .foregroundStyle(color.tint ?? Color.primary)
+                        .foregroundStyle(color.titleInk(on: notchForeground))
                     // The caption, then the tags that fit beside it, the one the search found first; the
                     // caption wins (`TaskTagChips`). The line is a chip tall in every row, tags or not,
                     // so every row's title sits on the same line.

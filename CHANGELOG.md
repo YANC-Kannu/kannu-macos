@@ -4,6 +4,20 @@ Each commit must add one new entry under `## [Unreleased]` before committing.
 
 ## [Unreleased]
 
+### 2026-12-01 - Four fixes to the notch's Notes and Timer tabs, from the 2.0.1 review
+- **Developer label:** "2.0.1's own UI bugs (4)"
+- **Agent label:** Claude Code (Opus 5.5) — four findings from CodeRabbit's review of #99, each checked against the code first
+- **Changes:**
+  - Open in Brain is not offered for a Wispr Flow summary, in the preview or in a row's menu: the summary is never
+    saved, so Brain opened without it.
+  - A note the results no longer hold closes its preview. Clearing a search that had hidden it used to reopen it
+    without a click.
+  - The header's magnifier shows only when there are notes to search; with none, clicking it did nothing.
+  - A white task's title on a Timer card takes the notch's own text colour (`TaskColor.titleInk(on:)`), so a light
+    skin keeps it readable. Other colours keep their tint.
+  - `NoteTagsRulesTests` and `TaskColorRulesTests` follow the two lines they pin. OpenSpec
+    `update-notes-editor-hierarchy`: Open in Brain and the magnifier as built.
+
 ### 2026-11-29 - Version 2.0.1, build 16
 - **Developer label:** "ok we can push this as 2.0.1"
 - **Agent label:** Claude Code (Fable 5.2) — the version, the build and the release notes for 2.0.1

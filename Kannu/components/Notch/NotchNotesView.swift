@@ -961,7 +961,7 @@ struct NoteListView: View {
                     }
 
                     // The glyph while search is closed; open, it is the field in this same line.
-                    if enableNoteSearch && !showsSearchField {
+                    if enableNoteSearch && !notes.isEmpty && !showsSearchField {
                         Button(action: openSearch) {
                             headerGlyph("magnifyingglass")
                         }
@@ -1056,6 +1056,11 @@ struct NoteListView: View {
         .onDisappear {
             updateSuppression(for: false)
             vm.setAutoCloseSuppression(false, token: deleteHoldToken)
+        }
+        // A note the results no longer hold closes its preview for good: a search that hides it, cleared
+        // again, shows the list, not that note (`NotePreviewSelection.listed`).
+        .onChange(of: sortedNotes.map(\.id)) { _, ids in
+            if openNoteID != nil, NotePreviewSelection.listed(openNoteID, in: ids) == nil { setOpenNote(nil) }
         }
         // One confirmation for a note made in Apple Notes, whether its row or its preview asked. On the
         // list, not on a hover-only button, which goes away with the pointer and would take the alert.
@@ -1302,7 +1307,10 @@ struct NoteRow: View {
         .onHover { isHovered = $0 }
         // Everything a note can do, without opening its preview first.
         .contextMenu {
-            Button(String(localized: "Open in Brain"), action: onOpenInBrain)
+            // A Wispr Flow summary is shown, never saved, so Brain has no page for it.
+            if !note.isWisprMeeting {
+                Button(String(localized: "Open in Brain"), action: onOpenInBrain)
+            }
             Button(String(localized: "Edit"), action: onEdit)
             Divider()
             if enableNotePinning && !note.isWisprMeeting {
@@ -1442,12 +1450,15 @@ struct NotePreviewPane: View {
                     .buttonStyle(.plain)
                     .hoverTooltip(String(localized: "Edit"), edge: .below)
                     .accessibilityLabel(String(localized: "Edit"))
-                    Button(action: onOpenInBrain) {
-                        NoteActionGlyph(systemName: "arrow.up.left.and.arrow.down.right")
+                    // A Wispr Flow summary is shown, never saved, so Brain has no page for it.
+                    if !note.isWisprMeeting {
+                        Button(action: onOpenInBrain) {
+                            NoteActionGlyph(systemName: "arrow.up.left.and.arrow.down.right")
+                        }
+                        .buttonStyle(.plain)
+                        .hoverTooltip(String(localized: "Open in Brain"), edge: .below)
+                        .accessibilityLabel(String(localized: "Open in Brain"))
                     }
-                    .buttonStyle(.plain)
-                    .hoverTooltip(String(localized: "Open in Brain"), edge: .below)
-                    .accessibilityLabel(String(localized: "Open in Brain"))
                     Button(action: onClose) {
                         NoteActionGlyph(systemName: "xmark")
                     }

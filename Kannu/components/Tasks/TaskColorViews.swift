@@ -44,6 +44,12 @@ extension TaskColor {
     var swatch: Color {
         tint ?? Color.gray.opacity(0.35)
     }
+
+    /// A task title's colour on the notch: its tint, except white, which takes the notch's own text colour
+    /// (`notchForeground`) so a light skin keeps the title readable; the text colour for a task with none.
+    func titleInk(on foreground: Color) -> Color {
+        self == .white ? foreground : (tint ?? .primary)
+    }
 }
 
 private enum TaskColorMetrics {
