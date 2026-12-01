@@ -52,7 +52,8 @@ final class NotchFontRulesTests: XCTestCase {
         // (`MusicTitleMarqueeView`); and 2 weights: one on the artist, one over the theme's font on the time labels
         "NotchHomeView.swift": 13,
         // 18 symbols, two of them beside medium text (the back chevron, Open in Notes), one a Wispr Flow meeting's
-        // waveform, one the header's plain glyphs (`headerGlyph`); the character count, monospaced
+        // waveform, one the header's plain glyphs (`headerGlyph`), one a row's and the preview's action glyphs
+        // (`NoteActionGlyph`), the preview's pin and its "…" menu; the character count, monospaced
         "NotchNotesView.swift": 19,
         "NoteFilterMenu.swift": 1,           // a symbol: the filter's glyph, beside the header's other glyphs
         "NoteTagsRow.swift": 2,              // symbols: a tag chip's × and a new tag's +

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Installed by Kannu: forwards Claude Code rate-limit usage to the notch.
-# KANNU_USAGE_SCRIPT_VERSION=4
+# KANNU_USAGE_SCRIPT_VERSION=5
 # KANNU_USAGE_CHAIN_B64=
 # Reads the Claude Code statusLine JSON from stdin, writes rate-limit usage to
 # the Kannu status directory, then chains the user's original statusLine (if any).
@@ -13,6 +13,11 @@ export KANNU_INPUT="$(cat)"
 
 if command -v python3 >/dev/null 2>&1; then
 python3 <<'PY'
+import sys
+# v5: as in the agent hook (v51). Python reading its program from stdin puts the current directory
+# first on sys.path, so a json.py or tempfile.py in the folder this status line runs in would run
+# here. Nothing has been loaded from that entry yet; drop every relative one before any import.
+sys.path[:] = [p for p in sys.path if p.startswith("/")]
 import datetime, json, os, tempfile, time
 
 raw = os.environ.get("KANNU_INPUT", "")
@@ -101,6 +106,9 @@ fi
 
 if command -v python3 >/dev/null 2>&1; then
 python3 <<'PY'
+import sys
+# v5: the same guard as the first program, for the same reason. Keep it the first statement.
+sys.path[:] = [p for p in sys.path if p.startswith("/")]
 import json, os, datetime
 
 raw = os.environ.get("KANNU_INPUT", "")

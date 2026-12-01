@@ -29,7 +29,6 @@ struct NotchAgentStatusView: View {
     /// The empty state's tools, checked as it appears.
     @State private var detectedTools: [AgentToolDetector.Tool] = []
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.colorScheme) private var colorScheme
     private let scrollSuppressionToken = UUID()
 
     private var hasSkin: Bool { skinManager.selectedSkinImage != nil }
@@ -65,7 +64,7 @@ struct NotchAgentStatusView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: NotchMetrics.cardGap) {
                 caffeinateRow
 
                 if let pinned = findingsStore.groupRanking.pinned {
@@ -89,7 +88,7 @@ struct NotchAgentStatusView: View {
                 }
 
             }
-            .padding(.horizontal, 12)
+            .padding(.horizontal, NotchMetrics.tabInset)
             .padding(.vertical, 8)
         }
         .ownsVerticalScroll()
@@ -105,11 +104,11 @@ struct NotchAgentStatusView: View {
     private var emptyStateView: some View {
         VStack(spacing: 10) {
             Text("Your agents are taking a coffee break ☕")
-                .font(SettingsTheme.font(size: 11, weight: .medium))
+                .font(SettingsTheme.font(size: NotchMetrics.captionSize, weight: .medium))
                 .foregroundStyle(.primary)
                 .multilineTextAlignment(.center)
             Text("Fire up Cursor, Claude Code, Codex, Antigravity, Warp, or Claude Desktop and start a session — we'll watch the lights for you.")
-                .font(SettingsTheme.font(size: 10))
+                .font(SettingsTheme.font(size: NotchMetrics.labelSize))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
 
@@ -119,14 +118,11 @@ struct NotchAgentStatusView: View {
                         AgentProviderIconView(source: .init(rawProvider: status.provider), size: 14)
                             .opacity(status.detected ? 1 : 0.3)
                         Text(status.shortName)
-                            .font(SettingsTheme.font(size: 10))
+                            .font(SettingsTheme.font(size: NotchMetrics.labelSize))
                             .foregroundStyle(status.detected ? .primary : .tertiary)
                             .lineLimit(1)
-                        if status.detected {
-                            Circle()
-                                .fill(Color.green.opacity(0.85))
-                                .frame(width: 5, height: 5)
-                        }
+                        // No dot: a detected tool is drawn at full strength and the others dimmed, and
+                        // green in the notch means an agent is working (docs/NOTCH-DESIGN.md, rule 2).
                     }
                     .frame(maxWidth: .infinity)
                 }
@@ -134,12 +130,12 @@ struct NotchAgentStatusView: View {
             .padding(.vertical, 7)
             .padding(.horizontal, 6)
             .background {
-                RoundedRectangle(cornerRadius: 8)
+                RoundedRectangle(cornerRadius: NotchMetrics.fieldRadius)
                     .fill(hasSkin ? AnyShapeStyle(.ultraThinMaterial) : AnyShapeStyle(notchForeground.opacity(0.05)))
                 if hasSkin {
-                    RoundedRectangle(cornerRadius: 8)
+                    RoundedRectangle(cornerRadius: NotchMetrics.fieldRadius)
                         .fill(notchForeground.opacity(0.1))
-                    RoundedRectangle(cornerRadius: 8)
+                    RoundedRectangle(cornerRadius: NotchMetrics.fieldRadius)
                         .strokeBorder(notchForeground.opacity(0.18), lineWidth: 0.5)
                 }
             }
@@ -154,7 +150,7 @@ struct NotchAgentStatusView: View {
     /// Top-right caffeinate control, visible in every panel state. Two faces:
     /// - Smart mode on: a status-only indicator (cup + sparkle) — the Mac stays awake
     ///   automatically while agents run; clicking opens Settings to change the mode.
-    /// - Smart mode off: the manual switch — on keeps the Mac awake right now, until off.
+    /// - Smart mode off: the cup itself is the switch — on keeps the Mac awake right now, until off.
     /// In both faces the cup fills and warms only while the assertion is actually held,
     /// so the icon reports truth, not the switch position.
     @ViewBuilder
@@ -165,7 +161,7 @@ struct NotchAgentStatusView: View {
             // a "Recent chats" heading over the coffee-break message would label nothing.
             if !allSessions.isEmpty {
                 Text("Recent chats")
-                    .font(SettingsTheme.font(size: 10, weight: .semibold))
+                    .font(SettingsTheme.font(size: NotchMetrics.labelSize, weight: .semibold))
                     .foregroundStyle(.secondary)
             }
             // Medium findings never interrupt: one count, one click to Settings.
@@ -179,7 +175,7 @@ struct NotchAgentStatusView: View {
                         Image(systemName: "exclamationmark.shield").font(.system(size: 9))
                         Text(openFindingCount == 1 ? String(localized: "1 finding") : String(localized: "\(openFindingCount) findings"))
                     }
-                    .font(SettingsTheme.font(size: 10))
+                    .font(SettingsTheme.font(size: NotchMetrics.labelSize))
                     .foregroundStyle(.secondary)
                 }
                 .buttonStyle(.plain)
@@ -193,20 +189,24 @@ struct NotchAgentStatusView: View {
                     )
                 } label: {
                     HStack(spacing: 3) {
-                        // Bare image, not `cupIcon` — `cupIcon`'s own .help would sit inside
-                        // this Button's hit area and shadow the Button-level tooltip below
-                        // whenever the pointer is directly over the cup glyph.
+                        // The bare image: a tooltip of its own would sit inside this Button's hit
+                        // area and shadow the Button-level tooltip below.
                         cupImage
                         // The sparkle marks "smart mode is on" — it stays lit whenever the
                         // mode is enabled, independent of whether an assertion is currently
                         // held. Before, an idle smart mode looked identical to everything-off.
                         Image(systemName: "sparkles")
-                            .font(.system(size: 7))
+                            .font(.system(size: 10))
                             // Literal colors only: `Color.accentColor` is `controlAccentColor`,
                             // which AppKit renders gray while the app is inactive — and this
                             // LSUIElement app's non-activating notch panel is almost never
                             // active, so the sparkle would sit permanently desaturated.
                             .foregroundStyle(caffeinate.isKeepingAwake ? Color.orange : Color.blue)
+                        // The word says which mode this is: a switch here means manual, "Auto" means
+                        // Kannu decides (David, 2026-11-29: "no way to distinguish").
+                        Text(String(localized: "Auto"))
+                            .font(SettingsTheme.font(size: NotchMetrics.labelSize, weight: .semibold))
+                            .foregroundStyle(.secondary)
                     }
                 }
                 .buttonStyle(.plain)
@@ -218,23 +218,19 @@ struct NotchAgentStatusView: View {
                 .accessibilityLabel("Smart caffeinate is on")
                 .accessibilityHint("Opens caffeinate settings")
             } else {
-                cupIcon
-                // Custom capsule, not `.toggleStyle(.switch)`: that style is a real NSSwitch,
-                // and NSSwitch draws its ON tint only while its window is key and the app
-                // active. This LSUIElement app's non-activating notch panel is neither on a
-                // hover-open, so an ON switch rendered desaturated gray until first click.
-                // Drawing the fill from SwiftUI state directly is immune to key-window status.
-                // Orange matches the lit cup, so one colour consistently means "caffeinated".
-                // The cup itself still shows assertion truth (it can lag the toggle by the
-                // reconcile hop, and stays dark if the assertion ever fails) — the toggle
-                // shows intent, the cup shows reality.
+                // Manual mode: the cup shows the truth (it fills only while the assertion is held)
+                // and the switch shows the intent. The switch is back after a cup-only version hid
+                // both the state and the difference from smart mode (David, 2026-11-29). It is drawn
+                // in plain ink, not orange, so it does not compete with the lights. A custom capsule,
+                // not an NSSwitch, which draws its tint only in a key window.
+                cupImage
                 Button {
                     withAnimation(.easeInOut(duration: 0.15)) {
                         caffeinateEnabled.toggle()
                     }
                 } label: {
                     Capsule()
-                        .fill(caffeinateEnabled ? Color.orange : Color.secondary.opacity(0.35))
+                        .fill(notchForeground.opacity(caffeinateEnabled ? 0.55 : 0.18))
                         .frame(width: 26, height: 16)
                         .overlay(alignment: caffeinateEnabled ? .trailing : .leading) {
                             Circle()
@@ -256,6 +252,9 @@ struct NotchAgentStatusView: View {
             }
         }
         .frame(maxWidth: .infinity)
+        // Above the cards that follow: this row's tooltips open downward, over the first card,
+        // which is drawn later and painted over them.
+        .zIndex(1)
     }
 
     /// Open findings other than the pinned one (which has its own card).
@@ -277,25 +276,27 @@ struct NotchAgentStatusView: View {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     Text(finding.title)
-                        .font(SettingsTheme.font(size: 11, weight: .semibold))
+                        .font(SettingsTheme.font(size: NotchMetrics.captionSize, weight: .semibold))
                         .lineLimit(1)
                     Text(finding.severity.label)
-                        .font(SettingsTheme.font(size: 10, weight: .semibold))
+                        .font(SettingsTheme.font(size: NotchMetrics.labelSize, weight: .semibold))
                         .padding(.horizontal, 5).padding(.vertical, 1)
                         .background(Capsule().fill(notchForeground.opacity(0.12)))
                 }
                 Text(finding.summary)
-                    .font(SettingsTheme.font(size: 10))
+                    .font(SettingsTheme.font(size: NotchMetrics.labelSize))
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
                 if let evidence = finding.displayedEvidence.first {
                     Text(evidence)
-                        .font(SettingsTheme.font(size: 10))
+                        .font(SettingsTheme.font(size: NotchMetrics.labelSize))
                         .foregroundStyle(.tertiary)
                         .lineLimit(1)
                         .truncationMode(.middle)
                 }
-                HStack(spacing: 8) {
+                // Details is the card's one filled control; the other two are plain text
+                // (docs/NOTCH-DESIGN.md, rule 1).
+                HStack(spacing: 12) {
                     Button(String(localized: "Details")) {
                         SettingsWindowController.shared.showWindow(
                             navigatingToAgentStatusHighlight: SettingsDeepLink.securityFindingsHighlightID
@@ -310,6 +311,8 @@ struct NotchAgentStatusView: View {
                         findingsStore.acknowledgeGroup(row.group,
                                                        projects: projects.isEmpty ? nil : projects)
                     }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(.secondary)
                     Button {
                         findingsStore.copyAgentPrompt(for: finding)
                         let id = finding.id
@@ -324,41 +327,32 @@ struct NotchAgentStatusView: View {
                             .opacity(copiedFindingID == finding.id ? 0 : 1)
                             .overlay { if copiedFindingID == finding.id { Text(String(localized: "Copied")) } }
                     }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(.secondary)
                 }
+                .font(SettingsTheme.font(size: NotchMetrics.captionSize, weight: .medium))
                 .controlSize(.small)
                 .padding(.top, 2)
             }
             Spacer(minLength: 0)
         }
-        .padding(12)
+        .padding(NotchMetrics.cardPadding)
         .background {
-            RoundedRectangle(cornerRadius: 12)
+            RoundedRectangle(cornerRadius: NotchMetrics.cardRadius)
                 .fill(hasSkin ? AnyShapeStyle(.ultraThinMaterial) : AnyShapeStyle(notchForeground.opacity(0.08)))
-            RoundedRectangle(cornerRadius: 12)
+            RoundedRectangle(cornerRadius: NotchMetrics.cardRadius)
                 .strokeBorder(notchForeground.opacity(0.22), lineWidth: 0.5)
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Security finding, \(finding.severity.label): \(finding.title). \(finding.summary)")
     }
 
-    /// Bare cup glyph, no tooltip — use inside a container that supplies its own `.help`.
+    /// Bare cup glyph, no tooltip: each of its two buttons supplies its own.
     private var cupImage: some View {
         Image(systemName: caffeinate.isKeepingAwake ? "cup.and.saucer.fill" : "cup.and.saucer")
             .font(.caption)
             .foregroundStyle(caffeinate.isKeepingAwake ? AnyShapeStyle(Color.orange) : AnyShapeStyle(.secondary))
             .symbolRenderingMode(.hierarchical)
-    }
-
-    /// Cup glyph with its own tooltip — use standalone (not nested inside another control
-    /// that already has a `.help`, or the two will shadow each other).
-    private var cupIcon: some View {
-        cupImage
-            .hoverTooltip(
-                caffeinate.isKeepingAwake
-                    ? String(localized: "Keeping the Mac awake")
-                    : String(localized: "Keep the Mac awake"),
-                edge: .below
-            )
     }
 
     /// Wraps a card/row in a click-through Button when the session's hosting app can be
@@ -416,10 +410,10 @@ struct NotchAgentStatusView: View {
     @ViewBuilder
     private func analysisLine(for session: AgentSessionStatus) -> some View {
         if findingsStore.isAnalyzing(session.conversationID) {
-            Text("ADR: analysing…").font(SettingsTheme.font(size: 10)).foregroundStyle(.secondary)
+            Text("ADR: analysing…").font(SettingsTheme.font(size: NotchMetrics.labelSize)).foregroundStyle(.secondary)
         } else if let analysis = findingsStore.analysis(for: session.conversationID) {
             Text("ADR: \(analysis.shortLabel)")
-                .font(SettingsTheme.font(size: 10))
+                .font(SettingsTheme.font(size: NotchMetrics.labelSize))
                 .foregroundStyle(analysis.isMalicious ? .primary : .secondary)
         }
     }
@@ -468,34 +462,31 @@ struct NotchAgentStatusView: View {
                 AgentChatNameLabel(
                     text: session.providerLabel,
                     secondarySuffix: session.displayProjectName,
-                    maxStaticLength: 18,
-                    font: SettingsTheme.font(size: 13, weight: .bold),
+                    font: SettingsTheme.font(size: NotchMetrics.titleSize, weight: .semibold),
                     nsFont: .headline,
                     textColor: .primary,
-                    secondaryTextColor: .secondary,
-                    marqueeWidth: 220
+                    secondaryTextColor: .secondary
                 )
-                statusText(for: session, font: SettingsTheme.font(size: 11))
+                statusText(for: session, font: SettingsTheme.font(size: NotchMetrics.captionSize))
                 analysisLine(for: session)
-                AgentChatNameLabel(
-                    text: session.displayChatName,
-                    font: SettingsTheme.font(size: 10),
-                    textColor: .secondary,
-                    marqueeWidth: 180
-                )
+                AgentChatNameLabel(text: session.displayChatName)
             }
-            .layoutPriority(1)
-            AgentTurnMetricsView(session: session, prominent: true)
+            // The names take the room the numbers leave: the numbers keep their own width, so a
+            // long name truncates instead of pushing them out.
+            Spacer(minLength: 8)
+            AgentTurnMetricsView(session: session, prominent: true,
+                                 font: SettingsTheme.font(size: NotchMetrics.captionSize))
+                .fixedSize(horizontal: true, vertical: false)
             stateBadge(session.displayState, sessionId: session.id, large: true)
         }
-        .padding(12)
+        .padding(NotchMetrics.cardPadding)
         .background {
-            RoundedRectangle(cornerRadius: 12)
+            RoundedRectangle(cornerRadius: NotchMetrics.cardRadius)
                 .fill(hasSkin ? AnyShapeStyle(.ultraThinMaterial) : AnyShapeStyle(notchForeground.opacity(0.06)))
             if hasSkin {
-                RoundedRectangle(cornerRadius: 12)
+                RoundedRectangle(cornerRadius: NotchMetrics.cardRadius)
                     .fill(notchForeground.opacity(0.12))
-                RoundedRectangle(cornerRadius: 12)
+                RoundedRectangle(cornerRadius: NotchMetrics.cardRadius)
                     .strokeBorder(notchForeground.opacity(0.2), lineWidth: 0.5)
             }
         }
@@ -506,37 +497,31 @@ struct NotchAgentStatusView: View {
         HStack(spacing: 10) {
             AgentProviderIconView(source: .init(rawProvider: session.provider), size: 20)
             VStack(alignment: .leading, spacing: 2) {
-                HStack {
-                    AgentChatNameLabel(
-                        text: session.providerLabel,
-                        secondarySuffix: session.displayProjectName,
-                        maxStaticLength: 16,
-                        font: SettingsTheme.font(size: 10, weight: .semibold),
-                        nsFont: .caption1,
-                        textColor: .primary,
-                        secondaryTextColor: .secondary,
-                        marqueeWidth: 160
-                    )
-                }
-                statusText(for: session, font: SettingsTheme.font(size: 10))
-                analysisLine(for: session)
                 AgentChatNameLabel(
-                    text: session.displayChatName,
-                    marqueeWidth: 140
+                    text: session.providerLabel,
+                    secondarySuffix: session.displayProjectName,
+                    font: SettingsTheme.font(size: NotchMetrics.rowTitleSize, weight: .semibold),
+                    nsFont: .caption1,
+                    textColor: .primary,
+                    secondaryTextColor: .secondary
                 )
+                statusText(for: session, font: SettingsTheme.font(size: NotchMetrics.captionSize))
+                analysisLine(for: session)
+                AgentChatNameLabel(text: session.displayChatName)
             }
-            .layoutPriority(1)
-            AgentTurnMetricsView(session: session)
+            Spacer(minLength: 8)
+            AgentTurnMetricsView(session: session, font: SettingsTheme.font(size: NotchMetrics.labelSize))
+                .fixedSize(horizontal: true, vertical: false)
             stateBadge(session.displayState, sessionId: session.id, large: false)
         }
-        .padding(10)
+        .padding(NotchMetrics.cardPadding)
         .background {
-            RoundedRectangle(cornerRadius: 10)
+            RoundedRectangle(cornerRadius: NotchMetrics.cardRadius)
                 .fill(hasSkin ? AnyShapeStyle(.ultraThinMaterial) : AnyShapeStyle(notchForeground.opacity(0.04)))
             if hasSkin {
-                RoundedRectangle(cornerRadius: 10)
+                RoundedRectangle(cornerRadius: NotchMetrics.cardRadius)
                     .fill(notchForeground.opacity(0.08))
-                RoundedRectangle(cornerRadius: 10)
+                RoundedRectangle(cornerRadius: NotchMetrics.cardRadius)
                     .strokeBorder(notchForeground.opacity(0.14), lineWidth: 0.5)
             }
         }
@@ -551,8 +536,10 @@ struct NotchAgentStatusView: View {
 
     private func statusLine(_ session: AgentSessionStatus, suffix: String, font: Font) -> some View {
         (
+            // Plain ink: the light beside it carries the state's colour, once per row
+            // (docs/NOTCH-DESIGN.md, rule 3).
             Text(session.displayState.displayName)
-                .foregroundStyle(stateTextColor(session.displayState))
+                .foregroundStyle(session.displayState == .inactive ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
             + Text(suffix)
                 .foregroundStyle(.secondary)
         )
@@ -622,22 +609,6 @@ struct NotchAgentStatusView: View {
             .frame(width: size, height: size)
             .shadow(color: color.opacity(opacity * 0.9), radius: glowRadius)
             .shadow(color: color.opacity(opacity * 0.5), radius: glowRadius * 2)
-    }
-
-    /// The state's colour as text. On a light notch the neon hue is shaded until it reads
-    /// (`Color.shadedForLightNotch`); the dots beside it keep the neon.
-    private func stateTextColor(_ state: AgentTrafficLightState) -> Color {
-        guard colorScheme == .light, state != .inactive else { return stateColor(state) }
-        return stateColor(state).shadedForLightNotch
-    }
-
-    private func stateColor(_ state: AgentTrafficLightState) -> Color {
-        switch state {
-        case .executing, .thinking: return neonGreen
-        case .awaitingInput: return neonYellow
-        case .stopped: return neonRed
-        case .inactive: return .secondary
-        }
     }
 
     private func updateScrollGestureSuppression(for hovering: Bool) {

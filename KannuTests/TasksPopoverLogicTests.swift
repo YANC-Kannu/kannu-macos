@@ -89,6 +89,17 @@ final class TasksPopoverLogicTests: XCTestCase {
         XCTAssertNil(TaskTimeMath.progress(tracked: 3600, estimate: nil).over, "no estimate, never over")
     }
 
+    /// A list's caption says nothing with no estimate and under a minute tracked: "No estimate" and
+    /// "0m tracked" are not drawn (docs/NOTCH-DESIGN.md, rule 5). Every list asks `caption`.
+    func testACaptionIsNilWhenItWouldSayNothing() {
+        XCTAssertNil(TaskTimeMath.caption(tracked: 0, estimate: nil), "\"No estimate\"")
+        XCTAssertNil(TaskTimeMath.caption(tracked: 30, estimate: nil), "\"0m tracked\"")
+        XCTAssertNil(TaskTimeMath.caption(tracked: 59, estimate: nil))
+        XCTAssertEqual(TaskTimeMath.caption(tracked: 60, estimate: nil)?.text, "1m tracked")
+        XCTAssertEqual(TaskTimeMath.caption(tracked: 0, estimate: 3600)?.text, "0m of 1h", "an estimate is worth its room")
+        XCTAssertEqual(TaskTimeMath.caption(tracked: 70 * 60, estimate: 3600)?.over, 10 * 60)
+    }
+
     func testOverTheEstimateCountsFromAWholeMinute() {
         XCTAssertNil(TaskTimeMath.progress(tracked: 3600 + 59, estimate: 3600).over)
         XCTAssertEqual(TaskTimeMath.progress(tracked: 3600 + 60, estimate: 3600).over, 60)

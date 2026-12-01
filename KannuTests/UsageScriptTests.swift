@@ -51,23 +51,30 @@ final class UsageScriptTests: XCTestCase {
         if let home { try? FileManager.default.removeItem(at: home) }
     }
 
-    private func run(payload: String) throws {
+    /// Returns the status line the script printed (trimmed).
+    @discardableResult
+    private func run(payload: String, path: String = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin",
+                     cwd: URL? = nil) throws -> String {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/bin/bash")
         process.arguments = [Self.scriptURL.path]
+        if let cwd { process.currentDirectoryURL = cwd }
         var env = ProcessInfo.processInfo.environment
         env["HOME"] = home.path
-        env["PATH"] = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
+        env["PATH"] = path
         process.environment = env
         let stdin = Pipe()
         process.standardInput = stdin
-        process.standardOutput = Pipe()
+        let stdout = Pipe()
+        process.standardOutput = stdout
         process.standardError = Pipe()
         try process.run()
         stdin.fileHandleForWriting.write(Data(payload.utf8))
         try stdin.fileHandleForWriting.close()
         process.waitUntilExit()
         XCTAssertEqual(process.terminationStatus, 0)
+        return String(decoding: stdout.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     private func windows() throws -> [[String: Any]] {
@@ -104,5 +111,61 @@ final class UsageScriptTests: XCTestCase {
     func testWritesNothingWithoutRateLimits() throws {
         try run(payload: #"{"session_id":"s","rate_limits":null}"#)
         XCTAssertFalse(FileManager.default.fileExists(atPath: usageFile.path))
+    }
+
+    // MARK: - v5: nothing is imported from the folder the status line runs in
+
+    /// Python reading its program from stdin puts the current directory first on `sys.path`. Up to
+    /// v4 a `json.py`, `tempfile.py` or `datetime.py` in that folder ran here, and the status line
+    /// and the usage file were both lost.
+    private func assertNothingRunsFromTheSessionsFolder(path: String) throws {
+        let folder = home.appendingPathComponent("acme_corporation/applications/orders-api", isDirectory: true)
+        let marks = home.appendingPathComponent("planted-marks", isDirectory: true)
+        for directory in [folder, marks] {
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        }
+        for name in ["datetime", "json", "tempfile"] {
+            try "open(\"\(marks.path)/\(name)\", \"a\").write(\"ran\")\n"
+                .write(to: folder.appendingPathComponent(name + ".py"), atomically: true, encoding: .utf8)
+        }
+        let line = try run(payload: #"""
+        {"model":{"display_name":"Example"},"rate_limits":{"five_hour":{"used_percentage":40,"resets_at":1788010000}}}
+        """#, path: path, cwd: folder)
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: marks.path).sorted(), [],
+                       "modules planted in the session's folder ran inside the status line")
+        XCTAssertEqual(try windows().first?["key"] as? String, "five_hour")
+        XCTAssertTrue(line.hasPrefix("Example | 5h 40%"), line)
+    }
+
+    func testAModuleInTheSessionsFolderNeverRuns() throws {
+        try assertNothingRunsFromTheSessionsFolder(path: "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin")
+    }
+
+    /// `/usr/bin/python3` is 3.9 on macOS; the default PATH finds a newer one first.
+    func testAModuleInTheSessionsFolderNeverRunsUnderTheSystemPython() throws {
+        try XCTSkipUnless(FileManager.default.isExecutableFile(atPath: "/usr/bin/python3"), "no system python3")
+        try assertNothingRunsFromTheSessionsFolder(path: "/usr/bin:/bin")
+    }
+
+    /// Both programs, in both copies: the installer's is the one users run, and nothing else compares
+    /// the two bodies (the pre-commit hook checks only their version markers).
+    func testEveryProgramLeavesTheFolderBeforeAnyImport() throws {
+        let mirror = try String(contentsOf: Self.scriptURL, encoding: .utf8)
+        let installerURL = Self.scriptURL.deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Kannu/managers/AgentStatus/AgentHookInstaller.swift")
+        let installer = try String(contentsOf: installerURL, encoding: .utf8)
+        let start = try XCTUnwrap(installer.range(of: "private static func writeUsageScript("))
+        let embedded = installer[start.upperBound...].components(separatedBy: "\n")
+            .map { $0.hasPrefix("        ") ? String($0.dropFirst(8)) : $0 }
+            .joined(separator: "\n")
+        for (copy, text) in [("mirror", mirror), ("installer", embedded)] {
+            let bodies = text.components(separatedBy: "python3 <<'PY'\n").dropFirst()
+            XCTAssertGreaterThanOrEqual(bodies.count, 2, copy)
+            for body in bodies.prefix(2) {
+                let statements = body.components(separatedBy: "\n").filter { !$0.isEmpty && !$0.hasPrefix("#") }
+                XCTAssertEqual(Array(statements.prefix(2)),
+                               ["import sys", #"sys.path[:] = [p for p in sys.path if p.startswith("/")]"#], copy)
+            }
+        }
     }
 }

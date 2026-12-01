@@ -652,13 +652,27 @@ private struct TimerTasksPage: View {
         .frame(height: rowsHeight)
     }
 
-    /// Key and title on one line, "42m of 2h" and the tags under it, then a local task's done tick
-    /// and ▶. The text is a button of its own: clicking it expands the task into its card, in the
-    /// column's own frame.
+    /// A card like a preset's (David, 2026-11-29): the task's colour as a disc, the title in that
+    /// colour over "42m of 2h" and the tags, then ▶ on its own small circle. The colour shows on
+    /// the disc and the title only; the card itself is neutral, with no outline. On a local task
+    /// the disc is the done tick. The text is a button of its own: clicking it expands the task
+    /// into its card, in the column's own frame.
     private func row(_ task: TaskItem, tooltipEdge: HoverTooltipEdge) -> some View {
-        let progress = TaskTimeMath.progress(tracked: manager.trackedSeconds(of: task), estimate: task.effectiveEstimateSeconds)
+        // No text while the time would say nothing ("No estimate", "0m tracked"): the key stands alone.
+        let time = TaskTimeMath.caption(tracked: manager.trackedSeconds(of: task), estimate: task.effectiveEstimateSeconds)
+        let progress: (text: String?, over: Int?) = (time?.text, time?.over)
         let isTicked = manager.doneTicks.isTicked(task.id)
+        let color = manager.color(of: task)
         return HStack(spacing: 8) {
+            // The disc leads every card, so ▶ and the title keep their places in every row.
+            if TaskDoneTicks.canTick(task) {
+                TaskDoneTick(title: task.title, isTicked: isTicked, isEnabled: manager.isReady,
+                             tooltipEdge: tooltipEdge, disc: color, discSize: M.sideTaskDiscSize) {
+                    manager.toggleDone(task.id)
+                }
+            } else {
+                TaskColorDisc(color: color, size: M.sideTaskDiscSize)
+            }
             Button {
                 expand(task)
             } label: {
@@ -667,6 +681,7 @@ private struct TimerTasksPage: View {
                 let isHovered = hoveredRowID == task.id
                 VStack(alignment: .leading, spacing: 1) {
                     HoverRevealText(task.title, font: SettingsTheme.font(size: 12, weight: .semibold), isActive: isHovered)
+                        .foregroundStyle(color.titleInk(on: notchForeground))
                     // The caption, then the tags that fit beside it, the one the search found first; the
                     // caption wins (`TaskTagChips`). The line is a chip tall in every row, tags or not,
                     // so every row's title sits on the same line.
@@ -701,32 +716,26 @@ private struct TimerTasksPage: View {
             }
             .buttonStyle(.plain)
             .accessibilityHint(Text(verbatim: String(localized: "Shows the task's details")))
-            // The tick by ▶ itself (David, 2026-10-29), left of it so ▶ keeps its place in every
-            // row; apart enough that neither is clicked for the other.
-            HStack(spacing: 6) {
-                if TaskDoneTicks.canTick(task) {
-                    TaskDoneTick(title: task.title, isTicked: isTicked, isEnabled: manager.isReady,
-                                 tooltipEdge: tooltipEdge) {
-                        manager.toggleDone(task.id)
-                    }
-                }
-                Button {
-                    start(task)
-                } label: {
-                    Image(systemName: "play.fill")
-                        .font(.system(size: 10, weight: .semibold))
-                        .padding(6)
-                        .contentShape(Circle())
-                }
-                .buttonStyle(.plain)
-                .disabled(!manager.isReady)
-                .accessibilityLabel(Text(verbatim: String(localized: "Start timing \(task.title)")))
-                .hoverTooltip(String(localized: "Start timing"), edge: tooltipEdge)
+            // ▶ at the card's far end from the tick, so neither is clicked for the other.
+            Button {
+                start(task)
+            } label: {
+                Image(systemName: "play.fill")
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                    .padding(6)
+                    .background(Circle().fill(notchForeground.opacity(0.08)))
+                    .contentShape(Circle())
             }
+            .buttonStyle(.plain)
+            .disabled(!manager.isReady)
+            .accessibilityLabel(Text(verbatim: String(localized: "Start timing \(task.title)")))
+            .hoverTooltip(String(localized: "Start timing"), edge: tooltipEdge)
         }
         .padding(.horizontal, 10)
         .frame(height: M.sideTaskRowHeight)
-        .background(TaskGlassBackground(color: manager.color(of: task)))
+        .background(RoundedRectangle(cornerRadius: M.sideCardRadius, style: .continuous).fill(notchForeground.opacity(0.04)))
+        .background(SideTextScrim(cornerRadius: M.sideCardRadius))
     }
 
     /// Opens the task's card in place of the list.
@@ -782,7 +791,7 @@ private struct TimerTasksPage: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .frame(height: M.sideTaskRowHeight)
         .background(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
+            RoundedRectangle(cornerRadius: M.sideCardRadius, style: .continuous)
                 .fill(notchForeground.opacity(0.05))
         )
     }
@@ -1012,7 +1021,7 @@ private struct TimerLinkedMRsPage: View {
                 }
             }
             .padding(.horizontal, 10)
-            .frame(height: M.sideTaskRowHeight)
+            .frame(height: M.sideLinkRowHeight)
             .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(notchForeground.opacity(0.06)))
             .contentShape(Rectangle())
             .onHover { hovering in
@@ -1050,10 +1059,26 @@ private struct TimerLinkedMRsPage: View {
     }
 }
 
+/// A calm surface under a task row's or the task card's text, behind its glass: a skin's texture
+/// ran straight under the translucent rows and took the text's contrast (docs/NOTCH-DESIGN.md,
+/// rule 4; the Notes cards have the same). Over a plain fill it is that fill, so nothing shows.
+/// Over a skin there is no fill, and the scrim takes the side the text is read against: dark under
+/// light text, light under dark text, which a light skin gives.
+private struct SideTextScrim: View {
+    @Environment(\.notchFill) private var notchFill
+    @Environment(\.colorScheme) private var colorScheme
+    var cornerRadius: CGFloat = 10
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+            .fill((notchFill ?? (colorScheme == .dark ? Color.black : Color.white)).opacity(0.45))
+    }
+}
+
 /// The dark fades at a list's top and bottom edges, over the rows. The bottom one always says
 /// "more below"; the top one appears only once rows have scrolled under it — at rest it darkened
 /// the first row's top 16 pt, which read as a black gap above a misaligned list.
-private struct SideListEdgeFades: View {
+struct SideListEdgeFades: View {
     @Environment(\.notchFill) private var notchFill
     let showsTop: Bool
 
@@ -1078,14 +1103,14 @@ private struct SideListEdgeFades: View {
 
 /// How far a side list has scrolled, for `SideListEdgeFades`. A preference, not
 /// `onScrollGeometryChange`: the deployment target is macOS 14.
-private struct SideListOffsetKey: PreferenceKey {
+struct SideListOffsetKey: PreferenceKey {
     static var defaultValue: CGFloat = 0
     static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
 }
 
-private let sideListSpace = "sideList"
+let sideListSpace = "sideList"
 
-private extension View {
+extension View {
     /// On a ScrollView's content: reports where the content's top edge is in the list's space.
     func sideListOffsetProbe() -> some View {
         background(GeometryReader { proxy in
@@ -1232,6 +1257,7 @@ private struct TimerTaskDetail: View {
         // Exactly the column's width and the page's height: no word on the card can widen it.
         .frame(width: width, height: height, alignment: .topLeading)
         .background(TaskGlassBackground(color: manager.color(of: task), base: 0.08))
+        .background(SideTextScrim())
         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 

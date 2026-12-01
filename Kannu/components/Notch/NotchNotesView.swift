@@ -94,7 +94,7 @@ struct NotchNotesView: View {
                             isReadOnly: editorIsReadOnly,
                             onOpenInNotes: openEditorNoteInNotes,
                             onDelete: editorStoredNote == nil ? nil : deleteEditorNote,
-                            deletesInAppleNotes: editorIsReadOnly && !editorIsWisprMeeting,
+                            deletesInAppleNotes: editorDeleteReachesNotes,
                             opensInWisprFlow: editorIsWisprMeeting,
                             tags: editorTags,
                             tagDraft: $editorTagDraft,
@@ -286,6 +286,14 @@ struct NotchNotesView: View {
         return note.isReadOnlyMirror(syncEnabled: enableAppleNotesSync, scope: appleNotesSyncScope)
     }
 
+    /// Deleting the open note also moves its original in Notes to Recently Deleted, so the editor's Delete asks
+    /// first (`NoteItem.deleteReachesNotes`). A Wispr Flow summary is never deleted from here.
+    private var editorDeleteReachesNotes: Bool {
+        guard !editorIsWisprMeeting, let id = selectedNoteId,
+              let note = savedNotes.first(where: { $0.id == id }) else { return false }
+        return note.deleteReachesNotes(syncEnabled: enableAppleNotesSync)
+    }
+
     private func openEditorNoteInNotes() {
         if editorIsWisprMeeting {
             WisprFlowMeetingsManager.shared.openWisprFlow()
@@ -320,6 +328,13 @@ struct NotchNotesView: View {
             return
         }
         
+        // In the list, a field with focus (the search) takes the paste: a draft is made from the
+        // clipboard only when no field has focus.
+        if !isEditing, let editor = NSApp.keyWindow?.firstResponder as? NSTextView, editor.isFieldEditor {
+            NSApp.sendAction(#selector(NSText.paste(_:)), to: nil, from: nil)
+            return
+        }
+
         // Check for file URLs first (higher quality source than icons)
         if let fileURLs = pasteboard.readObjects(forClasses: [NSURL.self], options: nil) as? [URL] {
             let imageExtensions = ["jpg", "jpeg", "png", "gif", "bmp", "tiff", "tif", "webp", "heic", "heif"]
@@ -543,32 +558,36 @@ struct NotchClipboardList: View {
     @State private var isSuppressing = false
     @State private var showClearHistoryAlert = false
     @State private var autoCloseToken = UUID()
+    /// Whether the list has scrolled past its first row (`SideListEdgeFades`).
+    @State private var isScrolled = false
+    @Environment(\.colorScheme) private var colorScheme
     
     var body: some View {
         VStack(spacing: 0) {
             // Header
             HStack {
                 Text("Clipboard")
-                    .font(SettingsTheme.font(size: 18, weight: .semibold))
+                    .font(SettingsTheme.font(size: NotchMetrics.titleSize, weight: .semibold))
                     .foregroundStyle(notchForeground)
                 
                 Spacer()
                 
                 if !clipboardManager.clipboardHistory.isEmpty {
+                    // A plain neutral glyph, as the Notes header's: the alert it opens is where
+                    // Clear History is red (docs/NOTCH-DESIGN.md, rules 1 and 2).
                     Button(action: { showClearHistoryAlert = true }) {
                         Image(systemName: "trash")
-                            .font(.system(size: 14))
-                            .foregroundStyle(.red)
-                            .padding(6)
-                            .background(notchForeground.opacity(0.1))
-                            .clipShape(Circle())
+                            .font(.system(size: 13, weight: .medium))
+                            .foregroundStyle(notchForeground.opacity(0.55))
+                            .frame(width: 24, height: 24)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(PlainButtonStyle())
                     .hoverTooltip(String(localized: "Clear History"), edge: .below)
                     .accessibilityLabel(String(localized: "Clear History"))
                 }
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, NotchMetrics.tabInset)
             .padding(.top, 12)
             .padding(.bottom, 12)
             
@@ -578,10 +597,10 @@ struct NotchClipboardList: View {
                         .font(.system(size: 32))
                         .foregroundStyle(.secondary.opacity(0.3))
                     Text("No copies yet")
-                        .font(SettingsTheme.font(size: 13, weight: .bold))
+                        .font(SettingsTheme.font(size: NotchMetrics.titleSize, weight: .bold))
                         .foregroundStyle(.secondary)
                     Text("Copy text to see it here")
-                        .font(SettingsTheme.font(size: 10))
+                        .font(SettingsTheme.font(size: NotchMetrics.labelSize))
                         .foregroundStyle(.secondary.opacity(0.7))
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -615,23 +634,23 @@ struct NotchClipboardList: View {
                                 }
                             }
                         }
-                        .padding(.horizontal, 16)
+                        .padding(.horizontal, NotchMetrics.tabInset - 8)
                         .padding(.bottom, 20)
+                        .sideListOffsetProbe()
                     }
+                    .sideListScrollTracking(isScrolled: $isScrolled)
 
-                    LinearGradient(colors: [(notchFill ?? .black).opacity(0.65), .clear], startPoint: .top, endPoint: .bottom)
-                        .frame(height: 16)
-                        .allowsHitTesting(false)
-                        .frame(maxHeight: .infinity, alignment: .top)
-
-                    LinearGradient(colors: [.clear, (notchFill ?? .black).opacity(0.65)], startPoint: .top, endPoint: .bottom)
-                        .frame(height: 16)
-                        .allowsHitTesting(false)
-                        .frame(maxHeight: .infinity, alignment: .bottom)
+                    // The top fade only once rows have scrolled under it (the Notes list's rule).
+                    SideListEdgeFades(showsTop: isScrolled)
                 }
             }
         }
         .frame(maxHeight: .infinity)
+        // The same smooth surface as the Notes list beside it.
+        .background(
+            RoundedRectangle(cornerRadius: NotchMetrics.cardRadius, style: .continuous)
+                .fill(notchFill ?? (colorScheme == .dark ? Color.black : Color.white))
+        )
         .onHover { hovering in
             updateSuppression(for: hovering)
         }
@@ -687,24 +706,28 @@ struct NotchClipboardItemRow: View {
             
             VStack(alignment: .leading, spacing: 4) {
                 Text(item.preview)
-                    .font(SettingsTheme.font(size: 13))
+                    .font(SettingsTheme.font(size: NotchMetrics.rowTitleSize))
                     .foregroundStyle(notchForeground)
                     .lineLimit(1)
                 
                 HStack {
                     Text(item.type.displayName)
-                        .font(SettingsTheme.font(size: 10))
+                        .font(SettingsTheme.font(size: NotchMetrics.labelSize))
                         .foregroundStyle(.secondary)
                     Spacer()
                     Text(timeAgoString(from: item.timestamp))
-                        .font(SettingsTheme.font(size: 10))
+                        .font(SettingsTheme.font(size: NotchMetrics.labelSize))
                         .foregroundStyle(.secondary)
                 }
             }
         }
-        .padding(10)
-        .background(Color(nsColor: .controlBackgroundColor).opacity(isHovered ? 0.3 : 0.15))
-        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .padding(.horizontal, 8)
+        .padding(.vertical, 6)
+        // Flat: a row shows a surface only under the pointer (docs/NOTCH-DESIGN.md, "surfaces are flat").
+        .background(
+            RoundedRectangle(cornerRadius: NotchMetrics.fieldRadius, style: .continuous)
+                .fill(notchForeground.opacity(isHovered ? 0.06 : 0))
+        )
     }
     
     private func timeAgoString(from date: Date) -> String {
@@ -748,6 +771,16 @@ struct NoteListView: View {
     @State private var isSuppressing = false
     @State private var showClearNotesAlert = false
     @State private var autoCloseToken = UUID()
+    /// The note whose preview is open beside the list (`NotePreviewSelection`); nil is the full list.
+    @State private var openNoteID: UUID?
+    /// A note made in Apple Notes waiting for its delete to be confirmed, from its row or its preview.
+    @State private var noteAwaitingDelete: NoteItem?
+    @State private var deleteHoldToken = UUID()
+    /// Whether the list has scrolled past its first row (`SideListEdgeFades`).
+    @State private var isListScrolled = false
+    @FocusState private var searchFocused: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
 
     /// What the filter reads from each listed note, once per redraw.
     private var facets: [NoteFilter.Facets] { notes.map(\.filterFacets) }
@@ -798,9 +831,69 @@ struct NoteListView: View {
                 .foregroundStyle(.secondary)
             Button(String(localized: "Show all"), action: showAll)
                 .buttonStyle(.link)
-            Spacer(minLength: 0)
         }
-        .font(SettingsTheme.font(size: 11, weight: .medium))
+        .font(SettingsTheme.font(size: NotchMetrics.captionSize, weight: .medium))
+        .fixedSize()
+    }
+
+    /// Search, in the header line itself: the magnifier becomes this field, so there is one search
+    /// control, never a glyph and a bar. Its × clears the text, or closes the field when it is empty.
+    private var searchField: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "magnifyingglass")
+                .font(.system(size: 10))
+                .foregroundStyle(.secondary)
+            TextField("Search notes...", text: $searchText)
+                .textFieldStyle(.plain)
+                .font(SettingsTheme.font(size: NotchMetrics.rowTitleSize))
+                .focused($searchFocused)
+                .onExitCommand(perform: closeSearch)
+            Button {
+                if searchText.isEmpty { closeSearch() } else { searchText = "" }
+            } label: {
+                Image(systemName: "xmark.circle.fill")
+                    .font(.system(size: 10))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 18, height: 18)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .hoverTooltip(String(localized: "Clear Search"), edge: .below)
+            .accessibilityLabel(String(localized: "Clear Search"))
+        }
+        .padding(.leading, 8)
+        .padding(.trailing, 3)
+        .frame(height: 24)
+        .frame(maxWidth: .infinity)
+        .background(RoundedRectangle(cornerRadius: NotchMetrics.fieldRadius, style: .continuous).fill(notchForeground.opacity(0.07)))
+    }
+
+    private func openSearch() {
+        if reduceMotion {
+            isSearchExpanded = true
+        } else {
+            withAnimation(.easeInOut(duration: 0.2)) { isSearchExpanded = true }
+        }
+        // After the field exists: focusing it in the same update finds nothing to focus.
+        DispatchQueue.main.async { searchFocused = true }
+    }
+
+    private func closeSearch() {
+        searchFocused = false
+        searchText = ""
+        if reduceMotion {
+            isSearchExpanded = false
+        } else {
+            withAnimation(.easeInOut(duration: 0.2)) { isSearchExpanded = false }
+        }
+    }
+
+    /// The note's own page in Brain, and the notch out of the way. A one-shot request opens the page
+    /// (`SettingsHighlightCoordinator.requestNote`), not the link's highlight, so a later visit opens on the list.
+    private func openInBrain(_ note: NoteItem) {
+        SettingsWindowController.shared.showWindow()
+        SettingsHighlightCoordinator.shared.requestNote(note.id)
+        vm.close()
     }
 
     /// Why the list is empty: no notes at all, a search, or the filter.
@@ -818,15 +911,19 @@ struct NoteListView: View {
         let tagChoices = filter.tagChoices(facets)
         let sortedNotes = sortedNotes(filter)
         // Something to pick, or a filter to clear.
+        // Create from Clipboard and Clear Notes live in the menu too, so it shows for them as well.
         let showsFilterMenu = !sources.isEmpty || !tagChoices.isEmpty
             || (enableNoteColorFiltering && !notes.isEmpty) || filter.isNarrowing
+            || enableCreateFromClipboard || !storedNotes.isEmpty
+        let openNote = NotePreviewSelection.listed(openNoteID, in: sortedNotes.map(\.id))
+            .flatMap { id in sortedNotes.first { $0.id == id } }
         return VStack(spacing: 0) {
             // Header. The "+" is the panel's one filled control and stands alone at the header's right end, the
             // top-right power point of the panel's golden triangle; the rest are plain glyphs grouped before it, and
             // nothing in the header is red or yellow, which in the notch mean an agent stopped or needs input.
-            HStack {
+            HStack(spacing: 8) {
                 Text("Notes")
-                    .font(SettingsTheme.font(size: 16, weight: .semibold))
+                    .font(SettingsTheme.font(size: NotchMetrics.titleSize, weight: .semibold))
                     .foregroundStyle(notchForeground)
 
                 if enableAppleNotesSync {
@@ -850,8 +947,18 @@ struct NoteListView: View {
                     .hoverTooltip(String(localized: "Sync with Apple Notes"), edge: .below)
                     .accessibilityLabel(String(localized: "Sync with Apple Notes"))
                 }
-                
-                Spacer()
+
+                // Beside the title while the tab is the notes' alone; beside the Clipboard list the header is
+                // half as wide, and the words keep a line of their own below.
+                if filter.isNarrowing && showsCardTags {
+                    filteredLine
+                }
+
+                if showsSearchField {
+                    searchField
+                } else {
+                    Spacer(minLength: 0)
+                }
 
                 HStack(spacing: 2) {
                     // First: it comes and goes, and pushes nothing to its right.
@@ -864,51 +971,29 @@ struct NoteListView: View {
                             source: Binding(get: { filter.source }, set: { sourceFilter = $0 }),
                             tag: Binding(get: { filter.tag }, set: { tagFilter = $0 }),
                             colorIndex: Binding(get: { filter.colorIndex }, set: { colorFilter = $0 }),
-                            showAll: showAll
+                            showAll: showAll,
+                            createFromClipboard: enableCreateFromClipboard ? onCreateFromClipboard : nil,
+                            clearNotes: storedNotes.isEmpty ? nil : { showClearNotesAlert = true }
                         )
                     }
 
-                    if enableNoteSearch {
-                        Button(action: {
-                            withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
-                                isSearchExpanded.toggle()
-                            }
-                        }) {
-                            headerGlyph("magnifyingglass", weight: isSearchExpanded ? .bold : .medium,
-                                        tint: isSearchExpanded ? SettingsTheme.accent : nil)
+                    // The glyph while search is closed; open, it is the field in this same line.
+                    if enableNoteSearch && !notes.isEmpty && !showsSearchField {
+                        Button(action: openSearch) {
+                            headerGlyph("magnifyingglass")
                         }
                         .buttonStyle(PlainButtonStyle())
                         .hoverTooltip(String(localized: "Search Notes"), edge: .below)
                         .accessibilityLabel(String(localized: "Search Notes"))
                     }
-
-                    if enableCreateFromClipboard {
-                        Button(action: onCreateFromClipboard) {
-                            headerGlyph("doc.on.clipboard")
-                        }
-                        .buttonStyle(PlainButtonStyle())
-                        .hoverTooltip(String(localized: "Create from Clipboard"), edge: .below)
-                        .accessibilityLabel(String(localized: "Create from Clipboard"))
-                    }
-
-                    if !storedNotes.isEmpty {
-                        // Neutral here: the alert it opens is where Delete is red.
-                        Button(action: { showClearNotesAlert = true }) {
-                            headerGlyph("trash")
-                        }
-                        .buttonStyle(PlainButtonStyle())
-                        .hoverTooltip(String(localized: "Clear Notes"), edge: .below)
-                        .accessibilityLabel(String(localized: "Clear Notes"))
-                    }
                 }
-                .padding(.trailing, 10)
 
                 Button(action: onCreate) {
                     Image(systemName: "plus")
-                        .font(.system(size: 14, weight: .bold))
-                        .frame(width: 16, height: 16)
+                        .font(.system(size: 12, weight: .bold))
+                        .frame(width: 14, height: 14)
                         .foregroundStyle(notchFill ?? .black)
-                        .padding(5)
+                        .padding(4)
                         .background(notchForeground.opacity(0.9))
                         .clipShape(Circle())
                 }
@@ -918,45 +1003,17 @@ struct NoteListView: View {
             }
             .padding(.horizontal, 16) // Reduced from 20
             .padding(.top, 8)
-            .padding(.bottom, isSearchExpanded ? 4 : 2)
+            .padding(.bottom, 6)
 
-            if filter.isNarrowing {
-                filteredLine
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 4)
-            }
-
-            if isSearchExpanded {
-                VStack(spacing: 6) {
-                    if enableNoteSearch && !notes.isEmpty {
-                        HStack {
-                            Image(systemName: "magnifyingglass")
-                                .font(.system(size: 10))
-                                .foregroundStyle(.secondary)
-                            TextField("Search notes...", text: $searchText)
-                                .textFieldStyle(.plain)
-                                .font(SettingsTheme.font(size: 12))
-                            if !searchText.isEmpty {
-                                Button(action: { searchText = "" }) {
-                                    Image(systemName: "xmark.circle.fill")
-                                        .font(.system(size: 10))
-                                        .foregroundStyle(.secondary)
-                                }
-                                .buttonStyle(.plain)
-                                .hoverTooltip(String(localized: "Clear Search"), edge: .below)
-                                .accessibilityLabel(String(localized: "Clear Search"))
-                            }
-                        }
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 4) // Reduced from 6
-                        .background(notchForeground.opacity(0.05))
-                        .clipShape(RoundedRectangle(cornerRadius: 8))
-                        .padding(.horizontal, 16)
-                    }
+            if filter.isNarrowing && !showsCardTags {
+                HStack(spacing: 0) {
+                    filteredLine
+                    Spacer(minLength: 0)
                 }
-                .transition(.move(edge: .top).combined(with: .opacity))
-                .padding(.bottom, 10)
+                .padding(.horizontal, 16)
+                .padding(.bottom, 4)
             }
+
             if sortedNotes.isEmpty {
                 let empty = emptyState(filter)
                 VStack {
@@ -966,7 +1023,7 @@ struct NoteListView: View {
                             .font(.system(size: 16))
                             .foregroundStyle(.secondary.opacity(0.4))
                         Text(empty.text)
-                            .font(SettingsTheme.font(size: 12, weight: .medium))
+                            .font(SettingsTheme.font(size: NotchMetrics.rowTitleSize, weight: .medium))
                             .foregroundStyle(.secondary.opacity(0.8))
                     }
                     .padding(.top, 10)
@@ -974,49 +1031,71 @@ struct NoteListView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                ZStack {
-                    ScrollView {
-                        let useGrid = sortedNotes.count > 3
-                        let columns = useGrid ? [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)] : [GridItem(.flexible())]
-                        
-                        LazyVGrid(columns: columns, spacing: 8) {
-                            ForEach(sortedNotes) { note in
-                                NoteRow(
-                                    note: note, 
-                                    onDelete: { onDeleteItem(note) },
-                                    onTogglePin: { onTogglePin(note) },
-                                    isCompact: useGrid,
-                                    deletesInAppleNotes: note.isReadOnlyMirror(syncEnabled: enableAppleNotesSync, scope: appleNotesSyncScope),
-                                    chipTags: showsCardTags ? chipTags(note, filter) : []
-                                )
-                                .contentShape(Rectangle())
-                                .onTapGesture {
-                                    onSelect(note)
-                                }
-                            }
+                GeometryReader { area in
+                    HStack(spacing: 0) {
+                        noteList(sortedNotes, filter: filter, openID: openNote?.id)
+                            .frame(width: openNote == nil ? area.size.width
+                                   : (area.size.width * NoteListMetrics.listShare).rounded(.down))
+                        if let openNote {
+                            Rectangle()
+                                .fill(notchForeground.opacity(0.1))
+                                .frame(width: 0.5)
+                                .padding(.vertical, 4)
+                            NotePreviewPane(
+                                note: openNote,
+                                tags: chipTags(openNote, filter),
+                                onClose: { setOpenNote(nil) },
+                                onEdit: { onSelect(openNote) },
+                                onOpenInBrain: { openInBrain(openNote) },
+                                onTogglePin: { onTogglePin(openNote) },
+                                onDelete: { requestDelete(openNote) }
+                            )
+                            .id(openNote.id)
+                            .transition(.opacity)
                         }
-                        .padding(.horizontal, 16)
-                        .padding(.bottom, 20)
                     }
-
-                    LinearGradient(colors: [(notchFill ?? .black).opacity(0.65), .clear], startPoint: .top, endPoint: .bottom)
-                        .frame(height: 16)
-                        .allowsHitTesting(false)
-                        .frame(maxHeight: .infinity, alignment: .top)
-
-                    LinearGradient(colors: [.clear, (notchFill ?? .black).opacity(0.65)], startPoint: .top, endPoint: .bottom)
-                        .frame(height: 16)
-                        .allowsHitTesting(false)
-                        .frame(maxHeight: .infinity, alignment: .bottom)
                 }
+                .onExitCommand { setOpenNote(nil) }
             }
         }
         .frame(maxHeight: .infinity)
+        // One smooth surface under the whole list (docs/NOTCH-DESIGN.md, "surfaces are flat"): the
+        // notch's own fill, so over a plain notch nothing shows, and over a skin the notes sit on a
+        // calm panel with the skin left to the header and the margins. Dark under light text, light
+        // under dark text.
+        .background(
+            RoundedRectangle(cornerRadius: NotchMetrics.cardRadius, style: .continuous)
+                .fill(notchFill ?? (colorScheme == .dark ? Color.black : Color.white))
+        )
         .onHover { hovering in
             updateSuppression(for: hovering)
         }
         .onDisappear {
             updateSuppression(for: false)
+            vm.setAutoCloseSuppression(false, token: deleteHoldToken)
+        }
+        // A note the results no longer hold closes its preview for good: a search that hides it, cleared
+        // again, shows the list, not that note (`NotePreviewSelection.listed`).
+        .onChange(of: sortedNotes.map(\.id)) { _, ids in
+            if openNoteID != nil, NotePreviewSelection.listed(openNoteID, in: ids) == nil { setOpenNote(nil) }
+        }
+        // One confirmation for a note made in Apple Notes, whether its row or its preview asked. On the
+        // list, not on a hover-only button, which goes away with the pointer and would take the alert.
+        .alert("Delete This Note?", isPresented: Binding(get: { noteAwaitingDelete != nil },
+                                                          set: { if !$0 { noteAwaitingDelete = nil } })) {
+            Button("Delete", role: .destructive) {
+                if let note = noteAwaitingDelete { onDeleteItem(note) }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("It was made in Apple Notes, and it also moves to Recently Deleted there.")
+        }
+        .onChange(of: noteAwaitingDelete?.id) { _, id in
+            vm.setAutoCloseSuppression(id != nil, token: deleteHoldToken)
+        }
+        // Left empty, the search field goes back to being the glyph.
+        .onChange(of: searchFocused) { _, focused in
+            if !focused, searchText.isEmpty, isSearchExpanded { closeSearch() }
         }
         .alert("Delete All Notes?", isPresented: $showClearNotesAlert) {
             Button("Delete", role: .destructive) {
@@ -1028,6 +1107,68 @@ struct NoteListView: View {
         }
         .onChange(of: showClearNotesAlert) { _, isShowing in
             vm.setAutoCloseSuppression(isShowing, token: autoCloseToken)
+        }
+    }
+
+    /// Search shows as the field: it is on, it was opened, and there is something to search.
+    private var showsSearchField: Bool {
+        enableNoteSearch && isSearchExpanded && !notes.isEmpty
+    }
+
+    /// The notes, one flat line each with a hairline between, never boxes. The top fade shows only once
+    /// rows have scrolled under it; at rest it darkened the first row, which read as a stray shadow.
+    private func noteList(_ notes: [NoteItem], filter: NoteFilter, openID: UUID?) -> some View {
+        ZStack {
+            ScrollView {
+                LazyVStack(spacing: 0) {
+                    ForEach(Array(notes.enumerated()), id: \.element.id) { index, note in
+                        VStack(spacing: 0) {
+                            if index > 0 {
+                                Rectangle()
+                                    .fill(notchForeground.opacity(0.07))
+                                    .frame(height: 0.5)
+                                    .padding(.horizontal, NoteListMetrics.rowInset)
+                            }
+                            NoteRow(
+                                note: note,
+                                isOpen: note.id == openID,
+                                isNarrow: openID != nil,
+                                tags: showsCardTags ? chipTags(note, filter) : [],
+                                onOpen: { setOpenNote(NotePreviewSelection.afterClick(on: note.id, open: openID)) },
+                                onEdit: { onSelect(note) },
+                                onOpenInBrain: { openInBrain(note) },
+                                onDelete: { requestDelete(note) },
+                                onTogglePin: { onTogglePin(note) }
+                            )
+                        }
+                    }
+                }
+                .padding(.horizontal, NotchMetrics.tabInset - NoteListMetrics.rowInset)
+                .padding(.bottom, 16)
+                .sideListOffsetProbe()
+            }
+            .sideListScrollTracking(isScrolled: $isListScrolled)
+
+            SideListEdgeFades(showsTop: isListScrolled)
+        }
+    }
+
+    /// Opens a note's preview beside the list, switches it, or closes it (nil).
+    private func setOpenNote(_ id: UUID?) {
+        if reduceMotion {
+            openNoteID = id
+        } else {
+            withAnimation(.easeInOut(duration: 0.2)) { openNoteID = id }
+        }
+    }
+
+    /// Delete from a row or the preview: at once, or after the confirmation for a note that also
+    /// leaves Apple Notes.
+    private func requestDelete(_ note: NoteItem) {
+        if note.deleteReachesNotes(syncEnabled: enableAppleNotesSync) {
+            noteAwaitingDelete = note
+        } else {
+            onDeleteItem(note)
         }
     }
 
@@ -1061,220 +1202,316 @@ struct NoteListView: View {
     }
 }
 
+/// The list's own sizes; the shared ones are `NotchMetrics`.
+private enum NoteListMetrics {
+    static let rowHeight: CGFloat = 30
+    /// A row's content, in from the row's own edges; the hover highlight fills the row.
+    static let rowInset: CGFloat = 8
+    /// The list's share of the tab while a note's preview is open.
+    static let listShare: CGFloat = 0.4
+    static let tagMaxWidth: CGFloat = 120
+    /// Room for the three hover glyphs, kept whatever the row's end shows, so nothing shifts.
+    static let trailingWidth: CGFloat = 66
+    static let glyphSize: CGFloat = 22
+}
+
+/// "Just now", "5m", "3h", or a date.
+private func noteTimeAgo(_ date: Date) -> String {
+    let interval = Date().timeIntervalSince(date)
+    if interval < 60 { return String(localized: "Just now") }
+    if interval < 3600 { return String(localized: "\(Int(interval/60))m") }
+    if interval < 86400 { return String(localized: "\(Int(interval/3600))h") }
+    return date.formatted(.dateTime.day().month())
+}
+
+/// The note's text, and its image if it has one, on the pasteboard.
+private func copyToPasteboard(_ note: NoteItem) {
+    let pasteboard = NSPasteboard.general
+    pasteboard.clearContents()
+    pasteboard.setString(note.content, forType: .string)
+    if let imageData = note.getImageData(), let tiffData = NSImage(data: imageData)?.tiffRepresentation {
+        pasteboard.setData(tiffData, forType: .tiff)
+    }
+}
+
+/// A plain glyph for a row's or the preview's action: no circle, no capsule, no shadow.
+private struct NoteActionGlyph: View {
+    @Environment(\.notchForeground) private var notchForeground
+    let systemName: String
+
+    var body: some View {
+        Image(systemName: systemName)
+            .font(.system(size: 11, weight: .medium))
+            .foregroundStyle(notchForeground.opacity(0.6))
+            .frame(width: NoteListMetrics.glyphSize, height: NoteListMetrics.glyphSize)
+            .contentShape(Rectangle())
+    }
+}
+
+/// One note in the notch's list: a single flat line. Its colour is a dot, its title leads, its preview
+/// takes the room left, then its first tag and its time. A click opens the note's preview beside the
+/// list; a double click goes to the editor. While the pointer is on the row its time gives way to pin,
+/// copy and delete. Beside an open preview the row is its dot and title alone.
 struct NoteRow: View {
-    @EnvironmentObject var vm: KannuViewModel
-    @Environment(\.notchFill) private var notchFill
     @Environment(\.notchForeground) private var notchForeground
     let note: NoteItem
+    /// The row of the note the preview shows.
+    var isOpen = false
+    /// Beside the preview: the dot and the title only.
+    var isNarrow = false
+    /// The note's tags, the one filtered on first.
+    var tags: [String] = []
+    let onOpen: () -> Void
+    let onEdit: () -> Void
+    let onOpenInBrain: () -> Void
     let onDelete: () -> Void
     let onTogglePin: () -> Void
-    let isCompact: Bool
-    /// A note made in Notes and shown read-only: deleting it here sends it to Recently Deleted in
-    /// Notes as well, so the trash asks first.
-    var deletesInAppleNotes = false
-    /// The note's tags, in the order to show them (the one filtered on first): "#first +N" after the
-    /// title, which wins when the card is narrow (`TaskTagChips`). Neutral chips: the bar is the card's
-    /// one colour.
-    var chipTags: [String] = []
-    @State private var confirmDelete = false
-    /// Holds the notch open while the delete confirmation shows.
-    @State private var autoCloseToken = UUID()
     @State private var isHovered = false
     @State private var isCopied = false
-    /// Read from disk once per image, off the main thread: reading it in `body` did it on every
-    /// redraw, which a scroll or a hover causes many times a second.
+    @Default(.enableNotePinning) var enableNotePinning
+
+    private var pinTooltip: String {
+        note.isPinned ? String(localized: "Unpin Note") : String(localized: "Pin Note")
+    }
+
+    /// A note left as "Untitled Note" shows its first line instead (`NoteDisplayText`).
+    private var shownTitle: String {
+        NoteDisplayText.title(title: note.title, content: note.content, untitled: String(localized: "Untitled Note"))
+    }
+
+    /// The text after that title, without a first line that only says the title again.
+    private var shownPreview: String {
+        NoteDisplayText.preview(title: shownTitle, content: note.content)
+    }
+
+    var body: some View {
+        HStack(spacing: 10) {
+            marker
+            Text(shownTitle)
+                .font(SettingsTheme.font(size: NotchMetrics.rowTitleSize, weight: .semibold))
+                .foregroundStyle(notchForeground)
+                .lineLimit(1)
+                .layoutPriority(1)
+            if isNarrow {
+                Spacer(minLength: 0)
+            } else {
+                Text(shownPreview)
+                    .font(SettingsTheme.font(size: NotchMetrics.captionSize))
+                    .foregroundStyle(notchForeground.opacity(0.5))
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+                if let first = tags.first {
+                    Text(verbatim: tags.count > 1 ? "#\(first) +\(tags.count - 1)" : "#\(first)")
+                        .font(SettingsTheme.font(size: NotchMetrics.labelSize, weight: .medium))
+                        .foregroundStyle(notchForeground.opacity(0.55))
+                        .lineLimit(1)
+                        .frame(maxWidth: NoteListMetrics.tagMaxWidth, alignment: .trailing)
+                        .accessibilityLabel(Text(verbatim: tags.map { "#\($0)" }.joined(separator: ", ")))
+                }
+                trailing
+                    .frame(width: NoteListMetrics.trailingWidth, alignment: .trailing)
+            }
+        }
+        .padding(.horizontal, NoteListMetrics.rowInset)
+        .frame(height: NoteListMetrics.rowHeight)
+        .background(
+            RoundedRectangle(cornerRadius: NotchMetrics.fieldRadius, style: .continuous)
+                .fill(notchForeground.opacity(isOpen ? 0.12 : (isHovered ? 0.06 : 0)))
+        )
+        .contentShape(Rectangle())
+        .onTapGesture(perform: onOpen)
+        .simultaneousGesture(TapGesture(count: 2).onEnded(onEdit))
+        .onHover { isHovered = $0 }
+        // Everything a note can do, without opening its preview first.
+        .contextMenu {
+            // A Wispr Flow summary is shown, never saved, so Brain has no page for it.
+            if !note.isWisprMeeting {
+                Button(String(localized: "Open in Brain"), action: onOpenInBrain)
+            }
+            Button(String(localized: "Edit"), action: onEdit)
+            Divider()
+            if enableNotePinning && !note.isWisprMeeting {
+                Button(pinTooltip, action: onTogglePin)
+            }
+            Button(String(localized: "Copy")) { copyToPasteboard(note) }
+            if !note.isWisprMeeting {
+                Divider()
+                Button(String(localized: "Delete Note"), role: .destructive, action: onDelete)
+            }
+        }
+        .accessibilityAddTraits(.isButton)
+        .accessibilityHint(Text(verbatim: String(localized: "Preview")))
+    }
+
+    /// The note's colour as a dot, or a Wispr Flow meeting's waveform, which has no colour of its own.
+    @ViewBuilder
+    private var marker: some View {
+        if note.isWisprMeeting {
+            Image(systemName: "waveform")
+                .font(.system(size: 9, weight: .semibold))
+                .foregroundStyle(notchForeground.opacity(0.55))
+                .frame(width: 7)
+                .accessibilityLabel(String(localized: "From Wispr Flow"))
+        } else {
+            Circle()
+                .fill(note.color)
+                .frame(width: 7, height: 7)
+                .accessibilityHidden(true)
+        }
+    }
+
+    /// The row's end: its actions while hovered, else a pin for a pinned note, else its time.
+    @ViewBuilder
+    private var trailing: some View {
+        if isHovered {
+            HStack(spacing: 0) {
+                // A Wispr Flow meeting is only shown: Copy, no pin and no delete.
+                if enableNotePinning && !note.isWisprMeeting {
+                    Button(action: onTogglePin) {
+                        NoteActionGlyph(systemName: note.isPinned ? "pin.slash" : "pin")
+                    }
+                    .buttonStyle(.plain)
+                    // `.below`: rows sit in a ScrollView, and the first rows are the most hovered.
+                    .hoverTooltip(pinTooltip, edge: .below)
+                    .accessibilityLabel(pinTooltip)
+                }
+                Button {
+                    copyToPasteboard(note)
+                    isCopied = true
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { isCopied = false }
+                } label: {
+                    NoteActionGlyph(systemName: isCopied ? "checkmark" : "doc.on.doc")
+                }
+                .buttonStyle(.plain)
+                .hoverTooltip(String(localized: "Copy"), edge: .below)
+                .accessibilityLabel(String(localized: "Copy"))
+                if !note.isWisprMeeting {
+                    Button(action: onDelete) {
+                        NoteActionGlyph(systemName: "trash")
+                    }
+                    .buttonStyle(.plain)
+                    .hoverTooltip(String(localized: "Delete Note"), edge: .below)
+                    .accessibilityLabel(String(localized: "Delete Note"))
+                }
+            }
+        } else if note.isPinned {
+            Image(systemName: "pin.fill")
+                .font(.system(size: 9))
+                .foregroundStyle(notchForeground.opacity(0.45))
+                .accessibilityLabel(String(localized: "Pinned"))
+        } else {
+            Text(noteTimeAgo(note.modificationDate))
+                .font(SettingsTheme.font(size: NotchMetrics.labelSize))
+                .foregroundStyle(notchForeground.opacity(0.45))
+        }
+    }
+}
+
+/// The open note, beside the list. One line of chrome: the title, its date and its first tag, then a
+/// "…" menu (pin, copy, delete), Edit, Open in Brain and Close. Everything under that line is the
+/// note's text, from its top. The title, the date and a row of actions used to take a line each, and
+/// left the text two.
+struct NotePreviewPane: View {
+    @Environment(\.notchForeground) private var notchForeground
+    let note: NoteItem
+    let tags: [String]
+    let onClose: () -> Void
+    let onEdit: () -> Void
+    let onOpenInBrain: () -> Void
+    let onTogglePin: () -> Void
+    let onDelete: () -> Void
+    /// Read once per image, off the main thread.
     @State private var thumbnail: NSImage?
     @Default(.enableNotePinning) var enableNotePinning
 
-    /// Changes when the note's image does (the file keeps its name when the image is replaced).
-    private var thumbnailKey: String {
-        "\(note.imageFileName ?? "")|\(note.modificationDate.timeIntervalSince1970)"
+    private var shownTitle: String {
+        NoteDisplayText.title(title: note.title, content: note.content, untitled: String(localized: "Untitled Note"))
     }
 
     private var pinTooltip: String {
         note.isPinned ? String(localized: "Unpin Note") : String(localized: "Pin Note")
     }
 
-    /// The title the card shows: a note left as "Untitled Note" shows its first line instead (`NoteDisplayText`).
-    private var shownTitle: String {
-        NoteDisplayText.title(title: note.title, content: note.content, untitled: String(localized: "Untitled Note"))
-    }
-
-    /// The text after that title on one line, without a first line that only says the title again.
-    private var shownPreview: String {
-        NoteDisplayText.preview(title: shownTitle, content: note.content)
-    }
-
-    /// The note's colour, or a neutral bar for a Wispr Flow meeting, which has none of its own.
-    private var barColor: Color {
-        note.isWisprMeeting ? notchForeground.opacity(0.3) : note.color
+    private var thumbnailKey: String {
+        "\(note.imageFileName ?? "")|\(note.modificationDate.timeIntervalSince1970)"
     }
 
     var body: some View {
-        ZStack(alignment: .topTrailing) {
-            HStack(spacing: isCompact ? 8 : 12) {
-                // Color Indicator
-                RoundedRectangle(cornerRadius: 3)
-                    .fill(barColor)
-                    .frame(width: isCompact ? 3 : 4)
-                    .padding(.vertical, isCompact ? 4 : 2)
-
-                VStack(alignment: .leading, spacing: isCompact ? 1 : 4) {
-                    HStack(spacing: 4) {
-                        if note.isWisprMeeting {
-                            Image(systemName: "waveform")
-                                .font(.system(size: isCompact ? 8 : 9, weight: .semibold))
-                                .foregroundStyle(notchForeground.opacity(0.55))
-                                .accessibilityLabel(String(localized: "From Wispr Flow"))
-                        } else if note.isPinned {
-                            // Neutral: the bar is the card's one colour.
-                            Image(systemName: "pin.fill")
-                                .font(.system(size: isCompact ? 7 : 8))
-                                .foregroundStyle(notchForeground.opacity(0.55))
-                        }
-                        TaskTagChips(tags: chipTags) {
-                            Text(shownTitle)
-                                .font(SettingsTheme.font(size: isCompact ? 12 : 14, weight: .semibold))
-                                .foregroundStyle(notchForeground)
-                                .lineLimit(1)
-                        }
-                    }
-                    
-                    Text(shownPreview.isEmpty ? String(localized: "No content") : shownPreview)
-                        .font(SettingsTheme.font(size: isCompact ? 10 : 12))
-                        .foregroundStyle(notchForeground.opacity(0.7))
-                        .lineLimit(isCompact ? 1 : 2)
-                        .multilineTextAlignment(.leading)
-                }
-                .animation(.easeInOut(duration: 0.2), value: isHovered)
-                
-                Spacer(minLength: 0)
-            }
-            .padding(.trailing, isCompact ? 50 : 130) // Standardized padding for alignment
-            .padding(isCompact ? 8 : 12)
-                
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            ZStack {
-                // A calm surface under the text whatever the skin: a textured skin's streaks ran under the
-                // translucent card and took the preview's contrast. Over a plain fill this is that fill.
-                RoundedRectangle(cornerRadius: 12)
-                    .fill((notchFill ?? .black).opacity(0.45))
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(notchForeground.opacity(isHovered ? 0.14 : (note.isPinned ? 0.11 : 0.08)))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 12)
-                            .stroke(notchForeground.opacity(0.06), lineWidth: 1)
-                    )
-            }
-        )
-        .clipShape(RoundedRectangle(cornerRadius: 12)) // Ensure everything stays inside the frame
-        .overlay(alignment: .trailing) {
+        VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
-                if isHovered {
-                    HStack(spacing: isCompact ? 3 : 4) {
-                        // A Wispr Flow meeting is only shown: Copy, no pin and no trash.
-                        if enableNotePinning && !note.isWisprMeeting {
-                            Button(action: onTogglePin) {
-                                Image(systemName: note.isPinned ? "pin.slash.fill" : "pin.fill")
-                                    .font(.system(size: isCompact ? 9 : 11))
-                                    .foregroundStyle(.white)
-                                    .padding(isCompact ? 5 : 6)
-                                    .background(Color.white.opacity(0.2))
-                                    .clipShape(Circle())
-                            }
-                            .buttonStyle(PlainButtonStyle())
-                            // `.below`: rows sit in a ScrollView and the first rows are the most
-                            // hovered; the grid's bottom padding leaves room under the last one.
-                            .hoverTooltip(pinTooltip, edge: .below)
-                            .accessibilityLabel(pinTooltip)
-                        }
-
-                        Button(action: {
-                            let pasteboard = NSPasteboard.general
-                            pasteboard.clearContents()
-                            pasteboard.setString(note.content, forType: .string)
-                            
-                            // Also copy image data if present
-                            if let imageData = note.getImageData(), let tiffData = NSImage(data: imageData)?.tiffRepresentation {
-                                pasteboard.setData(tiffData, forType: .tiff)
-                            }
-                            
-                            withAnimation {
-                                isCopied = true
-                            }
-                            
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-                                withAnimation {
-                                    isCopied = false
-                                }
-                            }
-                        }) {
-                            Image(systemName: isCopied ? "checkmark" : "doc.on.doc")
-                                .font(.system(size: isCompact ? 9 : 11))
-                                .foregroundStyle(.white)
-                                .padding(isCompact ? 5 : 6)
-                                .background(Color.white.opacity(0.2))
-                                .clipShape(Circle())
-                        }
-                        .buttonStyle(PlainButtonStyle())
-                        .hoverTooltip(String(localized: "Copy"), edge: .below)
-                        .accessibilityLabel(String(localized: "Copy"))
-
-                        if !note.isWisprMeeting {
-                            Button(action: {
-                                if deletesInAppleNotes { confirmDelete = true } else { onDelete() }
-                            }) {
-                                Image(systemName: "trash")
-                                    .font(.system(size: isCompact ? 9 : 11))
-                                    .foregroundStyle(.red)
-                                    .padding(isCompact ? 5 : 6)
-                                    .background(Color.white.opacity(0.2))
-                                    .clipShape(Circle())
-                            }
-                            .buttonStyle(PlainButtonStyle())
-                            .hoverTooltip(String(localized: "Delete Note"), edge: .below)
-                            .accessibilityLabel(String(localized: "Delete Note"))
-                        }
+                Text(shownTitle)
+                    .font(SettingsTheme.font(size: NotchMetrics.titleSize, weight: .semibold))
+                    .foregroundStyle(notchForeground)
+                    .lineLimit(1)
+                if note.isPinned {
+                    Image(systemName: "pin.fill")
+                        .font(.system(size: 9))
+                        .foregroundStyle(notchForeground.opacity(0.45))
+                        .accessibilityLabel(String(localized: "Pinned"))
+                }
+                Text(verbatim: noteTimeAgo(note.modificationDate))
+                    .font(SettingsTheme.font(size: NotchMetrics.labelSize))
+                    .foregroundStyle(notchForeground.opacity(0.5))
+                    .fixedSize()
+                if let first = tags.first {
+                    SideChip(tags.count > 1 ? "#\(first) +\(tags.count - 1)" : "#\(first)", truncates: true)
+                        .frame(maxWidth: NoteListMetrics.tagMaxWidth, alignment: .leading)
+                        .accessibilityLabel(Text(verbatim: tags.map { "#\($0)" }.joined(separator: ", ")))
+                }
+                Spacer(minLength: 0)
+                HStack(spacing: 0) {
+                    moreMenu
+                    Button(action: onEdit) {
+                        NoteActionGlyph(systemName: "pencil")
                     }
-                    .padding(.horizontal, isCompact ? 6 : 8)
-                    .padding(.vertical, isCompact ? 2 : 3)
-                    .background(
-                        Capsule()
-                            .fill(Color(white: 0.12)) // Softer dark gray, not solid black
-                            .overlay(
-                                Capsule()
-                                    .stroke(Color.white.opacity(0.1), lineWidth: 1)
-                            )
-                            .shadow(color: .black.opacity(0.3), radius: 3)
-                    )
-                    .padding(.vertical, 4) // Ensure it stays within note borders
-                    .transition(.asymmetric(insertion: .opacity.combined(with: .move(edge: .trailing)), removal: .opacity))
-                } else if !isCompact {
-                    Text(timeAgoString(from: note.creationDate))
-                        .font(SettingsTheme.font(size: 10))
-                        .foregroundStyle(.secondary.opacity(0.6))
-                }
-                
-                if let nsImage = thumbnail {
-                    Image(nsImage: nsImage)
-                        .resizable()
-                        .aspectRatio(contentMode: .fill)
-                        .frame(width: isCompact ? 32 : 50, height: isCompact ? 32 : 50)
-                        .clipShape(RoundedRectangle(cornerRadius: 6))
-                        .overlay(RoundedRectangle(cornerRadius: 6).stroke(notchForeground.opacity(0.2), lineWidth: 1))
-                        .shadow(color: .black.opacity(0.3), radius: 3, x: 0, y: 1)
-                        .padding(.trailing, isCompact ? 4 : 8)
+                    .buttonStyle(.plain)
+                    .hoverTooltip(String(localized: "Edit"), edge: .below)
+                    .accessibilityLabel(String(localized: "Edit"))
+                    // A Wispr Flow summary is shown, never saved, so Brain has no page for it.
+                    if !note.isWisprMeeting {
+                        Button(action: onOpenInBrain) {
+                            NoteActionGlyph(systemName: "arrow.up.left.and.arrow.down.right")
+                        }
+                        .buttonStyle(.plain)
+                        .hoverTooltip(String(localized: "Open in Brain"), edge: .below)
+                        .accessibilityLabel(String(localized: "Open in Brain"))
+                    }
+                    Button(action: onClose) {
+                        NoteActionGlyph(systemName: "xmark")
+                    }
+                    .buttonStyle(.plain)
+                    .hoverTooltip(String(localized: "Close"), edge: .below)
+                    .accessibilityLabel(String(localized: "Close"))
                 }
             }
-            .padding(.trailing, isCompact ? 2 : 4)
-        }
-        .onHover { hovering in
-            withAnimation(.easeInOut(duration: 0.2)) {
-                isHovered = hovering
+            .frame(height: NoteListMetrics.glyphSize)
+            // Drawn above the text below it, so the glyphs' tooltips are never painted over.
+            .zIndex(1)
+
+            ScrollView {
+                HStack(alignment: .top, spacing: 10) {
+                    Text(note.content)
+                        .font(SettingsTheme.font(size: NotchMetrics.rowTitleSize))
+                        .foregroundStyle(notchForeground.opacity(0.85))
+                        .lineSpacing(3)
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    if let thumbnail {
+                        Image(nsImage: thumbnail)
+                            .resizable()
+                            .aspectRatio(contentMode: .fill)
+                            .frame(width: 44, height: 44)
+                            .clipShape(RoundedRectangle(cornerRadius: NotchMetrics.fieldRadius, style: .continuous))
+                    }
+                }
+                .padding(.bottom, 12)
             }
+            .scrollIndicators(.never)
+            .defaultScrollAnchor(.top)
         }
+        .padding(.leading, 14)
+        .padding(.trailing, NotchMetrics.tabInset - 4)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .task(id: thumbnailKey) {
             guard let fileName = note.imageFileName else {
                 thumbnail = nil
@@ -1284,26 +1521,41 @@ struct NoteRow: View {
             let data = await Task.detached(priority: .utility) { try? Data(contentsOf: url) }.value
             thumbnail = data.flatMap { NSImage(data: $0) }
         }
-        // On the row, not on the hover-only trash button: the pointer leaving the row removed the
-        // button, and its alert with it. The notch stays open while the alert asks.
-        .alert("Delete This Note?", isPresented: $confirmDelete) {
-            Button("Delete", role: .destructive, action: onDelete)
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("It was made in Apple Notes, and it also moves to Recently Deleted there.")
-        }
-        .onChange(of: confirmDelete) { _, isShowing in
-            vm.setAutoCloseSuppression(isShowing, token: autoCloseToken)
-        }
-        .onDisappear { vm.setAutoCloseSuppression(false, token: autoCloseToken) }
     }
-    
-    private func timeAgoString(from date: Date) -> String {
-        let interval = Date().timeIntervalSince(date)
-        if interval < 60 { return String(localized: "Just now") }
-        if interval < 3600 { return String(localized: "\(Int(interval/60))m") }
-        if interval < 86400 { return String(localized: "\(Int(interval/3600))h") }
-        return date.formatted(.dateTime.day().month())
+
+    /// Pin, copy and delete, and every tag when the line shows only the first: a menu, since they are
+    /// the note's secondary actions (docs/NOTCH-DESIGN.md, the admission test).
+    private var moreMenu: some View {
+        Menu {
+            if enableNotePinning && !note.isWisprMeeting {
+                Button(pinTooltip, action: onTogglePin)
+            }
+            Button(String(localized: "Copy")) { copyToPasteboard(note) }
+            if !note.isWisprMeeting {
+                Divider()
+                Button(String(localized: "Delete Note"), role: .destructive, action: onDelete)
+            }
+            if tags.count > 1 {
+                Section {
+                    ForEach(tags, id: \.self) { tag in
+                        Text(verbatim: "#\(tag)")
+                    }
+                }
+            }
+        } label: {
+            Image(systemName: "ellipsis")
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(notchForeground.opacity(0.6))
+        }
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        // A borderless menu may draw its label in the control's own colour; the tint carries ours.
+        .tint(notchForeground.opacity(0.6))
+        .frame(width: NoteListMetrics.glyphSize, height: NoteListMetrics.glyphSize)
+        .contentShape(Rectangle())
+        .accessibilityLabel(String(localized: "More"))
+        .hoverTooltip(String(localized: "More"), edge: .below)
     }
 }
 
@@ -1405,9 +1657,13 @@ struct NoteEditorView: View {
                     Button(action: {
                         if deletesInAppleNotes { confirmDelete = true } else { onDelete() }
                     }) {
+                        // Neutral at rest; red belongs to the alert that confirms a delete
+                        // (docs/NOTCH-DESIGN.md, rule 2).
                         Image(systemName: "trash")
                             .font(.system(size: 13, weight: .medium))
-                            .foregroundStyle(.red)
+                            .foregroundStyle(editorForeground.opacity(0.55))
+                            .frame(width: 24, height: 24)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(PlainButtonStyle())
                     .hoverTooltip(String(localized: "Delete Note"), edge: .below)
@@ -1446,42 +1702,40 @@ struct NoteEditorView: View {
                 
                 Spacer()
                 
-                // Color picker: none for a Wispr Flow meeting, which has no colour of its own.
+                // The note's colour: one dot, and the six choices in its menu, as the list's filter
+                // has them (`NoteFilterMenu`). Six dots resting in the editor were six targets for a
+                // choice made once a note (docs/NOTCH-DESIGN.md, the admission test). None for a
+                // Wispr Flow meeting, which has no colour of its own.
                 if !opensInWisprFlow {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 8) {
-                            ForEach(0..<NoteItem.colors.count, id: \.self) { index in
-                                Circle()
-                                    .fill(NoteItem.colors[index])
-                                    .frame(width: 16, height: 16)
-                                    .overlay(
-                                        Circle()
-                                            .stroke(editorForeground, lineWidth: colorIndex == index ? 2 : 0)
-                                            .padding(-2)
-                                    )
-                                    .onTapGesture {
-                                        withAnimation {
-                                            colorIndex = index
-                                        }
-                                    }
-                                    // `.above`: the toolbar is an earlier VStack sibling and draws
-                                    // underneath; the editor below would draw over a `.below` bubble.
-                                    .hoverTooltip(NoteItem.colorNames[index], edge: .above)
-                                    .accessibilityLabel(NoteItem.colorNames[index])
-                                    .accessibilityAddTraits(.isButton)
+                    let color = NoteItem.color(at: colorIndex)
+                    Menu {
+                        Picker(String(localized: "Color"), selection: $colorIndex) {
+                            ForEach(NoteItem.colors.indices, id: \.self) { index in
+                                Text(verbatim: NoteItem.colorNames[index]).tag(index)
                             }
                         }
-                        .padding(.vertical, 4)
-                        .padding(.horizontal, 4)
+                        .pickerStyle(.inline)
+                    } label: {
+                        Image(systemName: "circle.fill")
+                            .imageScale(.large)
+                            .foregroundStyle(color)
                     }
-                    // A ScrollView clips both axes; without this the bubble is swallowed.
-                    // The row is ~144pt against its 160pt maximum, so nothing scrolls today.
-                    .scrollClipDisabled()
-                    .frame(maxWidth: 160)
+                    .menuStyle(.borderlessButton)
+                    .menuIndicator(.hidden)
+                    .fixedSize()
+                    // A borderless menu may draw its label in the control's own colour; the tint carries ours.
+                    .tint(color)
+                    .frame(width: 24, height: 24)
+                    .contentShape(Rectangle())
+                    .accessibilityLabel(String(localized: "Color"))
+                    .accessibilityValue(NoteItem.colorNames.indices.contains(colorIndex) ? NoteItem.colorNames[colorIndex] : "")
+                    // `.above`: the toolbar is an earlier VStack sibling and draws underneath; the
+                    // editor below would draw over a `.below` bubble.
+                    .hoverTooltip(String(localized: "Color"), edge: .above)
                 }
             }
             .padding(.leading, 16)
-            .padding(.trailing, 4)
+            .padding(.trailing, 12)
             .padding(.bottom, onTagsEdited == nil ? 8 : 4)
 
             // The note's tags, one line: Kannu's alone, so a read-only note takes them too.
@@ -1570,7 +1824,8 @@ struct NoteEditorView: View {
                     }
                 }
                 
-                if Defaults[.enableNoteCharCount] {
+                // Nothing to count in an empty note (docs/NOTCH-DESIGN.md, rule 5).
+                if Defaults[.enableNoteCharCount], !content.isEmpty {
                     VStack {
                         Spacer()
                         HStack {

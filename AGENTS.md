@@ -99,6 +99,8 @@ Notch header: buttons that are always there keep fixed positions on the right; b
 
 Every icon-only notch control gets a hover tooltip that doubles as its accessibility label — `.hoverTooltip(...)`, never `.help(...)`, which never renders in the notch. Read `docs/TOOLTIPS.md` before adding one.
 
+The open notch has a budget. Before adding a control to a notch view, read `docs/NOTCH-DESIGN.md`: it holds the notch's design rules, the admission test a new control has to pass, and the ledger of control sites per view file. `KannuTests/NotchControlBudgetRulesTests.swift` counts those sites against the ledger, so a new control fails the tests until its file's ledger row changes in the same commit.
+
 ### Debugging
 
 Reproduce or trace the actual failure → identify the root cause → explain it briefly → make the smallest appropriate fix → check for regressions. Never paper over a problem with arbitrary delays, retries, or force unwraps. For timing/lifecycle bugs, investigate app/window lifecycle, main-actor isolation, Task cancellation, timers, notification observers, process termination, and state synchronization **before** adding sleeps or polling.

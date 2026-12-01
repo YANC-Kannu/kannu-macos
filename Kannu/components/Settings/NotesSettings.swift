@@ -78,6 +78,16 @@ struct NotesSettingsView: View {
         )
     }
 
+    /// Opens the note the notch's Open in Brain asked for, and takes the request (`pendingNoteID`): on the next turn,
+    /// so it lands after the reset a visit starts with and after the observer that takes other Notes links back to the
+    /// list. Taken once: coming back to Notes later, the link's highlight still showing or not, opens on the list.
+    private func openRequestedNote() {
+        guard let id = highlights.pendingNoteID else { return }
+        highlights.pendingNoteID = nil
+        guard enableNotes else { return }
+        DispatchQueue.main.async { openNoteID = id }
+    }
+
     /// The open note, while Notes is on and the note is still saved.
     private var openNote: NoteItem? {
         guard enableNotes, let id = openNoteID else { return nil }
@@ -148,6 +158,12 @@ struct NotesSettingsView: View {
             openNoteID = nil
             returnTo = id
         }
+        // The one link that lands on a note's page: the notch's Open in Brain, a one-shot request beside its highlight
+        // (`SettingsHighlightCoordinator.requestNote`). Its own observer, after the one above, which takes every Notes
+        // link back to the list.
+        .onChange(of: highlights.pendingNoteID, initial: true) { _, _ in
+            openRequestedNote()
+        }
         .onChange(of: enableNotes) { _, _ in
             openNoteID = nil
         }
@@ -175,6 +191,9 @@ struct NotesSettingsView: View {
                 return
             }
             #endif
+            // A visit opens on the list, unless the notch's Open in Brain is what opened it: the user asked for that
+            // note just now, and its request is still waiting when this runs after it arrived.
+            openRequestedNote()
             // One read, not a subscription: the page opens on what is saved, and the subscription below takes over once
             // Brain is on screen.
             copyFromStores()

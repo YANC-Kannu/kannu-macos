@@ -174,6 +174,11 @@ private struct SettingsSearchEntry: Identifiable {
 /// Highlight ids that external callers (outside this file) can deep-link to. Typed constants
 /// so the string can never drift from the row's own `.settingsHighlight(id:)` registration.
 enum SettingsDeepLink {
+    /// Brain › Notes, on one note's own page: the notch's Open in Brain (`NoteBrainLink`).
+    static func note(_ id: UUID) -> String {
+        SettingsTab.notes.highlightID(for: NoteBrainLink.title(for: id))
+    }
+
     static let smartCaffeinateHighlightID = SettingsTab.agentStatus.highlightID(for: "Smart caffeinate")
     static let securityFindingsHighlightID = SettingsTab.agentSecurity.highlightID(for: "Security findings")
     /// Brain › Tasks › Sources, on its first row, Local tasks, which is always there: where the notch
@@ -280,6 +285,16 @@ final class SettingsHighlightCoordinator: ObservableObject {
     /// File › New Task: Brain › Tasks opens New Task as soon as it can. Taken once, so the tab built again later
     /// never opens it a second time.
     @Published var pendingNewTask = false
+
+    /// The notch's Open in Brain: the note Brain › Notes opens on (`NotesSettings`). Taken once, so coming back to
+    /// Notes later opens on the list, even while the link's highlight still shows.
+    @Published var pendingNoteID: UUID?
+
+    /// Brain › Notes, scrolled to and pulsing as any deep link is, with `id`'s page open there.
+    func requestNote(_ id: UUID) {
+        pendingNoteID = id
+        requestAgentStatusNavigation(highlightID: SettingsDeepLink.note(id))
+    }
 
     func consumeScrollRequest(_ request: ScrollRequest) {
         guard pendingScrollRequest?.id == request.id else { return }

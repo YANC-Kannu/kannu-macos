@@ -872,25 +872,19 @@ struct NotchTimerView: View {
         .disabled(isStartDisabled)
     }
 
+    /// A plain glyph, a square as tall as Start: Start is the tab's one filled control, and Reset is
+    /// the rare one of the two (docs/NOTCH-DESIGN.md, rule 1). Its name is its tooltip.
     private var resetButton: some View {
         Button(action: resetCustomTimerInputs) {
-            Label(String(localized: "Reset"), systemImage: "arrow.counterclockwise")
+            Image(systemName: "arrow.counterclockwise")
                 .font(SettingsTheme.font(size: TimerComposerMetrics.buttonFontSize, weight: .semibold))
-                .foregroundStyle(notchForeground.opacity(0.9))
-                .frame(maxWidth: .infinity)
-                .frame(height: TimerComposerMetrics.buttonHeight)
-                .background(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(notchForeground.opacity(0.16))
-                )
+                .foregroundStyle(notchForeground.opacity(0.7))
+                .frame(width: TimerComposerMetrics.buttonHeight, height: TimerComposerMetrics.buttonHeight)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .frame(maxWidth: .infinity)
-        .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .stroke(notchForeground.opacity(0.08), lineWidth: 1)
-        )
+        .accessibilityLabel(String(localized: "Reset"))
+        .hoverTooltip(String(localized: "Reset"), edge: .above)
     }
 
     private var customDurationInSeconds: TimeInterval {
@@ -917,8 +911,8 @@ struct NotchTimerView: View {
     }
 
     /// Turns the left panel into the task form (`TimerTaskForm`): a new task, or, while a task is
-    /// picked in the bar, that task's edit (its estimate, say, before timing it). The name field's
-    /// look, square.
+    /// picked in the bar, that task's edit (its estimate, say, before timing it). A plain glyph in a
+    /// square as tall as the field, with no fill at rest (docs/NOTCH-DESIGN.md, rule 1).
     private var newTaskButton: some View {
         let picked = isTasksPageAvailable ? sessionPick?.taskID : nil
         let label = picked == nil ? String(localized: "New Task") : String(localized: "Edit Task")
@@ -929,8 +923,6 @@ struct NotchTimerView: View {
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(notchForeground.opacity(0.85))
                 .frame(width: TimerComposerMetrics.newTaskButtonSize, height: TimerComposerMetrics.newTaskButtonSize)
-                .background(notchForeground.opacity(0.08))
-                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

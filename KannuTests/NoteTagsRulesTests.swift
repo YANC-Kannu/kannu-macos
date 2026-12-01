@@ -88,7 +88,7 @@ final class NoteTagsRulesTests: XCTestCase {
         if !code.contains("HStack(spacing: 2) {\n                    if showsFilterMenu {\n                        NoteFilterMenu(") {
             found.append("the glyph group does not start with the filter menu")
         }
-        if !code.contains("if enableNoteSearch {\n                        Button(action: {") { found.append("the magnifying glass does more than search") }
+        if !code.contains("if enableNoteSearch && !notes.isEmpty && !showsSearchField {\n                        Button(action: openSearch) {") { found.append("the magnifying glass does more than search") }
         if code.contains("selectedColorFilter") { found.append("the colour-chip row is back") }
         if !code.contains("if title.count == previous.count + 1, title.hasPrefix(previous), let last = title.last, last.isWhitespace {") {
             found.append("a title's #word is taken by more than a space typed at its end")
@@ -150,7 +150,7 @@ final class NoteTagsRulesTests: XCTestCase {
         XCTAssertNotEqual(anyEnding, notch)
         XCTAssertFalse(Self.notchProblems(anyEnding).isEmpty)
         XCTAssertFalse(Self.notchProblems(notch + "\nfunc hold() { vm.setAutoCloseSuppression(true, token: t) }\n").isEmpty)
-        let bothGlyph = notch.replacingOccurrences(of: "if enableNoteSearch {\n                        Button(action: {",
+        let bothGlyph = notch.replacingOccurrences(of: "if enableNoteSearch && !notes.isEmpty && !showsSearchField {\n                        Button(action: openSearch) {",
                                                    with: "if enableNoteSearch || enableNoteColorFiltering {\n                        Button(action: {")
         XCTAssertNotEqual(bothGlyph, notch)
         XCTAssertFalse(Self.notchProblems(bothGlyph).isEmpty)

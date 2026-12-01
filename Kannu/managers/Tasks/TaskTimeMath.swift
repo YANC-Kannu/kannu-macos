@@ -114,6 +114,14 @@ enum TaskTimeMath {
         return (text, over >= 60 ? over : nil)
     }
 
+    /// `progress`, or nil when it would say nothing: no estimate and under a minute tracked, where the
+    /// text is "No estimate" or "0m tracked". Every list caption asks here, so they agree on when a
+    /// task's time is worth its room (docs/NOTCH-DESIGN.md, rule 5). They used to ask three ways.
+    static func caption(tracked: Int, estimate: Int?) -> (text: String, over: Int?)? {
+        guard tracked >= 60 || estimate != nil else { return nil }
+        return progress(tracked: tracked, estimate: estimate)
+    }
+
     // MARK: - Opening and closing segments
 
     /// Opens a live segment at `date`. Nothing changes when one is already open, so a repeated
