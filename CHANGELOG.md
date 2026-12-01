@@ -4,6 +4,26 @@ Each commit must add one new entry under `## [Unreleased]` before committing.
 
 ## [Unreleased]
 
+### 2026-11-29 - Version 2.0.1, build 16
+- **Developer label:** "ok we can push this as 2.0.1"
+- **Agent label:** Claude Code (Fable 5.2) — the version, the build and the release notes for 2.0.1
+- **Changes:**
+  - `MARKETING_VERSION` 2.0.0 → 2.0.1 and `CURRENT_PROJECT_VERSION` 15 → 16, in both configurations. 2.0.0 holds
+    build 15, so Sparkle orders 2.0.1 after it. The codename stays Horus.
+  - docs/release-notes/2.0.1.md: the attention alert now on, the quieter Timer, Agents and Notes tabs, and what a
+    report contains.
+
+### 2026-11-29 - A report's footer says only what is true
+- **Developer label:** "nothing identifying you is wrong right, no need to over state"
+- **Agent label:** Claude Code (Fable 5.2) — drop the over-stated privacy claim from the Diagnostics footer and the crash alert
+- **Changes:**
+  - Brain › About › Diagnostics: the footer no longer says a report has "nothing identifying you". The button above
+    it sends the report macOS wrote, which carries the Mac's model code. It now reads "Reporting opens a GitHub issue
+    for you to review; Kannu sends nothing itself."
+  - The crash alert at the next launch loses "with no name and nothing identifying your Mac" for the same reason.
+  - The footer's catalog key moves with its text and keeps its 17 translations, each with that clause taken out. The
+    crash alert's text has no catalog entry, before or after.
+
 ### 2026-11-29 - The attention alert is on by default
 - **Developer label:** "lets make the sound for agent notification default"
 - **Agent label:** Claude Code (Fable 5.2) — `attentionAlertEnabled` defaults to true, for everyone who never chose

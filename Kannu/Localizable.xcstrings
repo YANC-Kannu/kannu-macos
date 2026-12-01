@@ -6422,108 +6422,108 @@
         }
       }
     },
-    "A freeze leaves no crash report, so Kannu notes what it was doing in ~/Library/Logs/Kannu. Reporting opens a GitHub issue with nothing identifying you, for you to review; Kannu sends nothing itself." : {
+    "A freeze leaves no crash report, so Kannu notes what it was doing in ~/Library/Logs/Kannu. Reporting opens a GitHub issue for you to review; Kannu sends nothing itself." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لا يترك التجمّد تقرير أعطال، لذا يدوّن Kannu ما كان يفعله في ⁦~/Library/Logs/Kannu⁩. يفتح الإبلاغ مشكلة على GitHub دون أي معلومات تعرّف بك، لتراجعها أنت؛ ولا يرسل Kannu شيئًا بنفسه."
+            "value" : "لا يترك التجمّد تقرير أعطال، لذا يدوّن Kannu ما كان يفعله في ⁦~/Library/Logs/Kannu⁩. يفتح الإبلاغ مشكلة على GitHub لتراجعها أنت؛ ولا يرسل Kannu شيئًا بنفسه."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zamrznutí nezanechá zprávu o pádu, proto si Kannu zapisuje do ~/Library/Logs/Kannu, co dělal. Nahlášení otevře issue na GitHubu bez údajů, které by vás identifikovaly, abyste si ho mohli zkontrolovat; Kannu sám nic neodesílá."
+            "value" : "Zamrznutí nezanechá zprávu o pádu, proto si Kannu zapisuje do ~/Library/Logs/Kannu, co dělal. Nahlášení otevře issue na GitHubu, abyste si ho mohli zkontrolovat; Kannu sám nic neodesílá."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein Einfrieren hinterlässt keinen Absturzbericht, deshalb hält Kannu in ~/Library/Logs/Kannu fest, was es gerade getan hat. Beim Melden öffnet sich ein GitHub-Issue ohne Angaben zu dir, das du vorher prüfen kannst; Kannu sendet selbst nichts."
+            "value" : "Ein Einfrieren hinterlässt keinen Absturzbericht, deshalb hält Kannu in ~/Library/Logs/Kannu fest, was es gerade getan hat. Beim Melden öffnet sich ein GitHub-Issue, das du vorher prüfen kannst; Kannu sendet selbst nichts."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A freeze leaves no crash report, so Kannu notes what it was doing in ~/Library/Logs/Kannu. Reporting opens a GitHub issue with nothing identifying you, for you to review; Kannu sends nothing itself."
+            "value" : "A freeze leaves no crash report, so Kannu notes what it was doing in ~/Library/Logs/Kannu. Reporting opens a GitHub issue for you to review; Kannu sends nothing itself."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un bloqueo no deja informe de fallos, así que Kannu anota lo que estaba haciendo en ~/Library/Logs/Kannu. Informar abre un issue de GitHub sin nada que te identifique, para que lo revises; Kannu no envía nada por sí mismo."
+            "value" : "Un bloqueo no deja informe de fallos, así que Kannu anota lo que estaba haciendo en ~/Library/Logs/Kannu. Informar abre un issue de GitHub para que lo revises; Kannu no envía nada por sí mismo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un blocage ne laisse aucun rapport de crash ; Kannu note donc ce qu’il faisait dans ~/Library/Logs/Kannu. Le signalement ouvre une issue GitHub sans rien qui vous identifie, à relire ; Kannu n’envoie rien lui-même."
+            "value" : "Un blocage ne laisse aucun rapport de crash ; Kannu note donc ce qu’il faisait dans ~/Library/Logs/Kannu. Le signalement ouvre une issue GitHub à relire ; Kannu n’envoie rien lui-même."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A lefagyás nem hagy összeomlási jelentést, ezért a Kannu a ~/Library/Logs/Kannu mappába feljegyzi, mit csinált. A bejelentés egy GitHub-issue-t nyit meg, amely nem tartalmaz rólad azonosító adatot; te nézheted át. A Kannu maga nem küld el semmit."
+            "value" : "A lefagyás nem hagy összeomlási jelentést, ezért a Kannu a ~/Library/Logs/Kannu mappába feljegyzi, mit csinált. A bejelentés egy GitHub-issue-t nyit meg, amelyet te nézhetsz át. A Kannu maga nem küld el semmit."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un blocco non lascia alcun rapporto di crash, quindi Kannu annota ciò che stava facendo in ~/Library/Logs/Kannu. La segnalazione apre una issue su GitHub senza nulla che ti identifichi, da rivedere; Kannu non invia nulla da sé."
+            "value" : "Un blocco non lascia alcun rapporto di crash, quindi Kannu annota ciò che stava facendo in ~/Library/Logs/Kannu. La segnalazione apre una issue su GitHub da rivedere; Kannu non invia nulla da sé."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "멈춤이 발생하면 충돌 보고서가 남지 않으므로 Kannu가 ~/Library/Logs/Kannu에 당시 작업을 기록합니다. 문제를 보고하면 사용자를 식별하는 정보가 없는 GitHub 이슈가 열리며, 직접 검토할 수 있습니다. Kannu가 스스로 전송하는 것은 없습니다."
+            "value" : "멈춤이 발생하면 충돌 보고서가 남지 않으므로 Kannu가 ~/Library/Logs/Kannu에 당시 작업을 기록합니다. 문제를 보고하면 GitHub 이슈가 열리며, 직접 검토할 수 있습니다. Kannu가 스스로 전송하는 것은 없습니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Een vastloper laat geen crashrapport achter, dus Kannu noteert in ~/Library/Logs/Kannu wat het deed. Melden opent een GitHub-issue zonder iets dat je identificeert, zodat je het kunt nakijken; Kannu stuurt zelf niets."
+            "value" : "Een vastloper laat geen crashrapport achter, dus Kannu noteert in ~/Library/Logs/Kannu wat het deed. Melden opent een GitHub-issue, zodat je het kunt nakijken; Kannu stuurt zelf niets."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zawieszenie nie zostawia raportu o awarii, więc Kannu zapisuje w ~/Library/Logs/Kannu, co robił. Zgłoszenie otwiera issue na GitHubie bez niczego, co by cię identyfikowało, do twojego przejrzenia; Kannu sam niczego nie wysyła."
+            "value" : "Zawieszenie nie zostawia raportu o awarii, więc Kannu zapisuje w ~/Library/Logs/Kannu, co robił. Zgłoszenie otwiera issue na GitHubie do twojego przejrzenia; Kannu sam niczego nie wysyła."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um travamento não deixa relatório de falhas, então o Kannu anota o que estava fazendo em ~/Library/Logs/Kannu. Relatar abre uma issue no GitHub sem nada que identifique você, para você revisar; o Kannu não envia nada por conta própria."
+            "value" : "Um travamento não deixa relatório de falhas, então o Kannu anota o que estava fazendo em ~/Library/Logs/Kannu. Relatar abre uma issue no GitHub para você revisar; o Kannu não envia nada por conta própria."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Зависание не оставляет отчёта о сбое, поэтому Kannu записывает в ~/Library/Logs/Kannu, что он делал. Сообщение о проблеме открывает issue на GitHub без данных, которые вас идентифицируют, чтобы вы его проверили; Kannu сам ничего не отправляет."
+            "value" : "Зависание не оставляет отчёта о сбое, поэтому Kannu записывает в ~/Library/Logs/Kannu, что он делал. Сообщение о проблеме открывает issue на GitHub, чтобы вы его проверили; Kannu сам ничего не отправляет."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "การค้างไม่ทิ้งรายงานข้อขัดข้อง Kannu จึงบันทึกสิ่งที่กำลังทำไว้ใน ~/Library/Logs/Kannu การรายงานจะเปิด GitHub issue ที่ไม่มีข้อมูลระบุตัวคุณให้คุณตรวจสอบ ส่วน Kannu ไม่ส่งอะไรเอง"
+            "value" : "การค้างไม่ทิ้งรายงานข้อขัดข้อง Kannu จึงบันทึกสิ่งที่กำลังทำไว้ใน ~/Library/Logs/Kannu การรายงานจะเปิด GitHub issue ให้คุณตรวจสอบ ส่วน Kannu ไม่ส่งอะไรเอง"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Donma bir kilitlenme raporu bırakmaz; bu yüzden Kannu, ne yaptığını ~/Library/Logs/Kannu içine not eder. Bildirim yapmak, sizi tanımlayan hiçbir şey içermeyen bir GitHub issue'su açar; incelemek size kalır. Kannu kendi başına hiçbir şey göndermez."
+            "value" : "Donma bir kilitlenme raporu bırakmaz; bu yüzden Kannu, ne yaptığını ~/Library/Logs/Kannu içine not eder. Bildirim yapmak bir GitHub issue'su açar; incelemek size kalır. Kannu kendi başına hiçbir şey göndermez."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Зависання не залишає звіту про збій, тож Kannu записує в ~/Library/Logs/Kannu, що він робив. Повідомлення про проблему відкриває issue на GitHub без даних, які вас ідентифікують, щоб ви могли його перевірити; Kannu сам нічого не надсилає."
+            "value" : "Зависання не залишає звіту про збій, тож Kannu записує в ~/Library/Logs/Kannu, що він робив. Повідомлення про проблему відкриває issue на GitHub, щоб ви могли його перевірити; Kannu сам нічого не надсилає."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "卡死不会留下崩溃报告，因此 Kannu 会把当时的操作记录到 ~/Library/Logs/Kannu。报告问题会打开一个不含任何身份信息的 GitHub issue，供你检查；Kannu 自己不会发送任何内容。"
+            "value" : "卡死不会留下崩溃报告，因此 Kannu 会把当时的操作记录到 ~/Library/Logs/Kannu。报告问题会打开一个 GitHub issue，供你检查；Kannu 自己不会发送任何内容。"
           }
         }
       }

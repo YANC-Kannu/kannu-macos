@@ -172,8 +172,8 @@ final class CrashReporter {
                 Defaults[.lastOfferedCrashReport] = url.lastPathComponent
                 self.present(report, at: url, informative: String(localized: """
                     macOS wrote a report about it. Nothing has been sent anywhere. Reporting it opens a \
-                    GitHub issue with the details filled in — the version, the failure and the stack, with \
-                    no name and nothing identifying your Mac — for you to read and submit.
+                    GitHub issue with the details filled in — the version, the failure and the stack — for \
+                    you to read and submit.
                     """))
             }
         }
