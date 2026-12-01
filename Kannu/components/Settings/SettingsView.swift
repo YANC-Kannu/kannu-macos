@@ -286,6 +286,16 @@ final class SettingsHighlightCoordinator: ObservableObject {
     /// never opens it a second time.
     @Published var pendingNewTask = false
 
+    /// The notch's Open in Brain: the note Brain › Notes opens on (`NotesSettings`). Taken once, so coming back to
+    /// Notes later opens on the list, even while the link's highlight still shows.
+    @Published var pendingNoteID: UUID?
+
+    /// Brain › Notes, scrolled to and pulsing as any deep link is, with `id`'s page open there.
+    func requestNote(_ id: UUID) {
+        pendingNoteID = id
+        requestAgentStatusNavigation(highlightID: SettingsDeepLink.note(id))
+    }
+
     func consumeScrollRequest(_ request: ScrollRequest) {
         guard pendingScrollRequest?.id == request.id else { return }
         pendingScrollRequest = nil

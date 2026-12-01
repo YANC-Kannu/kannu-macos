@@ -873,9 +873,11 @@ struct NoteListView: View {
         }
     }
 
-    /// The note's own page in Brain, and the notch out of the way.
+    /// The note's own page in Brain, and the notch out of the way. A one-shot request opens the page
+    /// (`SettingsHighlightCoordinator.requestNote`), not the link's highlight, so a later visit opens on the list.
     private func openInBrain(_ note: NoteItem) {
-        SettingsWindowController.shared.showWindow(navigatingToAgentStatusHighlight: SettingsDeepLink.note(note.id))
+        SettingsWindowController.shared.showWindow()
+        SettingsHighlightCoordinator.shared.requestNote(note.id)
         vm.close()
     }
 

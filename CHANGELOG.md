@@ -4,6 +4,15 @@ Each commit must add one new entry under `## [Unreleased]` before committing.
 
 ## [Unreleased]
 
+### 2026-12-01 - Open in Brain opens its note once
+- **Developer label:** "Brain revisit reopens note (1)"
+- **Agent label:** Claude Code (Opus 5.5) — a one-shot request in place of reading the link's highlight, from CodeRabbit's review of #99
+- **Changes:**
+  - `SettingsHighlightCoordinator.requestNote(_:)` sets `pendingNoteID` beside the usual deep link, and Brain › Notes
+    takes it once to open that note's page. The notch's Open in Brain calls it.
+  - Leaving Brain › Notes and coming back within the link's two-second highlight now opens on the list, as the spec
+    asks, instead of opening the note again. The highlight still pulses for its full time.
+
 ### 2026-12-01 - Four fixes to the notch's Notes and Timer tabs, from the 2.0.1 review
 - **Developer label:** "2.0.1's own UI bugs (4)"
 - **Agent label:** Claude Code (Opus 5.5) — four findings from CodeRabbit's review of #99, each checked against the code first
