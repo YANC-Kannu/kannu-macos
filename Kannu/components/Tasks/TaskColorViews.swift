@@ -44,6 +44,12 @@ extension TaskColor {
     var swatch: Color {
         tint ?? Color.gray.opacity(0.35)
     }
+
+    /// A task title's colour on the notch: its tint, except white, which takes the notch's own text colour
+    /// (`notchForeground`) so a light skin keeps the title readable; the text colour for a task with none.
+    func titleInk(on foreground: Color) -> Color {
+        self == .white ? foreground : (tint ?? .primary)
+    }
 }
 
 private enum TaskColorMetrics {
@@ -77,6 +83,24 @@ struct TaskGlassBackground: View {
                 shape.strokeBorder(tint.opacity(TaskColorMetrics.tintStroke), lineWidth: TaskColorMetrics.strokeWidth)
             }
         }
+    }
+}
+
+/// A task's colour as the disc that leads its card on the timer tab's Tasks page, drawn as a
+/// preset's is: the colour as a gradient inside a thin ring. Glass is a quiet disc of the notch's
+/// own foreground, so every card leads with the same shape. Decorative on its own; on a local task
+/// `TaskDoneTick` draws it as its label and says what a click does.
+struct TaskColorDisc: View {
+    @Environment(\.notchForeground) private var notchForeground
+    let color: TaskColor
+    var size: CGFloat = 24
+
+    var body: some View {
+        Circle()
+            .fill(color.tint.map { AnyShapeStyle($0.gradient) } ?? AnyShapeStyle(notchForeground.opacity(0.12)))
+            .overlay(Circle().strokeBorder(notchForeground.opacity(0.3), lineWidth: TaskColorMetrics.strokeWidth))
+            .frame(width: size, height: size)
+            .accessibilityHidden(true)
     }
 }
 

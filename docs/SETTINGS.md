@@ -198,7 +198,7 @@ font, not the rounded one.
 
 Geist's line is taller than the system's at most sizes (measured with SwiftUI's own layout: the same at 7, 8, 10,
 11 and 15 pt, a point taller at 9 and 12 to 14, two at 16 to 20), and its text is a little narrower. Every budget keeps its size:
-the Usage cards' rows are fixed and hold their text, and a task row is still 36 pt (`TimerComposerMetricsTests`
+the Usage cards' rows are fixed and hold their text, and a task's card still holds its two lines (`TimerComposerMetricsTests`
 measures it with the Geist faces it draws).
 
 What keeps the system font, pinned per file with why in `NotchFontRulesTests`:

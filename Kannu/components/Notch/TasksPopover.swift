@@ -301,14 +301,19 @@ struct TasksPopover: View {
     /// All the time recorded on the task, as a running clock, then "42m of 2h" and "10m over".
     private func nowTime(_ task: TaskItem, at date: Date, isPaused: Bool) -> some View {
         let tracked = manager.trackedSeconds(of: task, now: date)
-        let progress = TaskTimeMath.progress(tracked: tracked, estimate: task.effectiveEstimateSeconds)
+        // Nil while it would say nothing: the clock beside it already counts the first minute.
+        let progress = TaskTimeMath.caption(tracked: tracked, estimate: task.effectiveEstimateSeconds)
         return HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text(verbatim: WorkDuration.clock(tracked))
                 .font(.system(size: 24, weight: .bold, design: .monospaced))
-                .foregroundStyle(progress.over == nil ? Color.primary : Color.orange)
+                .foregroundStyle(progress?.over == nil ? Color.primary : Color.orange)
             VStack(alignment: .leading, spacing: 1) {
-                Text(verbatim: isPaused ? String(localized: "Paused · \(progress.text)") : progress.text)
-                if let over = progress.over {
+                if let text = progress?.text {
+                    Text(verbatim: isPaused ? String(localized: "Paused · \(text)") : text)
+                } else if isPaused {
+                    Text(verbatim: String(localized: "Paused"))
+                }
+                if let over = progress?.over {
                     Text(verbatim: String(localized: "\(WorkDuration.format(over)) over"))
                         .foregroundStyle(.orange)
                 }
@@ -406,15 +411,15 @@ struct TasksPopover: View {
     }
 
     private func upNextRow(_ task: TaskItem) -> some View {
-        let progress = TaskTimeMath.progress(tracked: manager.trackedSeconds(of: task), estimate: task.effectiveEstimateSeconds)
-        let caption = [TaskDetailSummary.shortKey(for: task), progress.text].compactMap { $0 }.joined(separator: " · ")
+        let progress = TaskTimeMath.caption(tracked: manager.trackedSeconds(of: task), estimate: task.effectiveEstimateSeconds)
+        let caption = [TaskDetailSummary.shortKey(for: task), progress?.text].compactMap { $0 }.joined(separator: " · ")
         let isTicked = manager.doneTicks.isTicked(task.id)
         return HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: task.title)
                     .font(SettingsTheme.font(size: 13, weight: .medium))
                     .lineLimit(1)
-                (Text(verbatim: caption) + overText(progress.over))
+                (Text(verbatim: caption) + overText(progress?.over))
                     .font(SettingsTheme.font(size: 11, weight: .medium))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)

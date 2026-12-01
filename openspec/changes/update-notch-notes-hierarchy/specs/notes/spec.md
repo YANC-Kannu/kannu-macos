@@ -14,7 +14,8 @@ changes only what is displayed:
 - lines are joined, so one line fills the card;
 - at most 600 characters are read.
 
-**Card colour.** A card's bar SHALL be its only colour. A scrim of the notch's fill SHALL sit under the card's text.
+**Colour.** A note's row SHALL carry its colour once, as a dot. The list SHALL sit on one surface in the notch's fill,
+so no skin runs under a note's text. (Until 2.0.1 a note was a card with a colour bar and a scrim of its own.)
 
 #### Scenario: An untitled note
 - **WHEN** a note saved without a title has the text "Call example.com support"

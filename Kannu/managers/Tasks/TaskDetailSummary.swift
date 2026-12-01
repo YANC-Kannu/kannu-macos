@@ -101,7 +101,7 @@ struct TaskDetailSummary: Equatable {
         let estimate = task.effectiveEstimateSeconds
         let progress = TaskTimeMath.progress(tracked: tracked, estimate: estimate)
         time = progress.text
-        showsTime = tracked > 0 || estimate != nil
+        showsTime = TaskTimeMath.caption(tracked: tracked, estimate: estimate) != nil
         overtime = progress.over.map { String(localized: "\(WorkDuration.format($0)) over") }
 
         facts = Self.facts(for: task, now: now, selfNames: selfNames, calendar: calendar)
@@ -347,9 +347,7 @@ struct TaskRowCaption: Equatable {
         case nil: break
         }
         // Nothing tracked and no estimate: "No estimate" on every new task was only noise.
-        let estimate = task.effectiveEstimateSeconds
-        if tracked >= 60 || estimate != nil {
-            let progress = TaskTimeMath.progress(tracked: tracked, estimate: estimate)
+        if let progress = TaskTimeMath.caption(tracked: tracked, estimate: task.effectiveEstimateSeconds) {
             segments.append(Segment(text: progress.text))
             if let over = progress.over {
                 segments.append(Segment(text: String(localized: "\(WorkDuration.format(over)) over"), isAlert: true))

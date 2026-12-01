@@ -40,6 +40,173 @@ Each commit must add one new entry under `## [Unreleased]` before committing.
     `AgentHookLayoutTests` checks the question's version as a floor (50 or later) instead of exactly 50.
   - docs/REGRESSIONS.md entry 1: v51 addendum.
 
+### 2026-12-01 - Three fixes older than 2.0.1, from its review
+- **Developer label:** "Already in 2.0.0 (3)"
+- **Agent label:** Claude Code (Opus 5.5) — three findings from CodeRabbit's review of #99 that 2.0.0 already had
+- **Changes:**
+  - Deleting a note made in Apple Notes asks first whenever sync is on and the note is linked
+    (`NoteItem.deleteReachesNotes`), from a row, the preview or the editor. It used to ask only while sync read the
+    whole account, so after the scope narrowed, a note still listed went to Recently Deleted in Notes without a
+    word. Brain › Notes already asked this way.
+  - Cmd-V while a field in the notch's Notes list has focus (the search) pastes into it. A draft from the clipboard
+    is made only when no field has focus.
+  - The crash alert's two texts and its three buttons are in the string catalog, in all 17 languages. They never
+    were.
+  - docs/release-notes/2.0.1.md lists the three under Fixes.
+
+### 2026-12-01 - Open in Brain opens its note once
+- **Developer label:** "Brain revisit reopens note (1)"
+- **Agent label:** Claude Code (Opus 5.5) — a one-shot request in place of reading the link's highlight, from CodeRabbit's review of #99
+- **Changes:**
+  - `SettingsHighlightCoordinator.requestNote(_:)` sets `pendingNoteID` beside the usual deep link, and Brain › Notes
+    takes it once to open that note's page. The notch's Open in Brain calls it.
+  - Leaving Brain › Notes and coming back within the link's two-second highlight now opens on the list, as the spec
+    asks, instead of opening the note again. The highlight still pulses for its full time.
+
+### 2026-12-01 - Four fixes to the notch's Notes and Timer tabs, from the 2.0.1 review
+- **Developer label:** "2.0.1's own UI bugs (4)"
+- **Agent label:** Claude Code (Opus 5.5) — four findings from CodeRabbit's review of #99, each checked against the code first
+- **Changes:**
+  - Open in Brain is not offered for a Wispr Flow summary, in the preview or in a row's menu: the summary is never
+    saved, so Brain opened without it.
+  - A note the results no longer hold closes its preview. Clearing a search that had hidden it used to reopen it
+    without a click.
+  - The header's magnifier shows only when there are notes to search; with none, clicking it did nothing.
+  - A white task's title on a Timer card takes the notch's own text colour (`TaskColor.titleInk(on:)`), so a light
+    skin keeps it readable. Other colours keep their tint.
+  - `NoteTagsRulesTests` and `TaskColorRulesTests` follow the two lines they pin. OpenSpec
+    `update-notes-editor-hierarchy`: Open in Brain and the magnifier as built.
+
+### 2026-11-29 - Version 2.0.1, build 16
+- **Developer label:** "ok we can push this as 2.0.1"
+- **Agent label:** Claude Code (Fable 5.2) — the version, the build and the release notes for 2.0.1
+- **Changes:**
+  - `MARKETING_VERSION` 2.0.0 → 2.0.1 and `CURRENT_PROJECT_VERSION` 15 → 16, in both configurations. 2.0.0 holds
+    build 15, so Sparkle orders 2.0.1 after it. The codename stays Horus.
+  - docs/release-notes/2.0.1.md: the attention alert now on, the quieter Timer, Agents and Notes tabs, and what a
+    report contains.
+
+### 2026-11-29 - A report's footer says only what is true
+- **Developer label:** "nothing identifying you is wrong right, no need to over state"
+- **Agent label:** Claude Code (Fable 5.2) — drop the over-stated privacy claim from the Diagnostics footer and the crash alert
+- **Changes:**
+  - Brain › About › Diagnostics: the footer no longer says a report has "nothing identifying you". The button above
+    it sends the report macOS wrote, which carries the Mac's model code. It now reads "Reporting opens a GitHub issue
+    for you to review; Kannu sends nothing itself."
+  - The crash alert at the next launch loses "with no name and nothing identifying your Mac" for the same reason.
+  - The footer's catalog key moves with its text and keeps its 17 translations, each with that clause taken out. The
+    crash alert's text has no catalog entry, before or after.
+
+### 2026-11-29 - The attention alert is on by default
+- **Developer label:** "lets make the sound for agent notification default"
+- **Agent label:** Claude Code (Fable 5.2) — `attentionAlertEnabled` defaults to true, for everyone who never chose
+- **Changes:**
+  - `attentionAlertEnabled` defaults to true. Only the switch in Brain › Agents ever stores it, so an install that
+    never touched it starts alerting after the update (David's choice), and one that turned it off stays off. The
+    sound stays Glass. Every gate holds: nothing before the Terms and onboarding, a yellow already showing at launch
+    never alerts, one alert per session per episode.
+  - `AttentionAlertRulesTests` pins the new default. The unarchived change `add-attention-alert` says "on by default"
+    in its requirement, with a scenario for an install that switched it off.
+
+### 2026-11-29 - The notch's Notes are a flat list that opens into a preview
+- **Developer label:** "i dont like how this looks are there other designs possible that is more modern"
+- **Agent label:** Claude Code (Fable 5.2) — a flat Notes list with a click-to-open preview, and the notch's rules applied to its editor and the Clipboard list
+- **Changes:**
+  - A note is one flat row: a colour dot, the title, the preview in the room left, the first tag and the time, with
+    hairlines between rows. The two-column grid of bordered cards is gone, and so is the hover capsule with its
+    shadow: on hover the time gives way to pin, copy and delete as plain glyphs.
+  - A click on a row opens the note beside the list, which narrows to dots and titles. The preview keeps its title,
+    date, first tag and controls on one line ("…" for pin, copy and delete; Edit; Open in Brain; Close) and gives the
+    rest to the note's text: a first version spent three lines on those and left the text two. Close or a click on
+    the open row returns to the full list, and a double click goes to the editor. `NotePreviewSelection` (new, pure,
+    tested) picks the open note and drops one the list no longer has.
+  - Open in Brain, on the preview and in a row's right-click menu, opens Brain on that note's own page and closes
+    the notch. `NoteBrainLink` (new, pure, tested) names the note in one of Brain's deep links; Brain › Notes opens
+    the page when one arrives and still opens every other visit on the list. "Open in Brain" is in all 17 languages.
+  - Search is one control: the magnifier becomes the field in the header line and comes back when it is closed or
+    left empty. "Filtered · Show all" moves beside the title.
+  - The Notes and Clipboard lists each sit on one smooth surface in the notch's fill, so a skin shows only around
+    them. Their top fade shows only once rows have scrolled under it: drawn at rest it darkened the first row and
+    looked like a stray shadow (the Timer tab's fix, whose fade views are now shared).
+  - The header holds filter, search and a smaller "+". Create from Clipboard and Clear Notes are items in the filter
+    menu. One confirmation, on the list, serves a delete from a row or from the preview.
+  - docs/NOTCH-DESIGN.md gains rule 7, "surfaces are flat"; the Notes view's ledger row is 26, with the preview's
+    controls in and two header buttons out.
+  - Delete Note in the editor and Clear History in the Clipboard list are plain neutral glyphs, as the Notes header's
+    are; Clear History loses its filled circle. The alerts they open keep their red button.
+  - The editor's six colour dots are one dot in the note's colour, with the six in its menu by name. It reuses the
+    "Color" string and the colour names.
+  - The character count shows only once a note has text.
+  - The Notes and Clipboard lists move to `NotchMetrics`: both headings at 13 pt (from 16 and 18), cards at a 10 pt
+    radius with a 12 pt title and an 11 pt preview, Clipboard rows at 12 pt, a 16 pt inset. The editor's sizes stay.
+  - docs/NOTCH-DESIGN.md records the editor and the Clipboard list as reviewed. OpenSpec change
+    `update-notes-editor-hierarchy`: one ADDED requirement on `notch`.
+
+### 2026-11-29 - The Agents tab shows a chat's state colour once
+- **Developer label:** "can we apply the same principles in the chats as well as the notes tab"
+- **Agent label:** Claude Code (Fable 5.2) — the notch's rules applied to the Agents tab
+- **Changes:**
+  - A chat's state word is drawn in plain ink, secondary when inactive. The three-dot light beside it carries the
+    colour, once per row.
+  - With smart caffeinate off, the Keep awake switch is drawn in plain ink instead of orange, the cup beside it as
+    before. With it on there is no switch: the cup, a larger sparkle and "Auto" (new, in all 17 languages). A cup-only
+    switch was tried first and hid both the state and the mode.
+  - The caffeinate row draws above the cards below it, which painted over its tooltips.
+  - `Kannu/sizing/NotchMetrics.swift` (new) names the sizes the Timer and Usage tabs already shared: text at 13, 12,
+    11 and 10 pt, a 10 pt card radius, a 16 pt inset. The Agents tab moves to them: a row's title 10 → 12 pt, cards
+    8 pt apart with 10 pt of padding. `NotchMetricsRulesTests` pins that the tab draws text only at token sizes.
+  - A chat's name and its agent line take the card's width and truncate there. They were cut at 12, 16 or 18
+    characters, so a name ended in "…" in a card that was mostly empty. The hover marquee uses the measured width.
+  - On the pinned security card, Details is the one filled button; Acknowledge and Copy for agent are plain text.
+  - The empty state has no green "detected" dot: a detected tool is at full strength, the others dimmed.
+  - docs/NOTCH-DESIGN.md records the tab as reviewed. OpenSpec change `update-agents-tab-hierarchy`: one ADDED
+    requirement on `notch`.
+
+### 2026-11-29 - The Timer tab's tasks are cards like its presets
+- **Developer label:** "can this tasks view look more like the preset view in design"
+- **Agent label:** Claude Code (Fable 5.2) — three full-notch mockups, David picked the one that keeps the list, and the card was built from it
+- **Changes:**
+  - A task's row on the Timer tab's Tasks page is a card drawn as a preset's is: a 24 pt disc in the task's colour
+    (`TaskColorDisc`, new), the title in that colour over the caption and tags, and Start timing on a small neutral
+    circle. The card's fill is neutral with no outline; the tinted glass and its tinted edge are gone from these rows.
+  - On a local task the disc is the done tick: `TaskDoneTick` takes an optional `disc:` and then draws the disc with
+    its check on top, faint under the pointer and whole once ticked. The separate tick beside play is gone, so the
+    title keeps its width. The popover's and Brain's ticks are unchanged.
+  - A card is 42 pt (`sideTaskRowHeight`, was 36): two whole cards and most of a third in the 122 pt page, and two
+    whole cards under the search field. Linked merge request rows keep 36 pt through `sideLinkRowHeight`.
+  - Tests: `TaskColorRulesTests` reads the card for the disc, the title's colour and no tinted glass, with planted
+    offenders; `TimerComposerMetricsTests` measures the card, its disc and its two lines.
+  - docs/NOTCH-DESIGN.md, rule 7's open exception says what the cards are now. OpenSpec change
+    `update-timer-tab-hierarchy`: the requirement gains the card and three scenarios.
+
+### 2026-11-29 - The Timer tab drops what says nothing and keeps one filled control
+- **Developer label:** "how do we manage clutter, what could we bring in to tackle that"
+- **Agent label:** Claude Code (Fable 5.2) — the notch's rules applied to the idle Timer tab, with no control removed
+- **Changes:**
+  - `TaskTimeMath.caption(tracked:estimate:)` is nil with no estimate and under a minute tracked. The Timer tab's
+    rows, the Tasks popover's rows and Now card, the typed search and Brain's task summary all ask it, so none shows
+    "No estimate" or "0m tracked". They used to decide three ways (always, over zero, a minute or more).
+  - The Timer tab's task rows and task card draw a scrim behind their glass, as the Notes cards do. Over a skin it is
+    dark under light text and light under dark text.
+  - Start is the tab's one filled control. Reset is a plain icon-only button with its name as tooltip and label; the
+    rail's icons and the New Task button have no fill at rest, and a rail icon still fills while open.
+  - docs/NOTCH-DESIGN.md: the three exceptions this closes leave the table. OpenSpec change
+    `update-timer-tab-hierarchy`: one ADDED requirement on `notch`. The snapshot boards it lists are not built yet.
+
+### 2026-11-29 - Design rules for the whole notch, and a count that notices a new control
+- **Developer label:** "how do we manage clutter, what could we bring in to tackle that"
+- **Agent label:** Claude Code (Fable 5.2) — notch design rules, a ledger of control sites, and a rules test that reads it
+- **Changes:**
+  - docs/NOTCH-DESIGN.md (new) states once, for the whole notch, the rules that Brain's task rows and the notch's
+    Notes each got on their own: three rungs (glance, act, manage), six rules, an admission test for a new control,
+    the standing exceptions as built, and a ledger of control sites per view file. No app behaviour changes.
+  - `NotchControlBudgetRulesTests` counts the control sites in each notch view (a control's constructor, a shared
+    control's call, a gesture modifier; nothing inside a menu, an alert, a dialog or a preview) and compares them
+    with the doc's ledger table, the only copy of the numbers. A commit that adds a control fails until that file's
+    row changes. Measured today: the Timer tab 59 sites in 7 files, Notes 28, Home 20, Agents 10, the header 8.
+  - AGENTS.md, "UI": one paragraph that points at the doc and names the test, which pins the pointer.
+  - OpenSpec change `add-notch-design-rules`: two ADDED requirements on a new `notch` capability.
+
 ### 2026-11-27 - Build 15 for the 2.0.0 release
 - **Developer label:** "release our 2.0 app"
 - **Agent label:** Claude Code (Opus 5.5) — set 2.0.0's build above the last beta, and keep the release notes to what was tested
