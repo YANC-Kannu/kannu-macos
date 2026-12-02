@@ -4,6 +4,22 @@ Each commit must add one new entry under `## [Unreleased]` before committing.
 
 ## [Unreleased]
 
+### 2026-12-02 - The album art's parallax tracks hover outside its own tilt
+- **Developer label:** "Fix a 100% CPU loop in Kannu's album-art parallax effect"
+- **Agent label:** Claude Code (Opus 5.5) — move the parallax hover outside the tilt, add a floor on small changes, pin both
+- **Changes:**
+  - `ParallaxMotionModifier` now applies its two `rotation3DEffect`s and the hover `scaleEffect` first, and its
+    size reader, `contentShape` and `.onContinuousHover` after them. Hover used to sit inside the tilt, so a resting
+    pointer moved each time the art did, and each move tilted the art again: a macOS diagnostic showed a Debug build's
+    main thread at 100 % for 90 s in hover hit-testing and this modifier. The open notch's album art and the lock
+    screen's music panel both use it. The look is unchanged.
+  - A hover move under 0.01 on both axes (a tenth of a degree at the top intensity) starts no new spring. The maths
+    moved to `ParallaxOffset` (`Kannu/extensions/ParallaxOffset.swift`), which joins the KannuTests Sources phase.
+  - Tests: `ParallaxHoverRulesTests` pins the chain's order and the floor against the old chain, planted;
+    `ParallaxOffsetTests` pins the offset maths and the floor.
+  - docs/REGRESSIONS.md: entry 26 and a Danger zones row for `View+Parallax3D.swift`. Not reproduced live: a second
+    Debug build would clash with the running one, and an off-screen harness could not deliver a synthetic hover.
+
 ### 2026-12-01 - Act on CodeRabbit's review of #100: the v51 wording promises only the default import path
 - **Developer label:** CodeRabbit's finding on #100, verified against the guard: the heading and the v51 addendum promised more than the guard does
 - **Agent label:** Claude Code (Opus 5.5) — scope the v51 wording to the working-directory entry and keep the `PYTHONPATH` caveat

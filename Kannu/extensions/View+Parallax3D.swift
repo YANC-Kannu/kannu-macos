@@ -36,7 +36,19 @@ struct ParallaxMotionModifier: ViewModifier {
             content
         } else {
             content
-                .contentShape(Rectangle())
+                .rotation3DEffect(
+                    .degrees(offset.height * parallaxEffectIntensity), // Y movement rotates around X axis
+                    axis: (x: 1, y: 0, z: 0)
+                )
+                .rotation3DEffect(
+                    .degrees(offset.width * -parallaxEffectIntensity), // X movement rotates around Y axis (inverted to look naturally)
+                    axis: (x: 0, y: 1, z: 0)
+                )
+                .scaleEffect(isHovering ? 1.02 : 1.0) // Subtle scale up on hover
+                // Everything below sits outside the tilt and the scale, so hover is hit-tested and
+                // measured in the untransformed frame. Inside them, a resting pointer moved every
+                // time the tilt did, and each new location tilted the art again: a loop that held
+                // the main thread at 100 % CPU (docs/REGRESSIONS.md, entry 26).
                 .overlay(
                     GeometryReader { proxy in
                         Color.clear
@@ -49,16 +61,16 @@ struct ParallaxMotionModifier: ViewModifier {
                             }
                     }
                 )
+                .contentShape(Rectangle())
                 .onContinuousHover { phase in
                     switch phase {
                     case .active(let location):
-                        guard viewSize.width > 0, viewSize.height > 0 else { return }
                         guard NSEvent.pressedMouseButtons == 0 else { return } // Skip hover math while clicking to avoid lag
-                        let x = (location.x / viewSize.width) * 2 - 1
-                        let y = (location.y / viewSize.height) * 2 - 1
+                        guard let next = ParallaxOffset.offset(for: location, in: viewSize) else { return }
+                        guard !isHovering || ParallaxOffset.isWorthUpdating(from: offset, to: next) else { return }
 
                         withAnimation(.interactiveSpring(response: 0.1, dampingFraction: 0.5)) {
-                            offset = CGSize(width: x, height: y)
+                            offset = next
                             isHovering = true
                         }
                     case .ended:
@@ -68,15 +80,6 @@ struct ParallaxMotionModifier: ViewModifier {
                         }
                     }
                 }
-                .rotation3DEffect(
-                    .degrees(offset.height * parallaxEffectIntensity), // Y movement rotates around X axis
-                    axis: (x: 1, y: 0, z: 0)
-                )
-                .rotation3DEffect(
-                    .degrees(offset.width * -parallaxEffectIntensity), // X movement rotates around Y axis (inverted to look naturally)
-                    axis: (x: 0, y: 1, z: 0)
-                )
-                .scaleEffect(isHovering ? 1.02 : 1.0) // Subtle scale up on hover
         }
     }
 }

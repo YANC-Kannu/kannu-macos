@@ -2240,6 +2240,50 @@ honest. It covers `git show`, the only large writer in the hook; a new large wri
 
 ---
 
+## 26. Hover is tracked outside anything the hover itself transforms
+
+**Rule:** a view that tilts, scales or moves itself from the pointer's position tracks that pointer on an
+untransformed layer: the hover handler and its `contentShape` are written *after* every transform in the
+modifier chain (a later modifier wraps the earlier ones), and a change too small to see starts no new
+animation. `ParallaxMotionModifier` (`Kannu/extensions/View+Parallax3D.swift`) is the one such view.
+
+**Broken once, in every build since the parallax came from upstream.** A macOS CPU diagnostic of a Debug
+Kannu 2.0.0 (15) on 2026-12-01 at 16:59 IST, on battery and not frontmost, showed the main thread at
+100 % for 90 s: 17 of 29 samples in `EventBindingManager.enqueueHoverUpdateIfNeeded` and
+`NSHostingView.didRequestHoverUpdate`, down into `MultiViewResponder.containsGlobalPoints` hit-testing,
+one in the hover closure's `withAnimation`, and the rest in view-graph updates of
+`ParallaxMotionModifier.body`. The art in the open notch's Home and in the lock screen's music panel both
+use it, and the intensity defaults to 6, so released builds carry the same chain.
+
+**Why it happens.** `.onContinuousHover` sat before the two `rotation3DEffect`s and the hover
+`scaleEffect`, so they wrapped it: hover was hit-tested and its location measured on the tilted art.
+Each hover event aimed a spring at a new tilt. As the art moved, the point under a still cursor moved
+with it, SwiftUI asked for a new hover update, and that update carried a new location, a new tilt and a
+new spring. Nothing in the loop needed the mouse to move. With no floor on the change, values a rounding
+error apart kept it going even where the tilt would have settled.
+
+**Fix (2026-12-02).** The transforms come first; the size reader, `contentShape(Rectangle())` and
+`.onContinuousHover` come after them, so hover reads the untransformed frame, whose layout size the tilt
+never changes. The maths moved to `ParallaxOffset` (`Kannu/extensions/ParallaxOffset.swift`), and
+`isWorthUpdating` drops a change under 0.01 on both axes, a tenth of a degree at the slider's top
+intensity of 12. The look is unchanged: same tilt, same scale, same springs.
+
+**Not reproduced live.** Launching a second Debug build would clash with the one running (same bundle id
+`com.kannu.app.dev`), and an off-screen `swiftc` harness with the old and new chains could not get SwiftUI
+to accept a synthetic hover at all (direct `mouseMoved`, `postEvent`, an entered event, a pinned
+`mouseLocationOutsideOfEventStream` and a swizzled `NSEvent.mouseLocation` all gave zero callbacks), and
+an on-screen one would need the real pointer. So there is no before-and-after CPU figure here; the
+diagnostic's stack and the chain's order are the evidence.
+
+**Guard.** `ParallaxHoverRulesTests` fails when a transform is written after the hover handler, when the
+hover's content shape is not between the last transform and the hover, or when the closure lacks the
+`isWorthUpdating` floor. It is checked against the old chain, planted. `ParallaxOffsetTests` pins the
+maths and the floor. **Missing:** the rule covers this one file. A new self-transforming hover elsewhere
+is caught only by reading this entry. Check a change here on the installed build by resting the pointer
+on the open notch's album art and reading `ps -o %cpu -p <pid>`.
+
+---
+
 ## Danger zones
 
 Commit counts across all branches (`--follow`, so pre-rename history counts):
@@ -2263,6 +2307,7 @@ Commit counts across all branches (`--follow`, so pre-rename history counts):
 | `ContentView.swift` (`handleHover`, `closeWhenPointerLeaves`, the popover and recheck closes) | — | When the open notch closes. Five views patched one stale-hover close each with their own hold-open token, and the notch still shut under a still pointer once a popover or menu had taken the hover (entry 23). Close through `closeWhenPointerLeaves`; never on `!isHovering`. |
 | `PanGesture.swift`, `VerticalScrollOwnership.swift`, `NotchNotesView.swift` | — | The open notch's swipe-to-close against every scrollable view under it. Each scroller opted out through hover, which a scroll beats, so a list or a note's text closed and blurred the notch (entry 21). Mark a new scroller `.ownsVerticalScroll()`. |
 | `LaunchPermissionManager.swift`, `LaunchPermissions.swift`, `Kannu/components/Onboarding/` | — | Who may raise a macOS dialog, and when. A feature that asks on its own must check `mayTouch` and get a `LaunchPermission` row (AGENTS.md, "No permission dialog before onboarding's Permissions step"); Apple Notes sync ran AppleScript ungated until 2026-10-23. `FirstLaunchRulesTests` pins every gate and the onboarding order (`permissions`, `finished` last). |
+| `View+Parallax3D.swift` | — | The album art's tilt from the pointer. Hover written inside the tilt measured a point that moved with the art, and a resting pointer held the main thread at 100 % (entry 26). Keep the hover handler and its `contentShape` after every transform, and the `isWorthUpdating` floor in the closure. |
 | `AgentSessionLogParser.swift` | 8 | `readTrailingLines` and the tail verdict. 4 of 8 commits touch the reader; **2 of those 4 fix the same failure mode** — the reader returning nil and silently sending callers down a wrong path (entry 4). |
 
 If you are changing a *constant* in `AgentTrafficLightState.swift`, assume it is load-bearing
