@@ -38,6 +38,15 @@ enum ParallaxOffset {
         )
     }
 
+    /// The offset a hover at `location` should spring to, or nil when it should start no spring: the
+    /// view has no size yet, or the art is already tilted and the change is under `minimumChange`.
+    /// The first hover always gets one, so the art lifts as the pointer arrives.
+    static func target(for location: CGPoint, in size: CGSize, from current: CGSize, isHovering: Bool) -> CGSize? {
+        guard let next = offset(for: location, in: size) else { return nil }
+        guard !isHovering || isWorthUpdating(from: current, to: next) else { return nil }
+        return next
+    }
+
     /// Whether moving from `current` to `next` changes the tilt by enough to animate.
     static func isWorthUpdating(from current: CGSize, to next: CGSize) -> Bool {
         abs(next.width - current.width) >= minimumChange

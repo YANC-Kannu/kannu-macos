@@ -75,4 +75,27 @@ final class ParallaxOffsetTests: XCTestCase {
         let b = try XCTUnwrap(ParallaxOffset.offset(for: CGPoint(x: 21, y: 20), in: art))
         XCTAssertTrue(ParallaxOffset.isWorthUpdating(from: a, to: b))
     }
+
+    // MARK: - The hover's decision
+
+    func testTheFirstHoverAlwaysSprings() throws {
+        let at = try XCTUnwrap(ParallaxOffset.target(for: CGPoint(x: 100, y: 50), in: size, from: .zero, isHovering: false))
+        XCTAssertEqual(at.width, 0, accuracy: 1e-9)
+        XCTAssertEqual(at.height, 0, accuracy: 1e-9)
+    }
+
+    func testAHoverUnderTheFloorWhileTiltedStartsNoSpring() {
+        let current = CGSize(width: 0, height: 0)
+        XCTAssertNil(ParallaxOffset.target(for: CGPoint(x: 100.5, y: 50.2), in: size, from: current, isHovering: true))
+    }
+
+    func testAHoverPastTheFloorWhileTiltedSpringsToTheNewOffset() throws {
+        let next = try XCTUnwrap(ParallaxOffset.target(for: CGPoint(x: 150, y: 25), in: size, from: .zero, isHovering: true))
+        XCTAssertEqual(next.width, 0.5, accuracy: 1e-9)
+        XCTAssertEqual(next.height, -0.5, accuracy: 1e-9)
+    }
+
+    func testAViewWithNoSizeYetStartsNoSpring() {
+        XCTAssertNil(ParallaxOffset.target(for: CGPoint(x: 10, y: 10), in: .zero, from: .zero, isHovering: false))
+    }
 }

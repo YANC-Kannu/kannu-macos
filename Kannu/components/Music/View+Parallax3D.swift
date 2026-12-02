@@ -66,8 +66,7 @@ struct ParallaxMotionModifier: ViewModifier {
                     switch phase {
                     case .active(let location):
                         guard NSEvent.pressedMouseButtons == 0 else { return } // Skip hover math while clicking to avoid lag
-                        guard let next = ParallaxOffset.offset(for: location, in: viewSize) else { return }
-                        guard !isHovering || ParallaxOffset.isWorthUpdating(from: offset, to: next) else { return }
+                        guard let next = ParallaxOffset.target(for: location, in: viewSize, from: offset, isHovering: isHovering) else { return }
 
                         withAnimation(.interactiveSpring(response: 0.1, dampingFraction: 0.5)) {
                             offset = next

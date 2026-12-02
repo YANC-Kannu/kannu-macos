@@ -67,14 +67,14 @@ final class ParallaxHoverRulesTests: XCTestCase {
         if !shapes.contains(where: { $0 > lastTransform && $0 < firstHover }) {
             problems.append("no content shape between the last transform and the hover, so hover is hit-tested on the transformed art")
         }
-        if !code.contains("ParallaxOffset.isWorthUpdating") {
+        if !code.contains("ParallaxOffset.target(") {
             problems.append("hover starts a spring on every event, however small the change")
         }
         return problems
     }
 
     func testTheParallaxTracksHoverOutsideItsOwnTilt() throws {
-        let file = Self.repoRoot.appendingPathComponent("Kannu/extensions/View+Parallax3D.swift")
+        let file = Self.repoRoot.appendingPathComponent("Kannu/components/Music/View+Parallax3D.swift")
         let source = try String(contentsOf: file, encoding: .utf8)
         XCTAssertEqual(Self.problems(in: source), [])
     }
@@ -105,7 +105,7 @@ final class ParallaxHoverRulesTests: XCTestCase {
             .contentShape(Rectangle())
             .rotation3DEffect(.degrees(1), axis: (x: 1, y: 0, z: 0))
             .scaleEffect(1.02)
-            .onContinuousHover { _ in if ParallaxOffset.isWorthUpdating(from: a, to: b) {} }
+            .onContinuousHover { _ in if ParallaxOffset.target(for: p, in: s, from: o, isHovering: h) != nil {} }
         """
         XCTAssertEqual(Self.problems(in: planted),
                        ["no content shape between the last transform and the hover, so hover is hit-tested on the transformed art"])
@@ -116,7 +116,7 @@ final class ParallaxHoverRulesTests: XCTestCase {
         content
             .scaleEffect(1.02)
             .contentShape(Rectangle())
-            .onContinuousHover { _ in if ParallaxOffset.isWorthUpdating(from: a, to: b) {} }
+            .onContinuousHover { _ in if ParallaxOffset.target(for: p, in: s, from: o, isHovering: h) != nil {} }
             // never put .scaleEffect( or .rotation3DEffect( here
         """
         XCTAssertEqual(Self.problems(in: planted), [])
@@ -130,7 +130,7 @@ final class ParallaxHoverRulesTests: XCTestCase {
             .contentShape(Rectangle())
             .onContinuousHover { _ in
                 guard let next = ParallaxOffset.offset(for: location, in: viewSize) else { return }
-                if ParallaxOffset.isWorthUpdating(from: a, to: next) {}
+                if ParallaxOffset.target(for: p, in: s, from: next, isHovering: h) != nil {}
             }
         """
         XCTAssertEqual(Self.problems(in: planted), [])
