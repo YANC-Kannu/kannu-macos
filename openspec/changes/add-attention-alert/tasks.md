@@ -41,3 +41,17 @@ Nothing is committed, pushed or opened as a PR without David's yes in the curren
 - [x] 6.1 `attentionAlertEnabled` defaults to true, for everyone who never chose (David, 2026-11-29). The requirement
   and its scenarios say so; `AttentionAlertRulesTests` pins the new default. No string changes.
 - [ ] 6.2 A live check on the installed build: a yellow after updating from 2.0.0 with the switch never touched. [David]
+
+## 7. Noticeable on a notched Mac (2026-12-05)
+David, of his Debug build when an agent turns yellow: "Nothing at all". The macOS log showed the alert firing: the
+yellow at 13:11:58.157 IST, a Glass-format audio stream started on the built-in speakers at 13:11:58.163. The cause
+was perception: most of the sweep ran behind the camera housing.
+- [x] 7.1 The `AttentionAlert` decision log: fresh yellows, every gate, the outcome and the sound; counts only.
+- [x] 7.2 Two mirrored bands out of the housing's edges on a notched built-in display (`AttentionAlertSweep`); one
+  band elsewhere; the same two sweeps, flash and sound.
+- [x] 7.3 Each flash arms the lock-screen pill's 7-s agent reveal with the live activity on; the pill's middle is
+  the housing too.
+- [x] 7.4 Unit tests (bands, coverage, the pill's arming, the decision), rules tests with planted offenders, the board
+  with the housing drawn in, `docs/SETTINGS.md`, the CHANGELOG entry and the release-notes line. [Mac]
+- [ ] 7.5 On David's Mac: Glass and a sweep on both sides of the notch within about 1 s of a chat asking; locked, the
+  pill shows the dot and icon with the sweep. [Mac] [David]
