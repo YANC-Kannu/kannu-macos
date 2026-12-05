@@ -203,6 +203,49 @@ final class AttentionAlertTests: XCTestCase {
         XCTAssertEqual(decision(fired: false).outcome, "coalesced", "every gate open, inside the last alert's window")
     }
 
+    func testTheGatesOpenOnlyTogether() {
+        XCTAssertTrue(AttentionAlertGates(enabled: true, termsAccepted: true, onboardingComplete: true, quiet: false).open)
+        XCTAssertFalse(AttentionAlertGates(enabled: true, termsAccepted: true, onboardingComplete: true, quiet: true).open)
+        XCTAssertFalse(AttentionAlertGates(enabled: false, termsAccepted: true, onboardingComplete: true, quiet: false).open)
+    }
+
+    /// The manager's update: the same episodes as `update(_:now:mayAlert:)`, with the decision logged only
+    /// when a session is freshly yellow.
+    func testTheGatedUpdateDecidesLikeTheRuleItWraps() {
+        let open = AttentionAlertGates(enabled: true, termsAccepted: true, onboardingComplete: true, quiet: false)
+        let quiet = AttentionAlertGates(enabled: true, termsAccepted: true, onboardingComplete: true, quiet: true)
+        var tracker = AttentionAlertTracker()
+        XCTAssertFalse(tracker.update([session("a")], now: at(0), gates: quiet, sound: .glass), "the quiet start")
+        XCTAssertEqual(tracker.lastFreshCount, 1)
+        XCTAssertFalse(tracker.update([session("a")], now: at(20), gates: open, sound: .glass), "already yellow")
+        XCTAssertEqual(tracker.lastFreshCount, 0)
+        XCTAssertTrue(tracker.update([session("a"), session("b")], now: at(21), gates: open, sound: .glass))
+        XCTAssertFalse(tracker.update([session("a"), session("b"), session("c")], now: at(22), gates: open, sound: .none),
+                       "coalesced")
+    }
+
+    func testADecisionFromTheGatesCarriesEveryGate() {
+        let gates = AttentionAlertGates(enabled: true, termsAccepted: false, onboardingComplete: true, quiet: false)
+        XCTAssertEqual(AttentionAlertDecision(fresh: 3, gates: gates, fired: false, sound: .tink),
+                       AttentionAlertDecision(fresh: 3, enabled: true, termsAccepted: false, onboardingComplete: true,
+                                              quiet: false, fired: false, sound: .tink))
+    }
+
+    /// The play and flash lines, and every log call run once (the unified log takes them; nothing is asserted
+    /// about it beyond the lines' text).
+    func testThePlayAndFlashLinesHoldOnlyTheSoundAndCounts() {
+        XCTAssertEqual(AttentionAlertLog.playLine(.glass, started: true), "play sound=Glass result=started")
+        XCTAssertEqual(AttentionAlertLog.playLine(.glass, started: false), "play sound=Glass result=failed")
+        XCTAssertEqual(AttentionAlertLog.playLine(.kannuAlarm, started: nil), "play sound=kannuAlarm result=missing")
+        XCTAssertEqual(AttentionAlertLog.flashLine(4, visual: .shimmer, locked: true), "flash 4 visual=shimmer locked=true")
+        XCTAssertEqual(AttentionAlertLog.flashLine(5, visual: .glow, locked: false), "flash 5 visual=glow locked=false")
+        AttentionAlertLog.started()
+        AttentionAlertLog.played(.glass, started: true)
+        AttentionAlertLog.flash(1, visual: .shimmer, locked: false)
+        AttentionAlertLog.decision(AttentionAlertDecision(fresh: 1, enabled: true, termsAccepted: true,
+                                                          onboardingComplete: true, quiet: false, fired: true, sound: .glass))
+    }
+
     /// The decision holds no session, so no chat name, project, path or title can reach the log through it.
     func testADecisionHoldsOnlyCountsSwitchesAndTheSound() {
         let decision = AttentionAlertDecision(fresh: 2, enabled: true, termsAccepted: true, onboardingComplete: false,

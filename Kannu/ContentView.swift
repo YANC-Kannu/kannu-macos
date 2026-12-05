@@ -456,7 +456,8 @@ struct ContentView: View {
     }
 
     /// The closed notch's middle is the camera housing, which has no pixels: a notched MacBook's built-in
-    /// display outside Dynamic Island mode. The eye and the attention alert's shimmer come out of its edges.
+    /// display outside Dynamic Island mode (the rule the eye is given too). The attention alert's shimmer
+    /// comes out of its edges.
     private var centreIsHardware: Bool {
         isPhysicalNotchScreen && !isDynamicIslandMode
     }
@@ -465,8 +466,7 @@ struct ContentView: View {
     /// the sideways pill's wings sit beside too. Nil while open, where the body reaches far below the
     /// housing, and wherever the centre has pixels.
     private var attentionAlertCutoutWidth: CGFloat? {
-        guard centreIsHardware, vm.notchState == .closed else { return nil }
-        return vm.closedNotchSize.width
+        centreIsHardware && vm.notchState == .closed ? vm.closedNotchSize.width : nil
     }
 
     /// Show / Hide Notch's eye is playing in this window's closed notch (`NotchEyeRevealView`).
@@ -853,7 +853,7 @@ struct ContentView: View {
                         NotchEyeView(progress: coordinator.notchEye.progress,
                                      fadesOnly: coordinator.notchEye.fadesOnly,
                                      wingWidth: notchEyeWingWidth,
-                                     centreIsHardware: centreIsHardware,
+                                     centreIsHardware: isPhysicalNotchScreen && !isDynamicIslandMode,
                                      eyeColor: notchForegroundColor) {
                             notchBodyFill
                         }

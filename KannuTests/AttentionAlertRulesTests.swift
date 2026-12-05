@@ -128,18 +128,17 @@ final class AttentionAlertRulesTests: XCTestCase {
         let content = Self.code(try Self.source("Kannu/ContentView.swift"))
         let squeezed = content.filter { !$0.isWhitespace }
         XCTAssertTrue(squeezed.contains("privatevarcentreIsHardware:Bool{isPhysicalNotchScreen&&!isDynamicIslandMode}"))
-        XCTAssertTrue(squeezed.contains("guardcentreIsHardware,vm.notchState==.closedelse{returnnil}returnvm.closedNotchSize.width"),
+        XCTAssertTrue(squeezed.contains("centreIsHardware&&vm.notchState==.closed?vm.closedNotchSize.width:nil"),
                       "the closed notch's width, which the sideways pill's wings sit beside")
-        XCTAssertTrue(content.contains("centreIsHardware: centreIsHardware,"), "the eye reads the same rule")
+        XCTAssertTrue(content.contains("centreIsHardware: isPhysicalNotchScreen && !isDynamicIslandMode,"),
+                      "the eye is given the same rule")
 
         let lock = Self.code(try Self.source("Kannu/components/LockScreen/LockScreenLiveActivityOverlay.swift"))
         XCTAssertTrue(lock.contains(".overlay { AttentionAlertOverlay(cutoutWidth: centreIsHardware ? notchSize.width : nil, preview: attentionPreview) }"))
         let window = Self.code(try Self.source("Kannu/managers/LockScreenLiveActivityWindowManager.swift"))
-        XCTAssertTrue(window.filter { !$0.isWhitespace }
-            .contains("screen.safeAreaInsets.top>0&&!isDynamicIslandModeForScreen(screen)"))
         let built = window.components(separatedBy: "LockScreenLiveActivityOverlay(model:").count - 1
         XCTAssertEqual(built, 2)
-        XCTAssertEqual(window.components(separatedBy: "centreIsHardware: centreIsHardware(on:").count - 1, built,
+        XCTAssertEqual(window.components(separatedBy: "screen.safeAreaInsets.top > 0 && !isDynamicIslandMode)").count - 1, built,
                        "every pill the manager builds knows whether its middle is the housing")
         // Entry 17: the window's size is the pill's, never the alert's.
         let size = try XCTUnwrap(Self.body(ofFunction: "windowSize", in: window))
@@ -230,13 +229,13 @@ final class AttentionAlertRulesTests: XCTestCase {
 
     // MARK: - The decision log
 
-    /// Every `logger.log(` call's text, from its `(` to the matching `)`.
-    static func logCalls(in text: String) -> [String] {
+    /// Every call that starts with `prefix`, from the `(` after it to the matching `)`.
+    static func calls(of prefix: String, in text: String) -> [String] {
         var calls: [String] = []
         var rest = Self.code(text)[...]
-        while let start = rest.range(of: "logger.log(") {
+        while let start = rest.range(of: prefix), let open = rest[start.upperBound...].firstIndex(of: "(") {
             var depth = 1
-            var index = start.upperBound
+            var index = rest.index(after: open)
             while index < rest.endIndex, depth > 0 {
                 if rest[index] == "(" { depth += 1 } else if rest[index] == ")" { depth -= 1 }
                 index = rest.index(after: index)
@@ -247,32 +246,46 @@ final class AttentionAlertRulesTests: XCTestCase {
         return calls
     }
 
-    /// A name, a path or a title in an alert log line: anything that is not a count, a switch or the sound.
+    /// A name, a path or a title in what reaches the alert's log: anything that is not a count, a switch or
+    /// the sound. Both the log's own calls and every call into `AttentionAlertLog` are read.
     static func logProblems(in text: String) -> [String] {
         let banned = ["chatName", "projectName", "cwd", "conversationID", "session", "path", "url", "URL", "title",
                       "Title", "name:", ".id", "(name", " name"]
-        return logCalls(in: text).flatMap { call in banned.filter(call.contains).map { "\($0) in \(call)" } }
+        let reaching = calls(of: "logger.log", in: text) + calls(of: "AttentionAlertLog.", in: text)
+        return reaching.flatMap { call in banned.filter(call.contains).map { "\($0) in \(call)" } }
     }
 
+    /// The log lives in the logic target (`AttentionAlertLog`), where KannuTests runs every line of it. The
+    /// manager only calls it, with counts, switches and the sound.
     func testTheDecisionLogHoldsNoNamesOrPaths() throws {
+        let rules = try Self.source("Kannu/managers/AgentStatus/AttentionAlert.swift")
+        XCTAssertTrue(rules.contains(#"os.Logger(subsystem: "com.kannu.app", category: "AttentionAlert")"#))
+        XCTAssertEqual(Self.calls(of: "logger.log", in: rules).count, 4, "the start, a decision, a play and a flash")
+        XCTAssertEqual(Self.logProblems(in: rules), [])
+        let update = try XCTUnwrap(Self.body(ofFunction: "update", in: Self.code(rules)
+            .components(separatedBy: "extension AttentionAlertTracker {").last ?? ""))
+        XCTAssertTrue(update.contains("if lastFreshCount > 0 {"), "one line per decision, none per rescan")
+        XCTAssertTrue(update.contains("AttentionAlertLog.decision(AttentionAlertDecision(fresh: lastFreshCount, gates: gates,"))
+
         let manager = try Self.source("Kannu/managers/AgentStatus/AttentionAlertManager.swift")
-        XCTAssertTrue(manager.contains(#"os.Logger(subsystem: "com.kannu.app", category: "AttentionAlert")"#))
-        let calls = Self.logCalls(in: manager)
-        XCTAssertGreaterThanOrEqual(calls.count, 5, "start, stop, the decision, the flash and the plays")
+        XCTAssertFalse(Self.code(manager).contains("logger"), "the manager logs only through AttentionAlertLog")
+        XCTAssertEqual(Self.calls(of: "AttentionAlertLog.", in: manager).count, 6,
+                       "the start, two plays of a system sound, two of Kannu alarm and the flash")
         XCTAssertEqual(Self.logProblems(in: manager), [])
         let handle = try XCTUnwrap(Self.body(ofFunction: "handle", in: Self.code(manager)))
-        XCTAssertTrue(handle.contains("if tracker.lastFreshCount > 0 {"), "one line per decision, none per rescan")
-        XCTAssertTrue(handle.contains(#"Self.logger.log("\(decision.logLine, privacy: .public)")"#))
+        XCTAssertTrue(handle.contains("guard tracker.update(sessions, now: now, gates: gates, sound: Defaults[.attentionAlertSound]) else { return }"))
     }
 
     func testTheLogCheckCatchesPlantedOffenders() {
         let good = #"Self.logger.log("\(decision.logLine, privacy: .public)")"#
         XCTAssertEqual(Self.logProblems(in: good), [])
-        XCTAssertEqual(Self.logProblems(in: #"Self.logger.log("play sound=\(sound.rawValue, privacy: .public)")"#), [])
+        XCTAssertEqual(Self.logProblems(in: "AttentionAlertLog.played(sound, started: player.play())"), [])
         XCTAssertEqual(Self.logProblems(in: #"Self.logger.log("chat \(session.chatName, privacy: .public)")"#).count, 2)
         XCTAssertEqual(Self.logProblems(in: #"Self.logger.log("file \(url.path, privacy: .public)")"#).count, 2)
         XCTAssertEqual(Self.logProblems(in: #"Self.logger.log("sound \(name, privacy: .public)")"#).count, 1)
         XCTAssertEqual(Self.logProblems(in: "Self.logger.log(\"id \\(fresh.id)\")").count, 1)
+        XCTAssertEqual(Self.logProblems(in: "AttentionAlertLog.flash(sessions.count, visual: visual, locked: true)").count, 1)
+        XCTAssertEqual(Self.logProblems(in: "AttentionAlertLog.played(sound, started: url.path.isEmpty)").count, 2)
         XCTAssertEqual(Self.logProblems(in: #"// Self.logger.log("chat \(session.chatName)")"#), [], "a comment is no offender")
     }
 

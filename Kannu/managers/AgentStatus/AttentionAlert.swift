@@ -17,6 +17,7 @@
  */
 
 import Foundation
+import os
 
 /// The attention alert's rules, with no AppKit in them so the logic target can pin them.
 /// `AttentionAlertManager` applies them; `AttentionAlertOverlay` draws what they decide.
@@ -130,6 +131,32 @@ struct AttentionAlertTracker: Equatable {
     }
 }
 
+/// Every gate's value at one update, as `AttentionAlertManager.handle` reads them.
+struct AttentionAlertGates: Equatable {
+    let enabled: Bool
+    let termsAccepted: Bool
+    let onboardingComplete: Bool
+    let quiet: Bool
+
+    var open: Bool {
+        AttentionAlertTracker.mayAlert(enabled: enabled, termsAccepted: termsAccepted,
+                                       onboardingComplete: onboardingComplete, quiet: quiet)
+    }
+}
+
+extension AttentionAlertTracker {
+    /// One update with the gates as read: records the yellows, logs the decision when a session is freshly
+    /// yellow (a rescan that decides nothing logs nothing), and says whether to alert.
+    mutating func update(_ sessions: [AgentSessionStatus], now: Date, gates: AttentionAlertGates,
+                         sound: AttentionAlertSound) -> Bool {
+        let fired = update(sessions, now: now, mayAlert: gates.open)
+        if lastFreshCount > 0 {
+            AttentionAlertLog.decision(AttentionAlertDecision(fresh: lastFreshCount, gates: gates, fired: fired, sound: sound))
+        }
+        return fired
+    }
+}
+
 /// One alert decision, for the `AttentionAlert` log: an update that found a fresh yellow, what every gate
 /// said, and what came of it. Counts, switches and the sound's stored name only. It holds no session, so
 /// no chat name, project, path or title can reach the log through it.
@@ -156,6 +183,46 @@ struct AttentionAlertDecision: Equatable {
     var logLine: String {
         "decision fresh=\(fresh) mayAlert=\(mayAlert) enabled=\(enabled) terms=\(termsAccepted) "
             + "onboarding=\(onboardingComplete) quiet=\(quiet) outcome=\(outcome) sound=\(sound.rawValue)"
+    }
+}
+
+extension AttentionAlertDecision {
+    init(fresh: Int, gates: AttentionAlertGates, fired: Bool, sound: AttentionAlertSound) {
+        self.init(fresh: fresh, enabled: gates.enabled, termsAccepted: gates.termsAccepted,
+                  onboardingComplete: gates.onboardingComplete, quiet: gates.quiet, fired: fired, sound: sound)
+    }
+}
+
+/// The `AttentionAlert` log: when the alert starts, each decision, each sound it plays and each flash. Counts,
+/// switches and the sound's stored name only, never a chat name, project, path or title. Read with
+/// `/usr/bin/log show --predicate 'category == "AttentionAlert"' --last 15m`.
+enum AttentionAlertLog {
+    private static let logger = os.Logger(subsystem: "com.kannu.app", category: "AttentionAlert")
+
+    static func started() {
+        logger.log("start quietSeconds=\(Int(AttentionAlertTracker.quietStart), privacy: .public)")
+    }
+
+    static func decision(_ decision: AttentionAlertDecision) {
+        logger.log("\(decision.logLine, privacy: .public)")
+    }
+
+    /// `started` is what the player's `play()` answered, or nil when the sound could not be loaded.
+    static func played(_ sound: AttentionAlertSound, started: Bool?) {
+        logger.log("\(playLine(sound, started: started), privacy: .public)")
+    }
+
+    static func flash(_ count: Int, visual: AttentionAlertVisual, locked: Bool) {
+        logger.log("\(flashLine(count, visual: visual, locked: locked), privacy: .public)")
+    }
+
+    static func playLine(_ sound: AttentionAlertSound, started: Bool?) -> String {
+        let result = started.map { $0 ? "started" : "failed" } ?? "missing"
+        return "play sound=\(sound.rawValue) result=\(result)"
+    }
+
+    static func flashLine(_ count: Int, visual: AttentionAlertVisual, locked: Bool) -> String {
+        "flash \(count) visual=\(visual == .shimmer ? "shimmer" : "glow") locked=\(locked)"
     }
 }
 

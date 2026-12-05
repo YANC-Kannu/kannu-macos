@@ -40,7 +40,8 @@ struct LockScreenLiveActivityOverlay: View {
 	let notchSize: CGSize
 	var isDynamicIslandMode: Bool = false
 	/// The pill's middle is the camera housing (a notched MacBook's built-in display outside Dynamic Island
-	/// mode), so the attention alert's bands run out from its edges across the two wings.
+	/// mode), so the attention alert's bands run out from its edges across the two wings. Its window manager
+	/// passes `screen.safeAreaInsets.top > 0 && !isDynamicIslandMode` for the pill's screen.
 	var centreIsHardware: Bool = false
 	/// Snapshot boards only: a pinned attention flash instead of the live one.
 	var attentionPreview: AttentionAlertPreview? = nil

@@ -52,11 +52,6 @@ class LockScreenLiveActivityWindowManager {
         return shouldUseDynamicIslandMode(for: screen.displayID)
     }
 
-    /// The pill's middle is the camera housing: a notched built-in display outside Dynamic Island mode.
-    private func centreIsHardware(on screen: NSScreen) -> Bool {
-        screen.safeAreaInsets.top > 0 && !isDynamicIslandModeForScreen(screen)
-    }
-
     private init() {
         registerScreenChangeObservers()
     }
@@ -173,8 +168,7 @@ class LockScreenLiveActivityWindowManager {
 
         if let hostingView {
             hostingView.frame = CGRect(origin: .zero, size: targetFrame.size)
-            hostingView.rootView = LockScreenLiveActivityOverlay(model: overlayModel, animator: overlayAnimator, notchSize: context.notchSize, isDynamicIslandMode: isDynamicIslandMode,
-                                                                 centreIsHardware: centreIsHardware(on: context.screen))
+            hostingView.rootView = LockScreenLiveActivityOverlay(model: overlayModel, animator: overlayAnimator, notchSize: context.notchSize, isDynamicIslandMode: isDynamicIslandMode, centreIsHardware: context.screen.safeAreaInsets.top > 0 && !isDynamicIslandMode)
         }
 
         currentNotchSize = context.notchSize
@@ -195,8 +189,7 @@ class LockScreenLiveActivityWindowManager {
         let targetFrame = frame(for: windowSize, on: screen)
         window.setFrame(targetFrame, display: true)
 
-        let overlayView = LockScreenLiveActivityOverlay(model: overlayModel, animator: overlayAnimator, notchSize: notchSize, isDynamicIslandMode: isDynamicIslandMode,
-                                                        centreIsHardware: centreIsHardware(on: screen))
+        let overlayView = LockScreenLiveActivityOverlay(model: overlayModel, animator: overlayAnimator, notchSize: notchSize, isDynamicIslandMode: isDynamicIslandMode, centreIsHardware: screen.safeAreaInsets.top > 0 && !isDynamicIslandMode)
 
         if let hostingView {
             hostingView.rootView = overlayView

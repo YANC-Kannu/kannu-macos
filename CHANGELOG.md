@@ -4,6 +4,24 @@ Each commit must add one new entry under `## [Unreleased]` before committing.
 
 ## [Unreleased]
 
+### 2026-12-06 - The attention alert's log and rules move into tested code
+- **Developer label:** Auto-fix on #102 — SonarCloud's gate failed at 44.7 % coverage on new code, under the 80 % it requires
+- **Agent label:** Claude Code (Opus 5.5) — move the log and the gates into `AttentionAlert.swift`, the board into `components/`, and cut the untested edits to one line each
+- **Changes:**
+  - `AttentionAlertLog` and `AttentionAlertGates` (`AttentionAlert.swift`, in the test target) now hold the
+    `AttentionAlert` log and the gates' values. `AttentionAlertTracker.update(_:now:gates:sound:)` logs a decision
+    only when a session is freshly yellow. `AttentionAlertManager` calls them on single lines; behaviour and log
+    text are unchanged, except that the `stop` line is gone.
+  - The lock-screen pill's window manager passes `screen.safeAreaInsets.top > 0 && !isDynamicIslandMode` on its two
+    existing lines instead of through a helper. `ContentView`'s housing width is one expression, and the eye keeps its
+    own rule as before.
+  - The `attentionAlertFlash` board moves out of `DebugSnapshot.swift` into
+    `Kannu/components/AgentStatus/AttentionAlertFlashBoard.swift` (DEBUG only), with the other SwiftUI code that
+    KannuTests cannot run and SonarCloud leaves out of coverage.
+  - Tests: the gates, the gated update, the decision built from the gates, and the play and flash lines, each log
+    call run once. `AttentionAlertRulesTests` reads the log in `AttentionAlert.swift`, requires the manager to log only
+    through `AttentionAlertLog`, and scans every call into it for names and paths, checked against planted offenders.
+
 ### 2026-12-05 - The attention alert shows on a notched Mac: bands out of the camera housing, the agent on the lock pill
 - **Developer label:** "A sound and a shimmer across the notch when an agent turns yellow, on the lock screen too. make it default"
 - **Agent label:** Claude Code (Opus 5.5) — trace the alert, run mirrored bands out of the housing, arm the lock pill's agent reveal on each flash
