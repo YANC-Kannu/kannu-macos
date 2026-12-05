@@ -27,6 +27,9 @@ extension AttentionAlertSound: Defaults.Serializable {}
 struct AttentionAlertFlash: Equatable, Identifiable {
     let id: Int
     let visual: AttentionAlertVisual
+    /// The provider of the session that asked (`AttentionAlertTracker.lastFreshProvider`): the lock-screen
+    /// pill shows its dot and icon for the flash.
+    let agentProvider: String?
 }
 
 /// The attention alert: a system sound and one shimmer across the notch when an agent turns yellow.
@@ -127,16 +130,17 @@ final class AttentionAlertManager: ObservableObject {
 
     private func alert() {
         playSound(Defaults[.attentionAlertSound])
-        // Locked, the notch windows are hidden. With the lock-screen live activity on its pill is already
-        // there and the overlay shimmers it; with it off, the pill shows for this one flash.
-        if LockScreenManager.shared.isLocked {
-            LockScreenLiveActivityWindowManager.shared.flashForAttentionAlert(duration: AttentionAlertTracker.flashDuration)
-        }
         flashCount += 1
         let visual = AttentionAlertVisual.forReduceMotion(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
         AttentionAlertLog.flash(flashCount, visual: visual, locked: LockScreenManager.shared.isLocked)
         withAnimation(.easeOut(duration: 0.2)) {
-            flash = AttentionAlertFlash(id: flashCount, visual: visual)
+            flash = AttentionAlertFlash(id: flashCount, visual: visual, agentProvider: tracker.lastFreshProvider)
+        }
+        // Locked, the notch windows are hidden. With the lock-screen live activity on its pill is already
+        // there and the overlay shimmers it; with it off, the pill shows for this one flash. After the flash
+        // is published, so the pill's first frame already knows which agent it is for.
+        if LockScreenManager.shared.isLocked {
+            LockScreenLiveActivityWindowManager.shared.flashForAttentionAlert(duration: AttentionAlertTracker.flashDuration)
         }
         // One sleep per alert, not a timer: the flash ends by itself.
         clearTask?.cancel()

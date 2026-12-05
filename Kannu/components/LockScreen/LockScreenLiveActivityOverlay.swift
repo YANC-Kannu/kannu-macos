@@ -54,6 +54,10 @@ struct LockScreenLiveActivityOverlay: View {
 	@Default(.enableAgentStatusFeature) private var enableAgentStatusFeature
 	/// The sideways reveal on this pill: set by a state switch while locked, cleared by one sleep.
 	@State private var agentRevealDeadline: Date?
+	/// The agent the last attention flash was for (`AttentionAlertFlash.agentProvider`). While set, the reveal
+	/// shows that agent's yellow dot and icon instead of the aggregate light, which ranks a finished agent's
+	/// red above a waiting one. A state switch's reveal clears it.
+	@State private var flashAgentProvider: String?
 
 	private var indicatorSize: CGFloat {
 		max(0, notchSize.height - 12)
@@ -132,8 +136,8 @@ struct LockScreenLiveActivityOverlay: View {
 		.onChange(of: agentLight.shouldShowTrafficLight) { _, _ in armAgentReveal() }
 		// Each attention flash shows the agent, so the band crosses its dot and icon. A subscription to the
 		// flash's id, as ContentView's, not an observation of the manager.
-		.onReceive(AttentionAlertManager.shared.$flash.compactMap { $0?.id }.removeDuplicates()) { _ in
-			armAgentRevealForAttentionFlash()
+		.onReceive(AttentionAlertManager.shared.$flash.compactMap { $0 }.removeDuplicates()) { flash in
+			showAgentForAttentionFlash(flash)
 		}
 		// One sleep per reveal, never a timer: the dot hands back to the lock icon by itself.
 		.task(id: agentRevealDeadline) {
@@ -168,6 +172,14 @@ struct LockScreenLiveActivityOverlay: View {
 							 iconSource: agentPreview.iconSource, symbolsOnly: true, accessibilityLabel: "") {
 				AgentTrafficLightDots(state: agentPreview.state)
 			}
+		} else if let flashAgentProvider {
+			AgentLockPillRow(wingWidth: indicatorSize, housingWidth: notchSize.width, height: notchSize.height,
+							 iconSource: AgentProviderIconSource(rawProvider: flashAgentProvider),
+							 accessibilityLabel: AgentPillAccessibility.label(
+								state: String(localized: "Agent status: needs your input"),
+								appName: AgentSessionStatus.providerLabel(for: flashAgentProvider))) {
+				AgentTrafficLightDots(state: .awaitingInput, isPulsing: true, live: true)
+			}
 		} else {
 			AgentTrafficLightIndicator(placement: .lockPill(wingWidth: indicatorSize, housingWidth: notchSize.width,
 															height: notchSize.height))
@@ -178,12 +190,18 @@ struct LockScreenLiveActivityOverlay: View {
 	private func armAgentReveal() {
 		guard enableAgentStatusFeature, agentLight.shouldShowTrafficLight,
 			  LockScreenManager.shared.isLocked else { return }
+		flashAgentProvider = nil
 		agentRevealDeadline = Date().addingTimeInterval(notchRevealHoldSeconds)
 	}
 
-	/// The flash's reveal skips the light's guard: the flash can land in the same rescan that first shows the
-	/// light, before the mirror has it. `showsAgent` still asks for the light when it draws.
-	private func armAgentRevealForAttentionFlash() {
+	/// A flash shows the agent it is for, on the pill the live activity keeps up (a 7 s reveal it arms here) or
+	/// on the one `flashForAttentionAlert` shows for the flash alone. The reveal skips the light's guard: the
+	/// flash can land in the same rescan that first shows the light, before the mirror has it. `showsAgent`
+	/// still asks for the light when it draws.
+	private func showAgentForAttentionFlash(_ flash: AttentionAlertFlash) {
+		guard AttentionAlertLockPill.showsFlashAgent(agentFeatureOn: enableAgentStatusFeature,
+													 locked: LockScreenManager.shared.isLocked) else { return }
+		flashAgentProvider = flash.agentProvider
 		guard AttentionAlertLockPill.armsReveal(agentFeatureOn: enableAgentStatusFeature,
 												locked: LockScreenManager.shared.isLocked,
 												liveActivityOn: Defaults[.enableLockScreenLiveActivity]) else { return }

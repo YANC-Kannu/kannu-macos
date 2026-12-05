@@ -25,9 +25,10 @@ final class AttentionAlertTests: XCTestCase {
     private let t0 = Date(timeIntervalSince1970: 1_788_000_000)
 
     private func session(_ id: String, _ state: AgentTrafficLightState = .awaitingInput, visible: Bool = true,
-                         provider: String = "claude") -> AgentSessionStatus {
+                         provider: String = "claude", updated: TimeInterval = 0) -> AgentSessionStatus {
         AgentSessionStatus(id: "\(provider)-\(id)", provider: provider, conversationID: id, chatName: "PROJ-123 fix",
-                           projectName: "acme", rawState: "awaiting_input", displayState: state, updatedAt: t0,
+                           projectName: "acme", rawState: "awaiting_input", displayState: state,
+                           updatedAt: t0.addingTimeInterval(updated),
                            isVisible: visible, executionStartedAt: nil, cwd: nil, hostPID: nil)
     }
 
@@ -201,6 +202,30 @@ final class AttentionAlertTests: XCTestCase {
         XCTAssertEqual(decision(enabled: false, fired: false).outcome, "gated")
         XCTAssertFalse(decision(enabled: false, fired: false).mayAlert)
         XCTAssertEqual(decision(fired: false).outcome, "coalesced", "every gate open, inside the last alert's window")
+    }
+
+    /// The agent an alert is for: the newest session that just turned yellow, never one that was already waiting.
+    func testTheAlertIsForTheNewestFreshYellow() {
+        var tracker = AttentionAlertTracker()
+        _ = tracker.update([session("a", provider: "claude")], now: at(0), mayAlert: true)
+        XCTAssertEqual(tracker.lastFreshProvider, "claude")
+        let newer = session("b", provider: "cursor", updated: 5)
+        _ = tracker.update([session("a", provider: "claude"), newer], now: at(10), mayAlert: true)
+        XCTAssertEqual(tracker.lastFreshProvider, "cursor", "claude was already waiting")
+        _ = tracker.update([session("a", provider: "claude"), newer], now: at(20), mayAlert: true)
+        XCTAssertNil(tracker.lastFreshProvider, "nothing fresh, no agent")
+        let older = session("c", provider: "codex", updated: -5)
+        let newest = session("d", provider: "warp", updated: 30)
+        _ = tracker.update([session("a", provider: "claude"), newer, older, newest], now: at(30), mayAlert: true)
+        XCTAssertEqual(tracker.lastFreshProvider, "warp", "two at once: the newer one")
+    }
+
+    /// A finished agent outranks a waiting one in the aggregate light; the alert is still for the waiting one.
+    func testAFinishedAgentDoesNotTakeTheAlert() {
+        var tracker = AttentionAlertTracker()
+        XCTAssertTrue(tracker.update([session("a", .stopped, provider: "claude"), session("b", provider: "cursor")],
+                                     now: at(0), mayAlert: true))
+        XCTAssertEqual(tracker.lastFreshProvider, "cursor")
     }
 
     func testTheGatesOpenOnlyTogether() {
@@ -397,6 +422,12 @@ final class AttentionAlertTests: XCTestCase {
 
     /// With the lock-screen live activity on, each flash arms the pill's agent reveal; off, the pill shows for
     /// the flash with the agent already in it (`flashForAttentionAlert`) and nothing is armed.
+    func testTheLockPillShowsTheFlashsAgentWhileLocked() {
+        XCTAssertTrue(AttentionAlertLockPill.showsFlashAgent(agentFeatureOn: true, locked: true))
+        XCTAssertFalse(AttentionAlertLockPill.showsFlashAgent(agentFeatureOn: true, locked: false))
+        XCTAssertFalse(AttentionAlertLockPill.showsFlashAgent(agentFeatureOn: false, locked: true))
+    }
+
     func testTheLockPillArmsItsRevealOnAFlash() {
         XCTAssertTrue(AttentionAlertLockPill.armsReveal(agentFeatureOn: true, locked: true, liveActivityOn: true))
         XCTAssertFalse(AttentionAlertLockPill.armsReveal(agentFeatureOn: false, locked: true, liveActivityOn: true))

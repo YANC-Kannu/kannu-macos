@@ -109,6 +109,9 @@ struct AttentionAlertTracker: Equatable {
     private(set) var lastAlertAt: Date?
     /// How many sessions the last update found freshly yellow: zero for most rescans, which decide nothing.
     private(set) var lastFreshCount = 0
+    /// The provider of the newest session the last update found freshly yellow: the agent an alert is for.
+    /// The lock-screen pill shows it, because the aggregate light can rank another agent's red above it.
+    private(set) var lastFreshProvider: String?
 
     /// Whether the alert may sound at all. The source only starts inside `continueLaunch()`, after
     /// the Terms, and the terms are checked here too so the rule does not lean on call order.
@@ -118,12 +121,14 @@ struct AttentionAlertTracker: Equatable {
 
     /// Records the sessions now yellow; true when this update should alert.
     mutating func update(_ sessions: [AgentSessionStatus], now: Date, mayAlert: Bool) -> Bool {
-        let current = Set(sessions.lazy
+        let waiting = sessions
             .filter { $0.isVisible && $0.displayState == .awaitingInput && !AgentTrafficLightMapper.isSimulationSession($0) }
-            .map(\.id))
+        let current = Set(waiting.map(\.id))
         let fresh = current.subtracting(yellow)
         yellow = current
         lastFreshCount = fresh.count
+        lastFreshProvider = waiting.filter { fresh.contains($0.id) }
+            .max { ($0.updatedAt, $0.id) < ($1.updatedAt, $1.id) }?.provider
         guard mayAlert, !fresh.isEmpty else { return false }
         if let lastAlertAt, now.timeIntervalSince(lastAlertAt) < Self.coalesceWindow { return false }
         lastAlertAt = now
@@ -287,6 +292,12 @@ enum AttentionAlertSweep {
 enum AttentionAlertLockPill {
     static func armsReveal(agentFeatureOn: Bool, locked: Bool, liveActivityOn: Bool) -> Bool {
         agentFeatureOn && locked && liveActivityOn
+    }
+
+    /// Whichever way the pill shows for a flash, it shows the agent the flash is for, yellow, and not the
+    /// aggregate light, which ranks a finished agent's red above a waiting one.
+    static func showsFlashAgent(agentFeatureOn: Bool, locked: Bool) -> Bool {
+        agentFeatureOn && locked
     }
 
     /// The reveal holds for `hold` (the notch's 7 s), and never ends before the flash does.

@@ -446,7 +446,9 @@ Brain › Timer, Brain › Clipboard, Brain › Tasks and Brain › Notes are th
     every sweep, both at once. A display without a notch, the Dynamic Island and the open notch keep the single band.
   - **Locked,** the lock-screen pill is the only Kannu window. With the lock-screen live activity on, each flash arms
     the pill's 7-s agent reveal, so the bands cross the agent's dot and app icon, never a bare lock. With it off, the pill
-    shows for the flash alone, the agent already in it (`flashForAttentionAlert`).
+    shows for the flash alone, the agent already in it (`flashForAttentionAlert`). Either way the pill shows the agent
+    the flash is for (`AttentionAlertFlash.agentProvider`), yellow, not the aggregate light, which ranks another
+    agent's red above it; the next switch of the light shows the aggregate again.
   - **Its log** is the `AttentionAlert` category: one line per decision (how many sessions are freshly yellow, every
     gate, fired, gated or coalesced, the sound) and one per play, with counts only, never a name or a path:
     `/usr/bin/log show --predicate 'category == "AttentionAlert"' --last 15m`.

@@ -4,6 +4,23 @@ Each commit must add one new entry under `## [Unreleased]` before committing.
 
 ## [Unreleased]
 
+### 2026-12-06 - The lock-screen pill shows the agent a flash is for, and the 2.0.2 note says when the bands run
+- **Developer label:** CodeRabbit's review of #102: "Show a waiting session during the flash reveal" and "Qualify the outward-shimmer claim to the closed notch"
+- **Agent label:** Claude Code (Opus 5.5) — carry the waiting agent on each flash to the lock pill, and qualify the release-note line
+- **Changes:**
+  - The aggregate light ranks a finished agent's red above a waiting agent's yellow, so with one agent red and
+    another turning yellow, a flash's reveal on the lock-screen pill showed the red dot and the finished agent's
+    icon. `AttentionAlertTracker.lastFreshProvider` records the newest session that just turned yellow, each
+    `AttentionAlertFlash` carries it, and the pill draws that agent's yellow dot and icon for the flash, with the
+    live activity on or off. A switch of the light goes back to the aggregate; the state ladder is unchanged.
+  - `AttentionAlertManager.alert()` publishes the flash before it asks for the pill, so the pill's first frame
+    already knows the agent.
+  - `docs/release-notes/2.0.2.md`: the bands run out of the camera with the notch closed; open, or without a notch,
+    one band still crosses.
+  - Tests: the newest fresh yellow is the alert's agent and a finished one never is; the pill's rule;
+    `AttentionAlertRulesTests` pins the pill's branch, the reset on a state switch and the publish order. The spec
+    gains the scenario "Locked, another agent has finished"; `docs/SETTINGS.md` says so.
+
 ### 2026-12-06 - The attention alert's log and rules move into tested code
 - **Developer label:** Auto-fix on #102 — SonarCloud's gate failed at 44.7 % coverage on new code, under the 80 % it requires
 - **Agent label:** Claude Code (Opus 5.5) — move the log and the gates into `AttentionAlert.swift`, the board into `components/`, and cut the untested edits to one line each

@@ -200,9 +200,11 @@ final class AttentionAlertRulesTests: XCTestCase {
         let lock = Self.code(try Self.source("Kannu/components/LockScreen/LockScreenLiveActivityOverlay.swift"))
         let squeezed = lock.filter { !$0.isWhitespace }
         XCTAssertTrue(squeezed.contains(
-            ".onReceive(AttentionAlertManager.shared.$flash.compactMap{$0?.id}.removeDuplicates()){_inarmAgentRevealForAttentionFlash()}"))
-        let arm = try XCTUnwrap(Self.body(ofFunction: "armAgentRevealForAttentionFlash", in: lock))
+            ".onReceive(AttentionAlertManager.shared.$flash.compactMap{$0}.removeDuplicates()){flashinshowAgentForAttentionFlash(flash)}"))
+        let arm = try XCTUnwrap(Self.body(ofFunction: "showAgentForAttentionFlash", in: lock))
         let squeezedArm = arm.filter { !$0.isWhitespace }
+        XCTAssertTrue(squeezedArm.contains("guardAttentionAlertLockPill.showsFlashAgent(agentFeatureOn:enableAgentStatusFeature,"
+            + "locked:LockScreenManager.shared.isLocked)else{return}flashAgentProvider=flash.agentProvider"))
         XCTAssertTrue(squeezedArm.contains("guardAttentionAlertLockPill.armsReveal(agentFeatureOn:enableAgentStatusFeature,"
             + "locked:LockScreenManager.shared.isLocked,liveActivityOn:Defaults[.enableLockScreenLiveActivity])else{return}"))
         XCTAssertTrue(squeezedArm.contains(
@@ -211,6 +213,25 @@ final class AttentionAlertRulesTests: XCTestCase {
         XCTAssertTrue(lock.contains(".task(id: agentRevealDeadline)"), "the reveal ends by the one sleep it already had")
         XCTAssertEqual(Self.reachesOutside(try XCTUnwrap(Self.body(ofFunction: "revealForAttentionFlash",
                                                                  in: Self.code(try Self.source("Kannu/ContentView.swift"))))), [])
+    }
+
+    /// CodeRabbit on #102: the aggregate light ranks a finished agent's red above a waiting one, so a flash's
+    /// reveal showed the finished agent's red dot and icon. The flash carries the agent that asked, the pill
+    /// draws it yellow for the flash's reveal, and a state switch's reveal goes back to the aggregate.
+    func testTheLockPillShowsTheAgentTheFlashIsFor() throws {
+        let lock = Self.code(try Self.source("Kannu/components/LockScreen/LockScreenLiveActivityOverlay.swift"))
+        let squeezed = lock.filter { !$0.isWhitespace }
+        XCTAssertTrue(squeezed.contains("}elseifletflashAgentProvider{AgentLockPillRow(wingWidth:indicatorSize,"
+            + "housingWidth:notchSize.width,height:notchSize.height,iconSource:AgentProviderIconSource(rawProvider:flashAgentProvider),"))
+        XCTAssertTrue(squeezed.contains("AgentTrafficLightDots(state:.awaitingInput,isPulsing:true,live:true)"))
+        let stateSwitch = try XCTUnwrap(Self.body(ofFunction: "armAgentReveal", in: lock))
+        XCTAssertTrue(stateSwitch.contains("flashAgentProvider = nil"), "a state switch's reveal shows the aggregate")
+
+        let manager = Self.code(try Self.source("Kannu/managers/AgentStatus/AttentionAlertManager.swift"))
+        let alert = try XCTUnwrap(Self.body(ofFunction: "alert", in: manager))
+        let publish = try XCTUnwrap(alert.range(of: "flash = AttentionAlertFlash(id: flashCount, visual: visual, agentProvider: tracker.lastFreshProvider)"))
+        let pill = try XCTUnwrap(alert.range(of: "if LockScreenManager.shared.isLocked {"))
+        XCTAssertLessThan(publish.lowerBound, pill.lowerBound, "the pill's first frame already knows the agent")
     }
 
     /// What a flash handler must not do: size a window, open the notch, start a clock.

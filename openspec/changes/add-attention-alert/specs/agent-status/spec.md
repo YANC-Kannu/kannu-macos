@@ -104,6 +104,11 @@ window's size, open the notch or start a repeating timer.
 - **THEN** the pill appears with the agent's dot and app icon, the shimmer crosses them, and the pill goes when the
   flash ends
 
+#### Scenario: Locked, another agent has finished
+- **WHEN** the Mac is locked, one agent has finished (red) and another agent turns yellow
+- **THEN** the pill shows the waiting agent's yellow dot and app icon for the flash, not the finished agent's red
+  dot and icon
+
 ### Requirement: Each alert decision is logged without names
 Kannu SHALL log every alert decision, an update that finds a session freshly yellow, in the `AttentionAlert` category:
 how many sessions are freshly yellow, every gate's value, whether it fired, was gated or was coalesced, and the
