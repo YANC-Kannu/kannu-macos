@@ -39,6 +39,9 @@ struct LockScreenLiveActivityOverlay: View {
 	@ObservedObject var animator: LockIconAnimator
 	let notchSize: CGSize
 	var isDynamicIslandMode: Bool = false
+	/// The pill's middle is the camera housing (a notched MacBook's built-in display outside Dynamic Island
+	/// mode), so the attention alert's bands run out from its edges across the two wings.
+	var centreIsHardware: Bool = false
 	/// Snapshot boards only: a pinned attention flash instead of the live one.
 	var attentionPreview: AttentionAlertPreview? = nil
 	/// Snapshot boards only: a pinned agent reveal instead of the live one.
@@ -99,7 +102,7 @@ struct LockScreenLiveActivityOverlay: View {
 		.background(Color.black)
 		// While locked the notch windows are hidden and this pill is the only Kannu window on
 		// screen, so the attention alert draws here too.
-		.overlay { AttentionAlertOverlay(preview: attentionPreview) }
+		.overlay { AttentionAlertOverlay(cutoutWidth: centreIsHardware ? notchSize.width : nil, preview: attentionPreview) }
 		.clipShape(
 			isDynamicIslandMode
 				? AnyShape(DynamicIslandPillShape(
@@ -126,6 +129,11 @@ struct LockScreenLiveActivityOverlay: View {
         }
 		.onChange(of: agentLight.trafficLightState) { _, _ in armAgentReveal() }
 		.onChange(of: agentLight.shouldShowTrafficLight) { _, _ in armAgentReveal() }
+		// Each attention flash shows the agent, so the band crosses its dot and icon. A subscription to the
+		// flash's id, as ContentView's, not an observation of the manager.
+		.onReceive(AttentionAlertManager.shared.$flash.compactMap { $0?.id }.removeDuplicates()) { _ in
+			armAgentRevealForAttentionFlash()
+		}
 		// One sleep per reveal, never a timer: the dot hands back to the lock icon by itself.
 		.task(id: agentRevealDeadline) {
 			guard let deadline = agentRevealDeadline else { return }
@@ -170,6 +178,15 @@ struct LockScreenLiveActivityOverlay: View {
 		guard enableAgentStatusFeature, agentLight.shouldShowTrafficLight,
 			  LockScreenManager.shared.isLocked else { return }
 		agentRevealDeadline = Date().addingTimeInterval(notchRevealHoldSeconds)
+	}
+
+	/// The flash's reveal skips the light's guard: the flash can land in the same rescan that first shows the
+	/// light, before the mirror has it. `showsAgent` still asks for the light when it draws.
+	private func armAgentRevealForAttentionFlash() {
+		guard AttentionAlertLockPill.armsReveal(agentFeatureOn: enableAgentStatusFeature,
+												locked: LockScreenManager.shared.isLocked,
+												liveActivityOn: Defaults[.enableLockScreenLiveActivity]) else { return }
+		agentRevealDeadline = AttentionAlertLockPill.revealDeadline(now: Date(), hold: notchRevealHoldSeconds)
 	}
 }
 

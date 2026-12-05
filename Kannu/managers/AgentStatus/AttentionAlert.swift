@@ -106,6 +106,8 @@ struct AttentionAlertTracker: Equatable {
 
     private(set) var yellow: Set<String> = []
     private(set) var lastAlertAt: Date?
+    /// How many sessions the last update found freshly yellow: zero for most rescans, which decide nothing.
+    private(set) var lastFreshCount = 0
 
     /// Whether the alert may sound at all. The source only starts inside `continueLaunch()`, after
     /// the Terms, and the terms are checked here too so the rule does not lean on call order.
@@ -120,9 +122,108 @@ struct AttentionAlertTracker: Equatable {
             .map(\.id))
         let fresh = current.subtracting(yellow)
         yellow = current
+        lastFreshCount = fresh.count
         guard mayAlert, !fresh.isEmpty else { return false }
         if let lastAlertAt, now.timeIntervalSince(lastAlertAt) < Self.coalesceWindow { return false }
         lastAlertAt = now
         return true
+    }
+}
+
+/// One alert decision, for the `AttentionAlert` log: an update that found a fresh yellow, what every gate
+/// said, and what came of it. Counts, switches and the sound's stored name only. It holds no session, so
+/// no chat name, project, path or title can reach the log through it.
+struct AttentionAlertDecision: Equatable {
+    let fresh: Int
+    let enabled: Bool
+    let termsAccepted: Bool
+    let onboardingComplete: Bool
+    let quiet: Bool
+    let fired: Bool
+    let sound: AttentionAlertSound
+
+    var mayAlert: Bool {
+        AttentionAlertTracker.mayAlert(enabled: enabled, termsAccepted: termsAccepted,
+                                       onboardingComplete: onboardingComplete, quiet: quiet)
+    }
+
+    /// Fired; gated (a gate was shut); or coalesced (inside the window of the alert before it).
+    var outcome: String {
+        if fired { return "fired" }
+        return mayAlert ? "coalesced" : "gated"
+    }
+
+    var logLine: String {
+        "decision fresh=\(fresh) mayAlert=\(mayAlert) enabled=\(enabled) terms=\(termsAccepted) "
+            + "onboarding=\(onboardingComplete) quiet=\(quiet) outcome=\(outcome) sound=\(sound.rawValue)"
+    }
+}
+
+/// One band of the shimmer: where its centre is when a sweep starts and when it ends, in points from the
+/// body's leading edge, and how wide it is. A mirrored band leans the other way.
+struct AttentionAlertBand: Equatable {
+    let fromX: Double
+    let toX: Double
+    let width: Double
+    let mirrored: Bool
+
+    func centreX(at progress: Double) -> Double { fromX + (toX - fromX) * progress }
+}
+
+/// Where the shimmer runs across a notch's body (`AttentionAlertFlashView`).
+///
+/// On a notched MacBook's built-in display the middle of the closed notch is the camera housing, which has
+/// no pixels. One band crossing the whole body passed behind it, and lit each side for about a fifth of a
+/// sweep. There two mirrored bands start on the housing's edges, so the light comes out of the camera, and
+/// run outward across each side until they are past the notch's ends: each side is lit for about half of
+/// every sweep, both at once, and a sweep ends with nothing left on screen. Without a notch, and in
+/// Dynamic Island mode, the body is all pixels, and one band crosses it from side to side, as before.
+enum AttentionAlertSweep {
+    /// The band's lean, in degrees.
+    static let lean: Double = 18
+
+    /// `cutoutWidth` is the housing's width, centred in the body, or nil where there is none.
+    static func bands(width: Double, height: Double, cutoutWidth: Double?) -> [AttentionAlertBand] {
+        guard width > 0, height > 0 else { return [] }
+        guard let cutoutWidth, cutoutWidth > 0 else {
+            let band = max(height * 2.5, width * 0.3)
+            return [AttentionAlertBand(fromX: -band / 2, toX: width + band / 2, width: band, mirrored: false)]
+        }
+        let edge = (width - min(cutoutWidth, width)) / 2
+        guard edge > 0 else { return [] }
+        let band = edgeBandWidth(edge: edge, height: height)
+        // Centred on the housing's edge at the start; wholly past the notch's end, the lean included, at the end.
+        let past = band / (2 * cos(lean * .pi / 180)) + slant(height: height)
+        let left = AttentionAlertBand(fromX: edge, toX: -past, width: band, mirrored: true)
+        let right = AttentionAlertBand(fromX: width - edge, toX: width + past, width: band, mirrored: false)
+        return [left, right]
+    }
+
+    /// As wide as the notch is tall, and narrower than the side it crosses, so it reads as a band passing,
+    /// not the side lighting at once.
+    static func edgeBandWidth(edge: Double, height: Double) -> Double {
+        max(12, min(edge * 0.8, height))
+    }
+
+    /// How far the leaning band reaches sideways beyond its width, across the body's height.
+    static func slant(height: Double) -> Double {
+        height * tan(lean * .pi / 180) / 2
+    }
+}
+
+/// The lock-screen pill on an attention flash (`LockScreenLiveActivityOverlay`).
+///
+/// With the lock-screen live activity on, the pill is already on screen with its lock icon: each flash arms
+/// the same agent reveal a switch of the light arms, so the band crosses the agent's dot and app icon, never a
+/// bare lock. With it off, `flashForAttentionAlert` shows the pill for the flash alone with the agent already
+/// in it, and nothing is armed.
+enum AttentionAlertLockPill {
+    static func armsReveal(agentFeatureOn: Bool, locked: Bool, liveActivityOn: Bool) -> Bool {
+        agentFeatureOn && locked && liveActivityOn
+    }
+
+    /// The reveal holds for `hold` (the notch's 7 s), and never ends before the flash does.
+    static func revealDeadline(now: Date, hold: TimeInterval) -> Date {
+        now.addingTimeInterval(max(hold, AttentionAlertTracker.flashDuration))
     }
 }

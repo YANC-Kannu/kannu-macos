@@ -19,6 +19,7 @@
 import AppKit
 import AVFoundation
 import Defaults
+import os
 import SwiftUI
 
 extension AttentionAlertSound: Defaults.Serializable {}
@@ -39,6 +40,11 @@ struct AttentionAlertFlash: Equatable, Identifiable {
 final class AttentionAlertManager: ObservableObject {
     static let shared = AttentionAlertManager()
 
+    /// One line per decision and per play: counts, gates and the sound's name, never a session's name or
+    /// path (`AttentionAlertDecision`). Read with
+    /// `/usr/bin/log show --predicate 'category == "AttentionAlert"'`.
+    private static let logger = os.Logger(subsystem: "com.kannu.app", category: "AttentionAlert")
+
     @Published private(set) var flash: AttentionAlertFlash?
 
     private var tracker = AttentionAlertTracker()
@@ -52,6 +58,7 @@ final class AttentionAlertManager: ObservableObject {
     func start(now: Date = Date()) {
         tracker = AttentionAlertTracker()
         quietUntil = now.addingTimeInterval(AttentionAlertTracker.quietStart)
+        Self.logger.log("start quietSeconds=\(Int(AttentionAlertTracker.quietStart), privacy: .public)")
     }
 
     func stop() {
@@ -61,17 +68,26 @@ final class AttentionAlertManager: ObservableObject {
         flash = nil
         tracker = AttentionAlertTracker()
         quietUntil = .distantFuture
+        Self.logger.log("stop")
     }
 
     /// Every publish of the monitor's session list. Cheap: one set of ids per call.
     func handle(_ sessions: [AgentSessionStatus], now: Date = Date()) {
-        let mayAlert = AttentionAlertTracker.mayAlert(
-            enabled: Defaults[.attentionAlertEnabled],
-            termsAccepted: TermsOfUse.isAccepted(acceptedVersion: Defaults[.termsAcceptedVersion]),
-            onboardingComplete: LaunchPermissionManager.isOnboardingComplete,
-            quiet: now < quietUntil
-        )
-        guard tracker.update(sessions, now: now, mayAlert: mayAlert) else { return }
+        let enabled = Defaults[.attentionAlertEnabled]
+        let termsAccepted = TermsOfUse.isAccepted(acceptedVersion: Defaults[.termsAcceptedVersion])
+        let onboardingComplete = LaunchPermissionManager.isOnboardingComplete
+        let quiet = now < quietUntil
+        let mayAlert = AttentionAlertTracker.mayAlert(enabled: enabled, termsAccepted: termsAccepted,
+                                                      onboardingComplete: onboardingComplete, quiet: quiet)
+        let fired = tracker.update(sessions, now: now, mayAlert: mayAlert)
+        // A decision is an update with a fresh yellow; the rescans in between decide nothing and log nothing.
+        if tracker.lastFreshCount > 0 {
+            let decision = AttentionAlertDecision(fresh: tracker.lastFreshCount, enabled: enabled,
+                                                  termsAccepted: termsAccepted, onboardingComplete: onboardingComplete,
+                                                  quiet: quiet, fired: fired, sound: Defaults[.attentionAlertSound])
+            Self.logger.log("\(decision.logLine, privacy: .public)")
+        }
+        guard fired else { return }
         alert()
     }
 
@@ -83,10 +99,14 @@ final class AttentionAlertManager: ObservableObject {
         case .bundled(let name, let fileExtension):
             playAlarm(name: name, fileExtension: fileExtension)
         case .system(let name):
-            guard let player = NSSound(named: NSSound.Name(name)) else { return }
+            guard let player = NSSound(named: NSSound.Name(name)) else {
+                Self.logger.log("play sound=\(sound.rawValue, privacy: .public) result=missing")
+                return
+            }
             // `NSSound(named:)` hands back one shared instance per name: restart it if it is still playing.
             player.stop()
-            player.play()
+            let started = player.play()
+            Self.logger.log("play sound=\(sound.rawValue, privacy: .public) result=\(started ? "started" : "failed", privacy: .public)")
         }
     }
 
@@ -100,10 +120,14 @@ final class AttentionAlertManager: ObservableObject {
     private func playAlarm(name: String, fileExtension: String) {
         stopAlarm()
         guard let url = Bundle.main.url(forResource: name, withExtension: fileExtension),
-              let player = try? AVAudioPlayer(contentsOf: url) else { return }
+              let player = try? AVAudioPlayer(contentsOf: url) else {
+            Self.logger.log("play sound=kannuAlarm result=missing")
+            return
+        }
         player.numberOfLoops = 0
         player.volume = 1
-        player.play()
+        let started = player.play()
+        Self.logger.log("play sound=kannuAlarm result=\(started ? "started" : "failed", privacy: .public)")
         alarmPlayer = player
         alarmFadeTask = Task { @MainActor [weak self] in
             try? await Task.sleep(for: .seconds(AttentionAlertTracker.alarmFadeStart))
@@ -133,6 +157,7 @@ final class AttentionAlertManager: ObservableObject {
         }
         flashCount += 1
         let visual = AttentionAlertVisual.forReduceMotion(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
+        Self.logger.log("flash \(self.flashCount, privacy: .public) visual=\(visual == .shimmer ? "shimmer" : "glow", privacy: .public) locked=\(LockScreenManager.shared.isLocked, privacy: .public)")
         withAnimation(.easeOut(duration: 0.2)) {
             flash = AttentionAlertFlash(id: flashCount, visual: visual)
         }

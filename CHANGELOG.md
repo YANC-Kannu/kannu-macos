@@ -4,6 +4,38 @@ Each commit must add one new entry under `## [Unreleased]` before committing.
 
 ## [Unreleased]
 
+### 2026-12-05 - The attention alert shows on a notched Mac: bands out of the camera housing, the agent on the lock pill
+- **Developer label:** "A sound and a shimmer across the notch when an agent turns yellow, on the lock screen too. make it default"
+- **Agent label:** Claude Code (Opus 5.5) — trace the alert, run mirrored bands out of the housing, arm the lock pill's agent reveal on each flash
+- **Changes:**
+  - Why: asked what happens when an agent turns yellow in his Debug Kannu, David answered "Nothing at all". The
+    macOS log says the alert fired: the chat turned yellow at 13:11:58.157 IST and Kannu started an audio stream in
+    Glass's format (2 ch, 48 kHz) on the built-in speakers at 13:11:58.163, and again at 13:17:18 and 13:19:48.
+    Every gate was open. The cause was perception, not a gate: on a notched MacBook the band crossed the whole
+    closed notch, whose middle is the camera housing, which has no pixels, and lit each 42-pt side for about a fifth
+    of a sweep.
+  - `AttentionAlertSweep` (`AttentionAlert.swift`, pure, in the test target): on a notched built-in display outside
+    Dynamic Island mode, two mirrored bands as wide as the notch is tall start on the housing's edges and run outward
+    across each side until they are past the notch's ends. At SwiftUI's easing each side is now lit for about half of a
+    sweep, both at once, with 1.7 times the light. Elsewhere one band crosses as before. Same two 1.0-s sweeps, the
+    same 2.4-s flash, the sound on the same frame, one `.repeatCount(Self.sweeps, autoreverses: false)`.
+  - `ContentView` passes the closed notch's width as the housing (`attentionAlertCutoutWidth`, closed only) and shares
+    its rule with the eye (`centreIsHardware`). The lock-screen pill gets the same rule from its window manager.
+  - Locked, with the lock-screen live activity on, each flash arms the pill's 7-s agent reveal through the same
+    subscription to the flash's id as the notch (`AttentionAlertLockPill`), so the bands cross the dot and app icon.
+    With it off, `flashForAttentionAlert` is unchanged. No window size changes, nothing opens the notch, nothing
+    repeats (docs/REGRESSIONS.md entries 17, 18 and 22).
+  - The `AttentionAlert` log: one line per decision (fresh yellows, every gate, fired, gated or coalesced, the sound),
+    one per play and per flash, and start and stop. Counts only; `AttentionAlertDecision` holds no session.
+  - Tests: `AttentionAlertTests` for the bands' start points, each edge's coverage, the dot and icon on the notch and
+    the pill, how long the dot's side is lit through a sweep at its real easing (a fifth before, half after), the
+    pill's arming and the decision. `AttentionAlertRulesTests`: only the overlay observes the manager and only the notch and the pill
+    subscribe; the housing wiring; each flash arms the pill without sizing, opening or a clock; the log holds no names
+    or paths; two 1.0-s sweeps on one clock. Each scan is checked against planted offenders.
+  - The `attentionAlertFlash` board draws the housing, the waiting agent and the lock pill. Docs: `docs/SETTINGS.md`
+    (the attention alert), the `add-attention-alert` spec delta and tasks section 7, and a draft
+    `docs/release-notes/2.0.2.md` with the Fixes line.
+
 ### 2026-12-02 - The parallax modifier moves beside the other SwiftUI views, and its hover decision into tested code
 - **Developer label:** "Yes, lift coverage" — SonarCloud's new-code coverage on #101 was 39.3 %, under the 80 % gate
 - **Agent label:** Claude Code (Opus 5.5) — move the SwiftUI modifier into `Kannu/components/Music/` and the hover's decision into `ParallaxOffset`

@@ -931,35 +931,84 @@ enum DebugSnapshots {
 
     /// The shared Settings components beside the native controls they replace, enabled and disabled,
     /// and the finding rows collapsed and expanded.
-    /// The attention alert's flash, from a fixture and with no agent: the closed notch's body as
-    /// `ContentView.notchBodyFill` paints it, and the real lock-screen pill, which shows the same with the lock-screen
-    /// live activity on or, for the flash alone, off (`flashForAttentionAlert`). No alert (the look before),
-    /// the shimmer at two points of its sweep, and Reduce Motion's still glow.
+    /// The attention alert's flash, from fixtures, the way a notched MacBook shows it: the camera housing is
+    /// drawn in, black with a dashed outline, because it has no pixels and nothing lights there. Each row is
+    /// the closed notch with a waiting agent (`ContentView.notchBodyFill` under the sideways pill) and the real
+    /// lock-screen pill, which shows the agent's dot and icon for the flash. Two mirrored bands run out of the
+    /// housing's edges across the wings. No alert (the look before), the bands at two points of a sweep, and
+    /// Reduce Motion's still glow; then a display without a notch and the Dynamic Island, which keep one band.
     private static var attentionAlertFlashBoard: some View {
-        let notch = CGSize(width: 185, height: 32)
+        let closedHeight: CGFloat = 32
+        // A 185-pt housing; the closed notch is 4 pt wider than it (`getClosedNotchSize`).
+        let hardware: CGFloat = 185
+        let housing = hardware + 4
+        let bodyPadding = cornerRadiusInsets.closed.bottom
+        let layout = ClosedAgentPillLayout(closedHeight: closedHeight, housingWidth: housing, showsShield: false)
+        let notchShape = NotchShape(topCornerRadius: cornerRadiusInsets.closed.top,
+                                    bottomCornerRadius: cornerRadiusInsets.closed.bottom)
         let pill = LockScreenLiveActivityOverlayModel()
         pill.scale = 1
         pill.opacity = 1
         let frames: [(title: String, preview: AttentionAlertPreview?)] = [
             ("No alert", nil),
-            ("Shimmer, a third of the way across", AttentionAlertPreview(visual: .shimmer, phase: 0.35)),
-            ("Shimmer, two thirds of the way across", AttentionAlertPreview(visual: .shimmer, phase: 0.65)),
+            ("Shimmer, a third of the way out", AttentionAlertPreview(visual: .shimmer, phase: 0.35)),
+            ("Shimmer, two thirds of the way out", AttentionAlertPreview(visual: .shimmer, phase: 0.65)),
             ("Reduce Motion: a still glow", AttentionAlertPreview(visual: .glow, phase: 0)),
         ]
+
+        func caption(_ text: String) -> some View {
+            Text(verbatim: text).font(.caption)
+        }
+        // The housing: no pixels, so it covers whatever the body draws under it.
+        let cutout = UnevenRoundedRectangle(bottomLeadingRadius: 9, bottomTrailingRadius: 9)
+        func housingCutout() -> some View {
+            cutout.fill(Color.black)
+                .overlay(cutout.strokeBorder(Color.gray.opacity(0.6), style: StrokeStyle(lineWidth: 1, dash: [3, 3])))
+                .frame(width: hardware, height: closedHeight)
+        }
+        func centred(_ shape: AnyShape) -> some View {
+            ZStack {
+                Color.black
+                AttentionAlertOverlay(preview: AttentionAlertPreview(visual: .shimmer, phase: 0.5))
+            }
+            .frame(width: housing + 2 * bodyPadding, height: closedHeight)
+            .clipShape(shape)
+        }
+
         return VStack(alignment: .leading, spacing: 18) {
+            caption("Notched MacBook: the closed notch with a waiting agent, and the lock-screen pill. Dashed: the camera housing.")
             ForEach(frames.indices, id: \.self) { index in
+                let preview = frames[index].preview
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(verbatim: frames[index].title)
-                        .font(.caption)
-                    ZStack {
-                        Color.black
-                        AttentionAlertOverlay(preview: frames[index].preview)
+                    caption(frames[index].title)
+                    HStack(alignment: .top, spacing: 20) {
+                        AgentSidewaysPillRow(layout: layout, iconSource: .claude, symbolsOnly: true, accessibilityLabel: "") {
+                            AgentTrafficLightDots(state: .awaitingInput)
+                        }
+                        .padding(.horizontal, bodyPadding)
+                        .background {
+                            ZStack {
+                                Color.black
+                                AttentionAlertOverlay(cutoutWidth: housing, preview: preview)
+                                housingCutout()
+                            }
+                        }
+                        .clipShape(notchShape)
+                        LockScreenLiveActivityOverlay(model: pill, animator: LockIconAnimator(initiallyLocked: true),
+                                                      notchSize: CGSize(width: housing, height: closedHeight),
+                                                      centreIsHardware: true, attentionPreview: preview,
+                                                      agentPreview: preview == nil ? nil
+                                                          : AgentLockPillPreview(state: .awaitingInput, iconSource: .claude))
+                            .overlay { housingCutout() }
                     }
-                    .frame(width: notch.width + 60, height: notch.height)
-                    .clipShape(NotchShape(topCornerRadius: cornerRadiusInsets.closed.top,
-                                          bottomCornerRadius: cornerRadiusInsets.closed.bottom))
-                    LockScreenLiveActivityOverlay(model: pill, animator: LockIconAnimator(initiallyLocked: true),
-                                                  notchSize: notch, attentionPreview: frames[index].preview)
+                }
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                caption("No notch, and the Dynamic Island: one band across, halfway")
+                HStack(spacing: 20) {
+                    centred(AnyShape(notchShape))
+                    centred(AnyShape(DynamicIslandPillShape(cornerRadius: max(closedHeight / 2,
+                                                                              dynamicIslandPillCornerRadiusInsets.closed))))
                 }
             }
         }
