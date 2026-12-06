@@ -435,6 +435,26 @@ Brain › Timer, Brain › Clipboard, Brain › Tasks and Brain › Notes are th
   shows the install offer in the empty state, `agents1` the Editors & hooks cell's quiet line (every hook in) and
   `agents3` the offer in that cell. `shellWide` and `shellWidest` (2,560 pt) draw it wide, and `shellDeepLinkAgents` the
   caffeinate link landing below the product.
+- **The attention alert** (Agents' settings: "Alert when an agent needs you", "Alert sound" and Play sound; on by
+  default since 2.0.1). When an agent turns yellow, Kannu plays the sound and runs two 1.0-s sweeps of a band in the
+  waiting colour inside a 2.4-s flash, or a still glow under Reduce Motion (`AttentionAlertManager`,
+  `AttentionAlertOverlay`).
+  - **On a notched MacBook's built-in display** the closed notch's middle is the camera housing, which has no pixels.
+    The band used to cross the whole notch and pass behind the housing, lighting each side for about a fifth of a
+    sweep. Since 2026-12-05 two mirrored bands start on the housing's edges and run outward across each side until
+    they are past the notch's ends, on the same clock (`AttentionAlertSweep`): each side is lit for about half of
+    every sweep, both at once. A display without a notch, the Dynamic Island and the open notch keep the single band.
+  - **Locked,** the lock-screen pill is the only Kannu window. With the lock-screen live activity on, each flash arms
+    the pill's 7-s agent reveal, so the bands cross the agent's dot and app icon, never a bare lock. With it off, the pill
+    shows for the flash alone, the agent already in it (`flashForAttentionAlert`). Either way the pill shows the agent
+    the flash is for (`AttentionAlertFlash.agentProvider`), yellow, not the aggregate light, which ranks another
+    agent's red above it; the next switch of the light shows the aggregate again.
+  - **Its log** is the `AttentionAlert` category: one line per decision (how many sessions are freshly yellow, every
+    gate, fired, gated or coalesced, the sound) and one per play, with counts only, never a name or a path:
+    `/usr/bin/log show --predicate 'category == "AttentionAlert"' --last 15m`.
+  - **Board**: `attentionAlertFlash` draws the closed notch with a waiting agent and the lock-screen pill, the housing
+    dashed in, before a flash, at a third and two thirds of a sweep and under Reduce Motion, then the single band without
+    a notch and on the Dynamic Island. `attentionAlert` draws the settings rows.
 - **Usage** leads with the notch's provider cards in Brain's style, built from the usage store's readings and outlooks
   (`UsageAlertManager`): a card for each provider that is on, among those whose limits the store keeps (Claude, Codex,
   Cursor). The card's title is the provider's icon and name; then each live window (`isLive`: not past its reset or

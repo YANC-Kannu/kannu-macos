@@ -71,6 +71,58 @@ The shimmer SHALL end by itself: a bounded animation with no repeating timer, no
 - **WHEN** the pill is showing for an alert and the user unlocks the Mac
 - **THEN** the pill's pending hide is cancelled and the pill goes with the unlock
 
+### Requirement: On a notched screen the shimmer runs out from the camera housing
+On a notched MacBook's built-in display, outside Dynamic Island mode, the shimmer on the closed notch SHALL be two
+mirrored bands that start on the edges of the camera housing, which has no pixels, and run outward, one across each
+side of the notch, until they are past its ends, on the same clock: two sweeps of 1.0 second inside the 2.4-second
+flash, starting on the frame the sound starts. A display without a notch, Dynamic Island mode and the open notch SHALL keep one band
+across the whole notch. The lock-screen pill SHALL follow the same rule for its own middle.
+
+#### Scenario: Notched MacBook, closed notch
+- **WHEN** an agent turns yellow on a notched MacBook's built-in display with the notch closed
+- **THEN** a band starts on each edge of the camera housing and sweeps outward across that side, twice, and no
+  band runs behind the housing
+
+#### Scenario: A display without a notch
+- **WHEN** an agent turns yellow and the notch is on a display without a notch, or in Dynamic Island mode
+- **THEN** one band crosses the notch from side to side, twice
+
+### Requirement: The lock-screen pill shows the agent during a flash
+While the Mac is locked, each attention flash SHALL show the waiting agent's dot and app icon on the lock-screen pill,
+so the shimmer crosses them, never a bare lock icon. With the lock-screen live activity on, each flash SHALL arm the
+pill's 7-second agent reveal, through a subscription to the flash, without observing the manager. With it off, the
+pill SHALL show for the flash alone with the agent in it (`flashForAttentionAlert`). Neither SHALL change the pill
+window's size, open the notch or start a repeating timer.
+
+#### Scenario: Locked, lock-screen live activity on
+- **WHEN** the Mac is locked with the lock-screen live activity on and an agent turns yellow
+- **THEN** the pill swaps its lock icon for the agent's dot and app icon for 7 seconds, the shimmer crosses them, and
+  the lock icon returns
+
+#### Scenario: Locked, lock-screen live activity off
+- **WHEN** the Mac is locked with the lock-screen live activity off and an agent turns yellow
+- **THEN** the pill appears with the agent's dot and app icon, the shimmer crosses them, and the pill goes when the
+  flash ends
+
+#### Scenario: Locked, another agent has finished
+- **WHEN** the Mac is locked, one agent has finished (red) and another agent turns yellow
+- **THEN** the pill shows the waiting agent's yellow dot and app icon for the flash, not the finished agent's red
+  dot and icon
+
+### Requirement: Each alert decision is logged without names
+Kannu SHALL log every alert decision, an update that finds a session freshly yellow, in the `AttentionAlert` category:
+how many sessions are freshly yellow, every gate's value, whether it fired, was gated or was coalesced, and the
+sound's stored name. It SHALL log each sound it plays and whether it started. The log SHALL hold counts and switches
+only, never a chat name, project, path or title, and SHALL log nothing for a rescan that decides nothing.
+
+#### Scenario: A yellow that fires
+- **WHEN** an agent turns yellow with every gate open
+- **THEN** the log reads `decision fresh=1 mayAlert=true … outcome=fired sound=Glass`, then the play and the flash
+
+#### Scenario: A yellow inside the quiet start
+- **WHEN** an agent turns yellow in the first 10 seconds after the alert starts
+- **THEN** the log reads `outcome=gated` with `quiet=true`, and Kannu plays nothing
+
 ### Requirement: Reduce Motion gives a static glow
 When the system's Reduce Motion setting is on at the moment of the alert, Kannu SHALL draw a static glow in the
 awaiting-input colour instead of the moving shimmer.

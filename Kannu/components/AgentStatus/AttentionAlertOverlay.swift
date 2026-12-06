@@ -22,8 +22,12 @@ import SwiftUI
 /// The attention alert drawn over a notch's body: the notch's fill (`ContentView.notchBodyFill`) and the
 /// lock-screen pill (`LockScreenLiveActivityOverlay`), each of which clips it to its own shape. A leaf:
 /// it observes only `AttentionAlertManager`, which publishes twice per alert, and draws nothing between
-/// alerts. `ContentView` also subscribes to the flash's id, without observing, to reveal a hidden island.
+/// alerts. `ContentView` and the lock-screen pill also subscribe to the flash's id, without observing: the
+/// notch to reveal a hidden island, the pill to show the agent while the band crosses it.
 struct AttentionAlertOverlay: View {
+    /// The camera housing's width, centred in the body, on a notched MacBook's built-in display outside
+    /// Dynamic Island mode; nil elsewhere. It has no pixels, so the shimmer runs out from its edges.
+    var cutoutWidth: CGFloat? = nil
     /// Snapshot boards only: draw this flash, pinned, instead of following the manager.
     var preview: AttentionAlertPreview? = nil
 
@@ -33,9 +37,10 @@ struct AttentionAlertOverlay: View {
     var body: some View {
         ZStack {
             if let preview {
-                AttentionAlertFlashView(visual: preview.visual, tint: awaitingColor.neonColor, pinnedPhase: preview.phase)
+                AttentionAlertFlashView(visual: preview.visual, tint: awaitingColor.neonColor, cutoutWidth: cutoutWidth,
+                                        pinnedPhase: preview.phase)
             } else if let flash = manager.flash {
-                AttentionAlertFlashView(visual: flash.visual, tint: awaitingColor.neonColor)
+                AttentionAlertFlashView(visual: flash.visual, tint: awaitingColor.neonColor, cutoutWidth: cutoutWidth)
                     .id(flash.id)
                     .transition(.opacity)
             }
@@ -53,14 +58,16 @@ struct AttentionAlertPreview: Equatable {
 
 /// One flash. The shimmer is two sweeps of a bright band in the awaiting-input colour, then it stops:
 /// a finite `repeatCount`, never `repeatForever` and never a `TimelineView`, so nothing keeps ticking if
-/// the window is hidden (docs/REGRESSIONS.md entry 22). The glow is still: the colour's wash and a
-/// soft rim, for Reduce Motion.
+/// the window is hidden (docs/REGRESSIONS.md entry 22). Around a camera housing it is two mirrored bands
+/// running out from the housing's edges, on the same clock (`AttentionAlertSweep`). The glow is still:
+/// the colour's wash and a soft rim, for Reduce Motion.
 struct AttentionAlertFlashView: View {
     static let sweepDuration: TimeInterval = 1.0
     static let sweeps = 2
 
     let visual: AttentionAlertVisual
     let tint: Color
+    var cutoutWidth: CGFloat? = nil
     /// Pins the sweep at one point, for snapshot boards; nil animates.
     var pinnedPhase: CGFloat? = nil
 
@@ -75,27 +82,15 @@ struct AttentionAlertFlashView: View {
 
     private var shimmer: some View {
         GeometryReader { proxy in
-            let width = proxy.size.width
             let height = proxy.size.height
-            let band = max(height * 2.5, width * 0.3)
-            let progress = pinnedPhase ?? phase
-            LinearGradient(
-                colors: [
-                    .clear,
-                    tint.opacity(0.25),
-                    tint.opacity(0.7),
-                    Color.white.opacity(0.85),
-                    tint.opacity(0.7),
-                    tint.opacity(0.25),
-                    .clear,
-                ],
-                startPoint: .leading,
-                endPoint: .trailing
-            )
-            .frame(width: band, height: height * 2.2)
-            .rotationEffect(.degrees(18))
-            .offset(x: progress * (width + band) - band, y: -height * 0.6)
-            .blur(radius: 2)
+            let bands = AttentionAlertSweep.bands(width: Double(proxy.size.width), height: Double(height),
+                                                  cutoutWidth: cutoutWidth.map(Double.init))
+            let progress = Double(pinnedPhase ?? phase)
+            ZStack(alignment: .topLeading) {
+                ForEach(bands.indices, id: \.self) { index in
+                    band(bands[index], height: height, progress: progress)
+                }
+            }
         }
         .onAppear {
             guard pinnedPhase == nil else { return }
@@ -103,6 +98,27 @@ struct AttentionAlertFlashView: View {
                 phase = 1
             }
         }
+    }
+
+    private func band(_ band: AttentionAlertBand, height: CGFloat, progress: Double) -> some View {
+        let width = CGFloat(band.width)
+        return LinearGradient(
+            colors: [
+                .clear,
+                tint.opacity(0.25),
+                tint.opacity(0.7),
+                Color.white.opacity(0.85),
+                tint.opacity(0.7),
+                tint.opacity(0.25),
+                .clear,
+            ],
+            startPoint: .leading,
+            endPoint: .trailing
+        )
+        .frame(width: width, height: height * 2.2)
+        .rotationEffect(.degrees(band.mirrored ? -AttentionAlertSweep.lean : AttentionAlertSweep.lean))
+        .offset(x: CGFloat(band.centreX(at: progress)) - width / 2, y: -height * 0.6)
+        .blur(radius: 2)
     }
 
     private var glow: some View {
