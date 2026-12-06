@@ -4,6 +4,16 @@ Each commit must add one new entry under `## [Unreleased]` before committing.
 
 ## [Unreleased]
 
+### 2026-12-07 - Version 2.0.2, build 17
+- **Developer label:** "Yes, start 2.0.2"
+- **Agent label:** Claude Code (Opus 5.5) — the version, the build and the release notes for 2.0.2
+- **Changes:**
+  - `MARKETING_VERSION` 2.0.1 → 2.0.2 and `CURRENT_PROJECT_VERSION` 16 → 17, in both configurations. 2.0.1 holds
+    build 16, so Sparkle orders 2.0.2 after it. The codename stays Horus.
+  - docs/release-notes/2.0.2.md: the title, the summary and the requirements line, and a line for the album art's
+    CPU fix (#101) beside the attention alert's (#102). The draft comment goes, because the release workflow
+    publishes the file as it stands.
+
 ### 2026-12-06 - The lock-screen pill shows the agent a flash is for, and the 2.0.2 note says when the bands run
 - **Developer label:** CodeRabbit's review of #102: "Show a waiting session during the flash reveal" and "Qualify the outward-shimmer claim to the closed notch"
 - **Agent label:** Claude Code (Opus 5.5) — carry the waiting agent on each flash to the lock pill, and qualify the release-note line
