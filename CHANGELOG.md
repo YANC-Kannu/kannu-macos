@@ -4,6 +4,26 @@ Each commit must add one new entry under `## [Unreleased]` before committing.
 
 ## [Unreleased]
 
+### 2026-12-07 - Strings that still read in English in twelve languages are translated
+- **Developer label:** "Translate the user-facing strings in Kannu/Localizable.xcstrings that are still English in other languages"
+- **Agent label:** Claude Code (Opus 5.5) — translate every `needs_review` value still equal to its English key, in the catalog's own wording, and keep Xcode's file format
+- **Changes:**
+  - `Kannu/Localizable.xcstrings`: 533 values that were `needs_review` and still the English key now hold a
+    translation, state `translated`: Hungarian 137, Arabic 135, Ukrainian 81, Spanish 71, Czech 66, Portuguese
+    (Brazil) 20, Italian 8, Polish 8, Korean 4, and one each in French, Russian and German. "Cancel" now reads
+    "إلغاء" in Arabic and "Mégsem" in Hungarian.
+  - The wording follows the terms each language already uses in the catalog (the notch, live activities, HUD, the
+    menu bar, the agent states) and Apple's macOS wording for standard buttons. Names stay as they are: Kannu,
+    Lottie, GitHub, AirDrop, HUD, Pro.
+  - Seven values keep their English word, because it is the term that language already uses in the catalog; only
+    their state changes: "Inline" in French, Spanish and Portuguese (Brazil), "Error" and "General" in Spanish,
+    "Media" in Italian, "Lottie JSON URL" in Korean.
+  - Left as they were: values that are only format specifiers or punctuation (`%@`, `(%@)`, `%d%%`, the empty
+    string), the entries marked Don't Translate (`OK`, `AirDrop`, `Download`, `Downloads`, `GitHub`, `HUDs`,
+    `LinkedIn` and a URL), and English (UK), whose English values are correct.
+  - The catalog is rewritten by a script that reproduces Xcode's output byte for byte, so the diff is the 533
+    `state` lines and the 526 `value` lines that changed, with no reordering.
+
 ### 2026-12-07 - Version 2.0.2, build 17
 - **Developer label:** "Yes, start 2.0.2"
 - **Agent label:** Claude Code (Opus 5.5) — the version, the build and the release notes for 2.0.2
