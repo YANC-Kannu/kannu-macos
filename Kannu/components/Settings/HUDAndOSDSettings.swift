@@ -450,14 +450,14 @@ struct HUDAndOSDSettingsView: View {
             Toggle("Interactive (drag to change)", isOn: $verticalHUDInteractive)
             SettingsRow("Material") {
                 SettingsSelect("Material", selection: $verticalHUDMaterial,
-                               options: availableVerticalMaterials, optionTitle: \.rawValue)
+                               options: availableVerticalMaterials, optionTitle: \.localizedName)
             }
 
             if verticalHUDMaterial == .liquid {
                 if #available(macOS 26.0, *) {
                     SettingsRow("Glass mode") {
                         SettingsSelect("Glass mode", selection: $verticalHUDLiquidGlassCustomizationMode,
-                                       options: LockScreenGlassCustomizationMode.allCases, optionTitle: \.rawValue,
+                                       options: LockScreenGlassCustomizationMode.allCases, optionTitle: \.localizedName,
                                        style: .segmented)
                     }
 
