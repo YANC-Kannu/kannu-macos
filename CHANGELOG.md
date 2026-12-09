@@ -24,6 +24,29 @@ Each commit must add one new entry under `## [Unreleased]` before committing.
   - The catalog is rewritten by a script that reproduces Xcode's output byte for byte, so the diff is the 533
     `state` lines and the 526 `value` lines that changed, with no reordering.
 
+### 2026-12-07 - The OSD pickers, the tab count and the Shelf alert's OK button follow the app's language
+- **Developer label:** "Fix two code-level localization bugs in Kannu, found during a translation review of `Kannu/Localizable.xcstrings`", and the Shelf alert's bare "OK" found in the same review
+- **Agent label:** Claude Code (Opus 5.5) — `localizedName` for the OSD material and icon-colour enums, plural variations for the tab count, `String(localized:)` for the OK button, and catalog entries written as Xcode's sync writes them
+- **Changes:**
+  - HUD & OSD settings: the Custom OSD's Material and Icon & progress color pickers and the Vertical bar's
+    Material picker showed the `OSDMaterial` and `OSDIconColorStyle` raw values ("Frosted Glass", "Solid Dark",
+    "White (Transparent)") in every language. Both enums gain `localizedName` (`String(localized:)`, the
+    `ExternalDisplayStyle` idiom), and those pickers and the two Glass mode pickers beside them, whose
+    `LockScreenGlassCustomizationMode` already had one, use it. The raw values are the stored `Defaults` values
+    and do not change.
+  - Appearance › Notch width: the tab count passed an English "s" as an argument, so every language showed it
+    (Chinese read "个标签页s"). The line is now one key, `%lld tabs enabled · min %lld px`, whose English carries
+    plural variations on the count: "1 tab enabled", "2 tabs enabled".
+  - Shelf: the image-conversion error alert's button was a bare `"OK"`, so it stayed English; it now reads the
+    catalog's `OK` key, as `NSAlert.popError` does.
+  - `Kannu/Localizable.xcstrings`: 112 added lines and nothing else. Nine new option keys as empty entries for
+    the translation passes ("Solid Dark", "Solid Light", "Solid Auto", "White (Transparent)", "Light Gray",
+    "Dark Gray", "Black", "Black (Transparent)", "Auto (Transparent)"); "Frosted Glass", "Liquid Glass",
+    "White" and "Auto" already exist and keep their translations. The new tab-count key carries the five
+    translations the old key had, without the suffix: Korean, Dutch (with its own one/other forms), Russian
+    (in the catalog's "label: count" form), Turkish and Chinese (Simplified). The old key is marked stale.
+    Each of these entries is byte-identical to what Xcode 27.2's `xcstringstool sync` writes.
+
 ### 2026-12-07 - Version 2.0.2, build 17
 - **Developer label:** "Yes, start 2.0.2"
 - **Agent label:** Claude Code (Opus 5.5) — the version, the build and the release notes for 2.0.2
