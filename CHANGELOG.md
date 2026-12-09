@@ -4,6 +4,20 @@ Each commit must add one new entry under `## [Unreleased]` before committing.
 
 ## [Unreleased]
 
+### 2026-12-09 - Act on CodeRabbit's review of #105: the Now Playing and hover labels use the names their translated text gives them
+- **Developer label:** CodeRabbit's review of #105: "Match the music-source option name." and "Make the hover setting name match its footer.", answered "Yes, fix them"
+- **Agent label:** Claude Code (Opus 5.5) — add the two labels' missing translations, each exactly the name the translated description or footer already uses, written byte for byte as Xcode writes the catalog
+- **Changes:**
+  - `Kannu/Localizable.xcstrings`: the "Now Playing" music-source option gains Arabic "قيد التشغيل الآن" and
+    Hungarian "Most játszott", the names its translated description already uses, so the picker shows the
+    option the description names.
+  - "Open notch on hover" gains Arabic, Czech, German, Spanish, Hungarian and Ukrainian, each the name the
+    two-finger swipe footer gives the toggle in that language; German keeps the footer's existing
+    "Notch bei Mausberührung öffnen".
+  - French and Brazilian Portuguese are left for the queued wrong-text fixes: those footers predate this branch,
+    and their own names are wrong ("au survolant", and "no foco", which means "on focus").
+  - 8 values added to 2 entries, state `translated`; nothing else in the file changes.
+
 ### 2026-12-07 - Strings that still read in English in twelve languages are translated
 - **Developer label:** "Translate the user-facing strings in Kannu/Localizable.xcstrings that are still English in other languages"
 - **Agent label:** Claude Code (Opus 5.5) — translate every `needs_review` value still equal to its English key, in the catalog's own wording, and keep Xcode's file format
