@@ -4,6 +4,40 @@ Each commit must add one new entry under `## [Unreleased]` before committing.
 
 ## [Unreleased]
 
+### 2026-12-09 - Act on CodeRabbit's review of #105: the Now Playing and hover labels use the names their translated text gives them
+- **Developer label:** CodeRabbit's review of #105: "Match the music-source option name." and "Make the hover setting name match its footer.", answered "Yes, fix them"
+- **Agent label:** Claude Code (Opus 5.5) — add the two labels' missing translations, each exactly the name the translated description or footer already uses, written byte for byte as Xcode writes the catalog
+- **Changes:**
+  - `Kannu/Localizable.xcstrings`: the "Now Playing" music-source option gains Arabic "قيد التشغيل الآن" and
+    Hungarian "Most játszott", the names its translated description already uses, so the picker shows the
+    option the description names.
+  - "Open notch on hover" gains Arabic, Czech, German, Spanish, Hungarian and Ukrainian, each the name the
+    two-finger swipe footer gives the toggle in that language; German keeps the footer's existing
+    "Notch bei Mausberührung öffnen".
+  - French and Brazilian Portuguese are left for the queued wrong-text fixes: those footers predate this branch,
+    and their own names are wrong ("au survolant", and "no foco", which means "on focus").
+  - 8 values added to 2 entries, state `translated`; nothing else in the file changes.
+
+### 2026-12-07 - Strings that still read in English in twelve languages are translated
+- **Developer label:** "Translate the user-facing strings in Kannu/Localizable.xcstrings that are still English in other languages"
+- **Agent label:** Claude Code (Opus 5.5) — translate every `needs_review` value still equal to its English key, in the catalog's own wording, and keep Xcode's file format
+- **Changes:**
+  - `Kannu/Localizable.xcstrings`: 533 values that were `needs_review` and still the English key now hold a
+    translation, state `translated`: Hungarian 137, Arabic 135, Ukrainian 81, Spanish 71, Czech 66, Portuguese
+    (Brazil) 20, Italian 8, Polish 8, Korean 4, and one each in French, Russian and German. "Cancel" now reads
+    "إلغاء" in Arabic and "Mégsem" in Hungarian.
+  - The wording follows the terms each language already uses in the catalog (the notch, live activities, HUD, the
+    menu bar, the agent states) and Apple's macOS wording for standard buttons. Names stay as they are: Kannu,
+    Lottie, GitHub, AirDrop, HUD, Pro.
+  - Seven values keep their English word, because it is the term that language already uses in the catalog; only
+    their state changes: "Inline" in French, Spanish and Portuguese (Brazil), "Error" and "General" in Spanish,
+    "Media" in Italian, "Lottie JSON URL" in Korean.
+  - Left as they were: values that are only format specifiers or punctuation (`%@`, `(%@)`, `%d%%`, the empty
+    string), the entries marked Don't Translate (`OK`, `AirDrop`, `Download`, `Downloads`, `GitHub`, `HUDs`,
+    `LinkedIn` and a URL), and English (UK), whose English values are correct.
+  - The catalog is rewritten by a script that reproduces Xcode's output byte for byte, so the diff is the 533
+    `state` lines and the 526 `value` lines that changed, with no reordering.
+
 ### 2026-12-07 - The OSD pickers, the tab count and the Shelf alert's OK button follow the app's language
 - **Developer label:** "Fix two code-level localization bugs in Kannu, found during a translation review of `Kannu/Localizable.xcstrings`", and the Shelf alert's bare "OK" found in the same review
 - **Agent label:** Claude Code (Opus 5.5) — `localizedName` for the OSD material and icon-colour enums, plural variations for the tab count, `String(localized:)` for the OK button, and catalog entries written as Xcode's sync writes them

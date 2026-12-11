@@ -960,8 +960,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "'Now Playing' was the only option on previous versions and works with all media apps."
+            "state" : "translated",
+            "value" : "كان «قيد التشغيل الآن» الخيار الوحيد في الإصدارات السابقة، وهو يعمل مع جميع تطبيقات الوسائط."
           }
         },
         "cs" : {
@@ -1002,8 +1002,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "'Now Playing' was the only option on previous versions and works with all media apps."
+            "state" : "translated",
+            "value" : "A korábbi verziókban a „Most játszott” volt az egyetlen lehetőség, és minden médiaalkalmazással működik."
           }
         },
         "it" : {
@@ -1185,8 +1185,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%.0f seconds"
+            "state" : "translated",
+            "value" : "%.0f ثانية"
           }
         },
         "cs" : {
@@ -1227,8 +1227,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%.0f seconds"
+            "state" : "translated",
+            "value" : "%.0f másodperc"
           }
         },
         "it" : {
@@ -1298,14 +1298,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%.1fs"
+            "state" : "translated",
+            "value" : "%.1f ث"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%.1fs"
+            "state" : "translated",
+            "value" : "%.1f s"
           }
         },
         "de" : {
@@ -1328,8 +1328,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%.1fs"
+            "state" : "translated",
+            "value" : "%.1f s"
           }
         },
         "fr" : {
@@ -1340,20 +1340,20 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%.1fs"
+            "state" : "translated",
+            "value" : "%.1f mp"
           }
         },
         "it" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%.1fs"
+            "state" : "translated",
+            "value" : "%.1f s"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%.1fs"
+            "state" : "translated",
+            "value" : "%.1f초"
           }
         },
         "nl" : {
@@ -1364,8 +1364,8 @@
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%.1fs"
+            "state" : "translated",
+            "value" : "%.1f s"
           }
         },
         "pt-BR" : {
@@ -1394,8 +1394,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%.1fs"
+            "state" : "translated",
+            "value" : "%.1f с"
           }
         },
         "zh-Hans" : {
@@ -4365,8 +4365,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "• Bug fixes"
+            "state" : "translated",
+            "value" : "• إصلاحات الأخطاء"
           }
         },
         "cs" : {
@@ -4407,8 +4407,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "• Bug fixes"
+            "state" : "translated",
+            "value" : "• Hibajavítások"
           }
         },
         "it" : {
@@ -4531,8 +4531,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "• Improved performance"
+            "state" : "translated",
+            "value" : "• تحسين الأداء"
           }
         },
         "cs" : {
@@ -4573,8 +4573,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "• Improved performance"
+            "state" : "translated",
+            "value" : "• Jobb teljesítmény"
           }
         },
         "it" : {
@@ -4697,8 +4697,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "• New feature 1"
+            "state" : "translated",
+            "value" : "• ميزة جديدة 1"
           }
         },
         "cs" : {
@@ -4739,8 +4739,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "• New feature 1"
+            "state" : "translated",
+            "value" : "• Új funkció 1"
           }
         },
         "it" : {
@@ -7360,8 +7360,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "About"
+            "state" : "translated",
+            "value" : "حول"
           }
         },
         "cs" : {
@@ -7402,8 +7402,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "About"
+            "state" : "translated",
+            "value" : "Névjegy"
           }
         },
         "it" : {
@@ -7628,8 +7628,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Access Denied"
+            "state" : "translated",
+            "value" : "تم رفض الوصول"
           }
         },
         "cs" : {
@@ -7670,8 +7670,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Access Denied"
+            "state" : "translated",
+            "value" : "Hozzáférés megtagadva"
           }
         },
         "it" : {
@@ -9359,8 +9359,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Add manually"
+            "state" : "translated",
+            "value" : "إضافة يدويًا"
           }
         },
         "cs" : {
@@ -9401,8 +9401,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Add manually"
+            "state" : "translated",
+            "value" : "Hozzáadás kézzel"
           }
         },
         "it" : {
@@ -9579,8 +9579,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Add new visualizer"
+            "state" : "translated",
+            "value" : "إضافة مرئيات جديدة"
           }
         },
         "cs" : {
@@ -9621,8 +9621,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Add new visualizer"
+            "state" : "translated",
+            "value" : "Új vizualizáció hozzáadása"
           }
         },
         "it" : {
@@ -9904,8 +9904,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Additional features"
+            "state" : "translated",
+            "value" : "ميزات إضافية"
           }
         },
         "cs" : {
@@ -9946,8 +9946,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Additional features"
+            "state" : "translated",
+            "value" : "További funkciók"
           }
         },
         "it" : {
@@ -11985,8 +11985,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "AirDrop service not available"
+            "state" : "translated",
+            "value" : "خدمة AirDrop غير متوفرة"
           }
         },
         "cs" : {
@@ -12027,8 +12027,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "AirDrop service not available"
+            "state" : "translated",
+            "value" : "Az AirDrop szolgáltatás nem érhető el"
           }
         },
         "it" : {
@@ -12651,8 +12651,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "All-day"
+            "state" : "translated",
+            "value" : "طوال اليوم"
           }
         },
         "cs" : {
@@ -12693,8 +12693,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "All-day"
+            "state" : "translated",
+            "value" : "Egész napos"
           }
         },
         "it" : {
@@ -12812,8 +12812,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Allow Access"
+            "state" : "translated",
+            "value" : "السماح بالوصول"
           }
         },
         "cs" : {
@@ -12854,8 +12854,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Allow Access"
+            "state" : "translated",
+            "value" : "Hozzáférés engedélyezése"
           }
         },
         "it" : {
@@ -13349,8 +13349,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Always hide in fullscreen"
+            "state" : "translated",
+            "value" : "الإخفاء دائمًا في وضع ملء الشاشة"
           }
         },
         "cs" : {
@@ -13391,8 +13391,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Always hide in fullscreen"
+            "state" : "translated",
+            "value" : "Mindig elrejtve teljes képernyőn"
           }
         },
         "it" : {
@@ -13462,8 +13462,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Always show tabs"
+            "state" : "translated",
+            "value" : "إظهار علامات التبويب دائمًا"
           }
         },
         "cs" : {
@@ -13504,8 +13504,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Always show tabs"
+            "state" : "translated",
+            "value" : "Lapok állandó megjelenítése"
           }
         },
         "it" : {
@@ -13899,8 +13899,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "App icon"
+            "state" : "translated",
+            "value" : "أيقونة التطبيق"
           }
         },
         "cs" : {
@@ -13941,8 +13941,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "App icon"
+            "state" : "translated",
+            "value" : "Alkalmazásikon"
           }
         },
         "it" : {
@@ -14120,8 +14120,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Appearance"
+            "state" : "translated",
+            "value" : "المظهر"
           }
         },
         "cs" : {
@@ -14162,8 +14162,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Appearance"
+            "state" : "translated",
+            "value" : "Megjelenés"
           }
         },
         "it" : {
@@ -15720,8 +15720,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Automatically check for updates"
+            "state" : "translated",
+            "value" : "التحقق من وجود تحديثات تلقائيًا"
           }
         },
         "cs" : {
@@ -15762,8 +15762,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Automatically check for updates"
+            "state" : "translated",
+            "value" : "Frissítések automatikus keresése"
           }
         },
         "it" : {
@@ -15833,8 +15833,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Automatically download updates"
+            "state" : "translated",
+            "value" : "تنزيل التحديثات تلقائيًا"
           }
         },
         "cs" : {
@@ -15875,8 +15875,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Automatically download updates"
+            "state" : "translated",
+            "value" : "Frissítések automatikus letöltése"
           }
         },
         "it" : {
@@ -16528,8 +16528,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Battery"
+            "state" : "translated",
+            "value" : "البطارية"
           }
         },
         "cs" : {
@@ -16570,8 +16570,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Battery"
+            "state" : "translated",
+            "value" : "Akkumulátor"
           }
         },
         "it" : {
@@ -17073,8 +17073,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Battery Settings"
+            "state" : "translated",
+            "value" : "إعدادات البطارية"
           }
         },
         "cs" : {
@@ -17115,8 +17115,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Battery Settings"
+            "state" : "translated",
+            "value" : "Akkumulátor-beállítások"
           }
         },
         "it" : {
@@ -17231,8 +17231,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Battery Status"
+            "state" : "translated",
+            "value" : "حالة البطارية"
           }
         },
         "cs" : {
@@ -17273,8 +17273,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Battery Status"
+            "state" : "translated",
+            "value" : "Akkumulátor állapota"
           }
         },
         "it" : {
@@ -18392,8 +18392,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Boost your productivity with Clipboard Manager"
+            "state" : "translated",
+            "value" : "عزّز إنتاجيتك مع مدير الحافظة"
           }
         },
         "cs" : {
@@ -18434,8 +18434,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Boost your productivity with Clipboard Manager"
+            "state" : "translated",
+            "value" : "Növeld a hatékonyságodat a vágólapkezelővel"
           }
         },
         "it" : {
@@ -18664,8 +18664,8 @@
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Breakdown"
+            "state" : "translated",
+            "value" : "Detalhamento"
           }
         },
         "ru" : {
@@ -19216,8 +19216,8 @@
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Built-in"
+            "state" : "translated",
+            "value" : "Integrado"
           }
         },
         "ru" : {
@@ -19443,8 +19443,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Calendar"
+            "state" : "translated",
+            "value" : "التقويم"
           }
         },
         "cs" : {
@@ -19485,8 +19485,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Calendar"
+            "state" : "translated",
+            "value" : "Naptár"
           }
         },
         "it" : {
@@ -20303,8 +20303,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Cancel"
+            "state" : "translated",
+            "value" : "إلغاء"
           }
         },
         "cs" : {
@@ -20345,8 +20345,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Cancel"
+            "state" : "translated",
+            "value" : "Mégsem"
           }
         },
         "it" : {
@@ -20742,8 +20742,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Charging"
+            "state" : "translated",
+            "value" : "قيد الشحن"
           }
         },
         "cs" : {
@@ -20784,8 +20784,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Charging"
+            "state" : "translated",
+            "value" : "Töltődik"
           }
         },
         "it" : {
@@ -20945,8 +20945,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Charging on Hold: Desktop Mode"
+            "state" : "translated",
+            "value" : "الشحن معلّق: وضع سطح المكتب"
           }
         },
         "cs" : {
@@ -20987,8 +20987,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Charging on Hold: Desktop Mode"
+            "state" : "translated",
+            "value" : "Töltés felfüggesztve: asztali mód"
           }
         },
         "it" : {
@@ -21163,8 +21163,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Check for Updates…"
+            "state" : "translated",
+            "value" : "التحقق من وجود تحديثات…"
           }
         },
         "cs" : {
@@ -21205,8 +21205,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Check for Updates…"
+            "state" : "translated",
+            "value" : "Frissítések keresése…"
           }
         },
         "it" : {
@@ -21595,8 +21595,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Choose a Music Source"
+            "state" : "translated",
+            "value" : "اختر مصدر الموسيقى"
           }
         },
         "cs" : {
@@ -21637,8 +21637,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Choose a Music Source"
+            "state" : "translated",
+            "value" : "Válassz zeneforrást"
           }
         },
         "it" : {
@@ -22290,8 +22290,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Circle"
+            "state" : "translated",
+            "value" : "دائرة"
           }
         },
         "cs" : {
@@ -22332,8 +22332,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Circle"
+            "state" : "translated",
+            "value" : "Kör"
           }
         },
         "it" : {
@@ -25030,8 +25030,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Close"
+            "state" : "translated",
+            "value" : "Bezárás"
           }
         },
         "it" : {
@@ -26348,8 +26348,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Coming soon"
+            "state" : "translated",
+            "value" : "Hamarosan"
           }
         },
         "it" : {
@@ -29702,8 +29702,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Custom height"
+            "state" : "translated",
+            "value" : "ارتفاع مخصص"
           }
         },
         "cs" : {
@@ -29744,8 +29744,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Custom height"
+            "state" : "translated",
+            "value" : "Egyéni magasság"
           }
         },
         "it" : {
@@ -30116,8 +30116,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Custom music live activity animation"
+            "state" : "translated",
+            "value" : "رسوم متحركة مخصصة للنشاط المباشر للموسيقى"
           }
         },
         "cs" : {
@@ -30158,8 +30158,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Custom music live activity animation"
+            "state" : "translated",
+            "value" : "Egyéni animáció a zenei élő tevékenységhez"
           }
         },
         "it" : {
@@ -30641,8 +30641,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Custom vizualizers (Lottie)"
+            "state" : "translated",
+            "value" : "مرئيات مخصصة (Lottie)"
           }
         },
         "cs" : {
@@ -30683,8 +30683,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Custom vizualizers (Lottie)"
+            "state" : "translated",
+            "value" : "Egyéni vizualizációk (Lottie)"
           }
         },
         "it" : {
@@ -30911,8 +30911,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Customize in Settings"
+            "state" : "translated",
+            "value" : "التخصيص في الإعدادات"
           }
         },
         "cs" : {
@@ -30953,8 +30953,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Customize in Settings"
+            "state" : "translated",
+            "value" : "Testreszabás a Beállításokban"
           }
         },
         "it" : {
@@ -31161,8 +31161,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Default"
+            "state" : "translated",
+            "value" : "افتراضي"
           }
         },
         "cs" : {
@@ -31203,8 +31203,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Default"
+            "state" : "translated",
+            "value" : "Alapértelmezett"
           }
         },
         "it" : {
@@ -31955,8 +31955,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Description"
+            "state" : "translated",
+            "value" : "الوصف"
           }
         },
         "cs" : {
@@ -31997,8 +31997,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Description"
+            "state" : "translated",
+            "value" : "Leírás"
           }
         },
         "it" : {
@@ -32804,8 +32804,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Disable"
+            "state" : "translated",
+            "value" : "تعطيل"
           }
         },
         "cs" : {
@@ -32846,8 +32846,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Disable"
+            "state" : "translated",
+            "value" : "Letiltás"
           }
         },
         "it" : {
@@ -32876,8 +32876,8 @@
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Disable"
+            "state" : "translated",
+            "value" : "Desativar"
           }
         },
         "ru" : {
@@ -32916,8 +32916,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Disabled"
+            "state" : "translated",
+            "value" : "معطّل"
           }
         },
         "cs" : {
@@ -32958,8 +32958,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Disabled"
+            "state" : "translated",
+            "value" : "Letiltva"
           }
         },
         "it" : {
@@ -35059,8 +35059,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Drop files here"
+            "state" : "translated",
+            "value" : "أفلت الملفات هنا"
           }
         },
         "cs" : {
@@ -35101,8 +35101,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Drop files here"
+            "state" : "translated",
+            "value" : "Húzd ide a fájlokat"
           }
         },
         "it" : {
@@ -35767,8 +35767,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Easily copy, store, and manage your most-used content. Upgrade now for advanced features like multi-item storage and quick access!"
+            "state" : "translated",
+            "value" : "انسخ المحتوى الذي تستخدمه كثيرًا وخزّنه وأدِره بسهولة. قم بالترقية الآن للحصول على ميزات متقدمة مثل تخزين عناصر متعددة والوصول السريع!"
           }
         },
         "cs" : {
@@ -35809,8 +35809,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Easily copy, store, and manage your most-used content. Upgrade now for advanced features like multi-item storage and quick access!"
+            "state" : "translated",
+            "value" : "Másold, tárold és kezeld könnyedén a leggyakrabban használt tartalmaidat. Válts most a bővített funkciókért, például a több elem tárolásáért és a gyors hozzáférésért!"
           }
         },
         "it" : {
@@ -35863,8 +35863,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Easily copy, store, and manage your most-used content. Upgrade now for advanced features like multi-item storage and quick access!"
+            "state" : "translated",
+            "value" : "Легко копіюйте, зберігайте та впорядковуйте вміст, яким користуєтеся найчастіше. Оновіться зараз, щоб отримати розширені функції, як-от зберігання кількох елементів і швидкий доступ!"
           }
         },
         "zh-Hans" : {
@@ -36014,8 +36014,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Edit layout"
+            "state" : "translated",
+            "value" : "تعديل التخطيط"
           }
         },
         "cs" : {
@@ -36056,8 +36056,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Edit layout"
+            "state" : "translated",
+            "value" : "Elrendezés szerkesztése"
           }
         },
         "it" : {
@@ -37646,14 +37646,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Enable colored spectrograms"
+            "state" : "translated",
+            "value" : "تفعيل المخططات الطيفية الملوّنة"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Enable colored spectrograms"
+            "state" : "translated",
+            "value" : "Povolit barevné spektrogramy"
           }
         },
         "de" : {
@@ -37676,8 +37676,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Enable colored spectrograms"
+            "state" : "translated",
+            "value" : "Activar espectrogramas en color"
           }
         },
         "fr" : {
@@ -37688,20 +37688,20 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Enable colored spectrograms"
+            "state" : "translated",
+            "value" : "Színes spektrogramok engedélyezése"
           }
         },
         "it" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Enable colored spectrograms"
+            "state" : "translated",
+            "value" : "Attiva spettrogrammi colorati"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Enable colored spectrograms"
+            "state" : "translated",
+            "value" : "컬러 스펙트로그램 활성화"
           }
         },
         "nl" : {
@@ -37712,14 +37712,14 @@
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Enable colored spectrograms"
+            "state" : "translated",
+            "value" : "Włącz kolorowe spektrogramy"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Enable colored spectrograms"
+            "state" : "translated",
+            "value" : "Ativar espectrogramas coloridos"
           }
         },
         "ru" : {
@@ -37742,8 +37742,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Enable colored spectrograms"
+            "state" : "translated",
+            "value" : "Увімкнути кольорові спектрограми"
           }
         },
         "zh-Hans" : {
@@ -38432,14 +38432,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Enable haptics"
+            "state" : "translated",
+            "value" : "تفعيل الاستجابة اللمسية"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Enable haptics"
+            "state" : "translated",
+            "value" : "Zapnout haptickou odezvu"
           }
         },
         "de" : {
@@ -38462,8 +38462,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Enable haptics"
+            "state" : "translated",
+            "value" : "Activar respuesta háptica"
           }
         },
         "fr" : {
@@ -38474,14 +38474,14 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Enable haptics"
+            "state" : "translated",
+            "value" : "Haptikus visszajelzés engedélyezése"
           }
         },
         "it" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Enable haptics"
+            "state" : "translated",
+            "value" : "Attiva feedback aptico"
           }
         },
         "ko" : {
@@ -38498,14 +38498,14 @@
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Enable haptics"
+            "state" : "translated",
+            "value" : "Włącz reakcje haptyczne"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Enable haptics"
+            "state" : "translated",
+            "value" : "Ativar retorno tátil"
           }
         },
         "ru" : {
@@ -38545,8 +38545,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Enable HUD replacement"
+            "state" : "translated",
+            "value" : "تفعيل استبدال HUD"
           }
         },
         "cs" : {
@@ -38587,8 +38587,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Enable HUD replacement"
+            "state" : "translated",
+            "value" : "HUD-csere engedélyezése"
           }
         },
         "it" : {
@@ -38617,8 +38617,8 @@
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Enable HUD replacement"
+            "state" : "translated",
+            "value" : "Ativar substituição do HUD"
           }
         },
         "ru" : {
@@ -38641,8 +38641,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Enable HUD replacement"
+            "state" : "translated",
+            "value" : "Увімкнути заміну HUD"
           }
         },
         "zh-Hans" : {
@@ -39041,8 +39041,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Enable music live activity"
+            "state" : "translated",
+            "value" : "تفعيل النشاط المباشر للموسيقى"
           }
         },
         "cs" : {
@@ -39083,8 +39083,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Enable music live activity"
+            "state" : "translated",
+            "value" : "Zenei élő tevékenység engedélyezése"
           }
         },
         "it" : {
@@ -39137,8 +39137,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Enable music live activity"
+            "state" : "translated",
+            "value" : "Увімкнути живу активність музики"
           }
         },
         "zh-Hans" : {
@@ -40419,8 +40419,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Enhance your experience with HUDs"
+            "state" : "translated",
+            "value" : "حسِّن تجربتك باستخدام HUD"
           }
         },
         "cs" : {
@@ -40461,8 +40461,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Enhance your experience with HUDs"
+            "state" : "translated",
+            "value" : "Tedd jobbá az élményt HUD-okkal"
           }
         },
         "it" : {
@@ -40515,8 +40515,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Enhance your experience with HUDs"
+            "state" : "translated",
+            "value" : "Покращте свій досвід за допомогою HUD"
           }
         },
         "zh-Hans" : {
@@ -40532,8 +40532,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Enjoy your free time!"
+            "state" : "translated",
+            "value" : "استمتع بوقت فراغك!"
           }
         },
         "cs" : {
@@ -40574,8 +40574,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Enjoy your free time!"
+            "state" : "translated",
+            "value" : "Élvezd a szabadidődet!"
           }
         },
         "it" : {
@@ -40909,8 +40909,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Error"
+            "state" : "translated",
+            "value" : "خطأ"
           }
         },
         "cs" : {
@@ -40939,7 +40939,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Error"
           }
         },
@@ -40951,8 +40951,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Error"
+            "state" : "translated",
+            "value" : "Hiba"
           }
         },
         "it" : {
@@ -41168,8 +41168,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Exit"
+            "state" : "translated",
+            "value" : "خروج"
           }
         },
         "cs" : {
@@ -41210,8 +41210,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Exit"
+            "state" : "translated",
+            "value" : "Kilépés"
           }
         },
         "it" : {
@@ -41618,8 +41618,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Extensions"
+            "state" : "translated",
+            "value" : "الامتدادات"
           }
         },
         "cs" : {
@@ -41660,8 +41660,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Extensions"
+            "state" : "translated",
+            "value" : "Bővítmények"
           }
         },
         "it" : {
@@ -42234,8 +42234,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Finish"
+            "state" : "translated",
+            "value" : "إنهاء"
           }
         },
         "cs" : {
@@ -42276,8 +42276,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Finish"
+            "state" : "translated",
+            "value" : "Befejezés"
           }
         },
         "it" : {
@@ -44639,8 +44639,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "General"
+            "state" : "translated",
+            "value" : "عام"
           }
         },
         "cs" : {
@@ -44669,7 +44669,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "General"
           }
         },
@@ -44681,8 +44681,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "General"
+            "state" : "translated",
+            "value" : "Általános"
           }
         },
         "it" : {
@@ -44735,8 +44735,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "General"
+            "state" : "translated",
+            "value" : "Загальні"
           }
         },
         "zh-Hans" : {
@@ -44751,8 +44751,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Gesture control"
+            "state" : "translated",
+            "value" : "التحكم بالإيماءات"
           }
         },
         "cs" : {
@@ -44793,8 +44793,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Gesture control"
+            "state" : "translated",
+            "value" : "Vezérlés kézmozdulatokkal"
           }
         },
         "it" : {
@@ -44863,8 +44863,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Gesture sensitivity"
+            "state" : "translated",
+            "value" : "حساسية الإيماءات"
           }
         },
         "cs" : {
@@ -44905,8 +44905,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Gesture sensitivity"
+            "state" : "translated",
+            "value" : "Kézmozdulatok érzékenysége"
           }
         },
         "it" : {
@@ -45023,8 +45023,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Get started"
+            "state" : "translated",
+            "value" : "ابدأ"
           }
         },
         "cs" : {
@@ -45065,8 +45065,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Get started"
+            "state" : "translated",
+            "value" : "Kezdjük"
           }
         },
         "it" : {
@@ -45119,8 +45119,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Get started"
+            "state" : "translated",
+            "value" : "Почати"
           }
         },
         "zh-Hans" : {
@@ -45720,8 +45720,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Got it!"
+            "state" : "translated",
+            "value" : "فهمت!"
           }
         },
         "cs" : {
@@ -45762,8 +45762,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Got it!"
+            "state" : "translated",
+            "value" : "Értem!"
           }
         },
         "it" : {
@@ -45816,8 +45816,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Got it!"
+            "state" : "translated",
+            "value" : "Зрозуміло!"
           }
         },
         "zh-Hans" : {
@@ -46020,8 +46020,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Gradient"
+            "state" : "translated",
+            "value" : "متدرّج"
           }
         },
         "cs" : {
@@ -46062,8 +46062,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Gradient"
+            "state" : "translated",
+            "value" : "Színátmenetes"
           }
         },
         "it" : {
@@ -46086,8 +46086,8 @@
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Gradient"
+            "state" : "translated",
+            "value" : "Gradientowy"
           }
         },
         "pt-BR" : {
@@ -47165,8 +47165,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Hide only when NowPlaying app is in fullscreen"
+            "state" : "translated",
+            "value" : "الإخفاء فقط عندما يكون تطبيق تشغيل الوسائط في وضع ملء الشاشة"
           }
         },
         "cs" : {
@@ -47195,8 +47195,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Hide only when NowPlaying app is in fullscreen"
+            "state" : "translated",
+            "value" : "Ocultar solo cuando la app en reproducción esté en pantalla completa"
           }
         },
         "fr" : {
@@ -47207,8 +47207,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Hide only when NowPlaying app is in fullscreen"
+            "state" : "translated",
+            "value" : "Csak akkor elrejtve, ha a lejátszó alkalmazás teljes képernyős"
           }
         },
         "it" : {
@@ -47261,8 +47261,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Hide only when NowPlaying app is in fullscreen"
+            "state" : "translated",
+            "value" : "Приховувати лише тоді, коли застосунок, що відтворює медіа, працює в повноекранному режимі"
           }
         },
         "zh-Hans" : {
@@ -47427,8 +47427,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Hierarchical"
+            "state" : "translated",
+            "value" : "هرمي"
           }
         },
         "cs" : {
@@ -47457,8 +47457,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Hierarchical"
+            "state" : "translated",
+            "value" : "Jerárquico"
           }
         },
         "fr" : {
@@ -47469,8 +47469,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Hierarchical"
+            "state" : "translated",
+            "value" : "Hierarchikus"
           }
         },
         "it" : {
@@ -47523,8 +47523,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Hierarchical"
+            "state" : "translated",
+            "value" : "Ієрархічний"
           }
         },
         "zh-Hans" : {
@@ -47540,8 +47540,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "High"
+            "state" : "translated",
+            "value" : "مرتفع"
           }
         },
         "cs" : {
@@ -47582,8 +47582,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "High"
+            "state" : "translated",
+            "value" : "Magas"
           }
         },
         "it" : {
@@ -48632,8 +48632,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "HUD style"
+            "state" : "translated",
+            "value" : "نمط HUD"
           }
         },
         "cs" : {
@@ -48662,8 +48662,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "HUD style"
+            "state" : "translated",
+            "value" : "Estilo del HUD"
           }
         },
         "fr" : {
@@ -48674,8 +48674,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "HUD style"
+            "state" : "translated",
+            "value" : "HUD stílusa"
           }
         },
         "it" : {
@@ -48728,8 +48728,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "HUD style"
+            "state" : "translated",
+            "value" : "Стиль HUD"
           }
         },
         "zh-Hans" : {
@@ -49620,8 +49620,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "In progress"
+            "state" : "translated",
+            "value" : "قيد التنفيذ"
           }
         },
         "cs" : {
@@ -49662,8 +49662,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "In progress"
+            "state" : "translated",
+            "value" : "Folyamatban"
           }
         },
         "it" : {
@@ -49893,14 +49893,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Inline"
+            "state" : "translated",
+            "value" : "ضمن السطر"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Inline"
+            "state" : "translated",
+            "value" : "V řádku"
           }
         },
         "de" : {
@@ -49923,20 +49923,20 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Inline"
           }
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Inline"
           }
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Inline"
+            "state" : "translated",
+            "value" : "Beágyazott"
           }
         },
         "it" : {
@@ -49965,7 +49965,7 @@
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Inline"
           }
         },
@@ -49989,8 +49989,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Inline"
+            "state" : "translated",
+            "value" : "У рядку"
           }
         },
         "zh-Hans" : {
@@ -50017,8 +50017,8 @@
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Inline snapshot preview"
+            "state" : "translated",
+            "value" : "Prévia do snapshot inline"
           }
         },
         "ru" : {
@@ -50261,8 +50261,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Installed extensions"
+            "state" : "translated",
+            "value" : "الامتدادات المثبّتة"
           }
         },
         "cs" : {
@@ -50291,8 +50291,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Installed extensions"
+            "state" : "translated",
+            "value" : "Extensiones instaladas"
           }
         },
         "fr" : {
@@ -50303,8 +50303,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Installed extensions"
+            "state" : "translated",
+            "value" : "Telepített bővítmények"
           }
         },
         "it" : {
@@ -52772,8 +52772,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Later"
+            "state" : "translated",
+            "value" : "لاحقًا"
           }
         },
         "cs" : {
@@ -52802,8 +52802,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Later"
+            "state" : "translated",
+            "value" : "Más tarde"
           }
         },
         "fr" : {
@@ -52814,8 +52814,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Later"
+            "state" : "translated",
+            "value" : "Később"
           }
         },
         "it" : {
@@ -55918,14 +55918,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Lottie JSON URL"
+            "state" : "translated",
+            "value" : "عنوان URL لملف Lottie JSON"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Lottie JSON URL"
+            "state" : "translated",
+            "value" : "URL adresa Lottie JSON"
           }
         },
         "de" : {
@@ -55948,8 +55948,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Lottie JSON URL"
+            "state" : "translated",
+            "value" : "URL del JSON de Lottie"
           }
         },
         "fr" : {
@@ -55960,8 +55960,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Lottie JSON URL"
+            "state" : "translated",
+            "value" : "Lottie JSON-fájl URL-címe"
           }
         },
         "it" : {
@@ -55972,7 +55972,7 @@
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Lottie JSON URL"
           }
         },
@@ -55984,14 +55984,14 @@
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Lottie JSON URL"
+            "state" : "translated",
+            "value" : "Adres URL pliku Lottie JSON"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Lottie JSON URL"
+            "state" : "translated",
+            "value" : "URL do JSON do Lottie"
           }
         },
         "ru" : {
@@ -56014,8 +56014,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Lottie JSON URL"
+            "state" : "translated",
+            "value" : "URL-адреса Lottie JSON"
           }
         },
         "zh-Hans" : {
@@ -56031,8 +56031,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Low"
+            "state" : "translated",
+            "value" : "منخفض"
           }
         },
         "cs" : {
@@ -56073,8 +56073,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Low"
+            "state" : "translated",
+            "value" : "Alacsony"
           }
         },
         "it" : {
@@ -56127,8 +56127,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Low"
+            "state" : "translated",
+            "value" : "Низький"
           }
         },
         "zh-Hans" : {
@@ -56315,8 +56315,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Low Power Mode"
+            "state" : "translated",
+            "value" : "وضع الطاقة المنخفضة"
           }
         },
         "cs" : {
@@ -56357,8 +56357,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Low Power Mode"
+            "state" : "translated",
+            "value" : "Alacsony fogyasztású mód"
           }
         },
         "it" : {
@@ -57036,14 +57036,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Match menubar height"
+            "state" : "translated",
+            "value" : "ارتفاع شريط القوائم"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Match menubar height"
+            "state" : "translated",
+            "value" : "Výška řádku nabídek"
           }
         },
         "de" : {
@@ -57066,8 +57066,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Match menubar height"
+            "state" : "translated",
+            "value" : "Altura de la barra de menús"
           }
         },
         "fr" : {
@@ -57078,8 +57078,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Match menubar height"
+            "state" : "translated",
+            "value" : "Menüsor magassága"
           }
         },
         "it" : {
@@ -57132,8 +57132,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Match menubar height"
+            "state" : "translated",
+            "value" : "Висота рядка меню"
           }
         },
         "zh-Hans" : {
@@ -57148,14 +57148,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Match real notch size"
+            "state" : "translated",
+            "value" : "الحجم الفعلي للشق"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Match real notch size"
+            "state" : "translated",
+            "value" : "Skutečná velikost notche"
           }
         },
         "de" : {
@@ -57178,8 +57178,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Match real notch size"
+            "state" : "translated",
+            "value" : "Tamaño real del notch"
           }
         },
         "fr" : {
@@ -57190,8 +57190,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Match real notch size"
+            "state" : "translated",
+            "value" : "Valódi notchméret"
           }
         },
         "it" : {
@@ -57244,8 +57244,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Match real notch size"
+            "state" : "translated",
+            "value" : "Реальний розмір вирізу"
           }
         },
         "zh-Hans" : {
@@ -57339,14 +57339,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Max Capacity: %lld%%"
+            "state" : "translated",
+            "value" : "السعة القصوى: %lld%%"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Max Capacity: %lld%%"
+            "state" : "translated",
+            "value" : "Maximální kapacita: %lld%%"
           }
         },
         "de" : {
@@ -57369,8 +57369,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Max Capacity: %lld%%"
+            "state" : "translated",
+            "value" : "Capacidad máxima: %lld%%"
           }
         },
         "fr" : {
@@ -57381,8 +57381,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Max Capacity: %lld%%"
+            "state" : "translated",
+            "value" : "Maximális kapacitás: %lld%%"
           }
         },
         "it" : {
@@ -57435,8 +57435,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Max Capacity: %lld%%"
+            "state" : "translated",
+            "value" : "Максимальна ємність: %lld%%"
           }
         },
         "zh-Hans" : {
@@ -57494,14 +57494,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Media"
+            "state" : "translated",
+            "value" : "الوسائط"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Media"
+            "state" : "translated",
+            "value" : "Média"
           }
         },
         "de" : {
@@ -57524,8 +57524,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Media"
+            "state" : "translated",
+            "value" : "Multimedia"
           }
         },
         "fr" : {
@@ -57536,13 +57536,13 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Media"
+            "state" : "translated",
+            "value" : "Média"
           }
         },
         "it" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Media"
           }
         },
@@ -57590,8 +57590,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Media"
+            "state" : "translated",
+            "value" : "Медіа"
           }
         },
         "zh-Hans" : {
@@ -57650,14 +57650,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Media change with horizontal gestures"
+            "state" : "translated",
+            "value" : "تبديل الوسائط بالإيماءات الأفقية"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Media change with horizontal gestures"
+            "state" : "translated",
+            "value" : "Přepínání médií vodorovnými gesty"
           }
         },
         "de" : {
@@ -57680,8 +57680,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Media change with horizontal gestures"
+            "state" : "translated",
+            "value" : "Cambiar de contenido multimedia con gestos horizontales"
           }
         },
         "fr" : {
@@ -57692,8 +57692,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Media change with horizontal gestures"
+            "state" : "translated",
+            "value" : "Médiaváltás vízszintes kézmozdulatokkal"
           }
         },
         "it" : {
@@ -57722,8 +57722,8 @@
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Media change with horizontal gestures"
+            "state" : "translated",
+            "value" : "Trocar mídia com gestos horizontais"
           }
         },
         "ru" : {
@@ -57746,8 +57746,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Media change with horizontal gestures"
+            "state" : "translated",
+            "value" : "Перемикання медіа горизонтальними жестами"
           }
         },
         "zh-Hans" : {
@@ -57763,14 +57763,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Media controls"
+            "state" : "translated",
+            "value" : "عناصر التحكم في الوسائط"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Media controls"
+            "state" : "translated",
+            "value" : "Ovládání médií"
           }
         },
         "de" : {
@@ -57793,8 +57793,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Media controls"
+            "state" : "translated",
+            "value" : "Controles multimedia"
           }
         },
         "fr" : {
@@ -57805,8 +57805,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Media controls"
+            "state" : "translated",
+            "value" : "Médiavezérlők"
           }
         },
         "it" : {
@@ -57859,8 +57859,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Media controls"
+            "state" : "translated",
+            "value" : "Керування медіа"
           }
         },
         "zh-Hans" : {
@@ -57982,8 +57982,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Media inactivity timeout"
+            "state" : "translated",
+            "value" : "مهلة خمول الوسائط"
           }
         },
         "cs" : {
@@ -58012,8 +58012,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Media inactivity timeout"
+            "state" : "translated",
+            "value" : "Tiempo de espera por inactividad multimedia"
           }
         },
         "fr" : {
@@ -58024,8 +58024,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Media inactivity timeout"
+            "state" : "translated",
+            "value" : "Média inaktivitási időkorlátja"
           }
         },
         "it" : {
@@ -58078,8 +58078,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Media inactivity timeout"
+            "state" : "translated",
+            "value" : "Тайм-аут бездіяльності медіа"
           }
         },
         "zh-Hans" : {
@@ -58461,8 +58461,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Media playback live activity"
+            "state" : "translated",
+            "value" : "النشاط المباشر لتشغيل الوسائط"
           }
         },
         "cs" : {
@@ -58491,8 +58491,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Media playback live activity"
+            "state" : "translated",
+            "value" : "Actividad en vivo de reproducción multimedia"
           }
         },
         "fr" : {
@@ -58503,8 +58503,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Media playback live activity"
+            "state" : "translated",
+            "value" : "Médialejátszás élő tevékenysége"
           }
         },
         "it" : {
@@ -58557,8 +58557,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Media playback live activity"
+            "state" : "translated",
+            "value" : "Жива активність відтворення медіа"
           }
         },
         "zh-Hans" : {
@@ -58786,8 +58786,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Medium"
+            "state" : "translated",
+            "value" : "متوسط"
           }
         },
         "cs" : {
@@ -58828,8 +58828,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Medium"
+            "state" : "translated",
+            "value" : "Közepes"
           }
         },
         "it" : {
@@ -58864,8 +58864,8 @@
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Medium"
+            "state" : "translated",
+            "value" : "Средний"
           }
         },
         "th" : {
@@ -58882,8 +58882,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Medium"
+            "state" : "translated",
+            "value" : "Середній"
           }
         },
         "zh-Hans" : {
@@ -59253,14 +59253,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Menubar icon"
+            "state" : "translated",
+            "value" : "أيقونة شريط القوائم"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Menubar icon"
+            "state" : "translated",
+            "value" : "Ikona v řádku nabídek"
           }
         },
         "de" : {
@@ -59283,8 +59283,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Menubar icon"
+            "state" : "translated",
+            "value" : "Icono en la barra de menús"
           }
         },
         "fr" : {
@@ -59295,14 +59295,14 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Menubar icon"
+            "state" : "translated",
+            "value" : "Ikon a menüsorban"
           }
         },
         "it" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Menubar icon"
+            "state" : "translated",
+            "value" : "Icona nella barra dei menu"
           }
         },
         "ko" : {
@@ -59319,14 +59319,14 @@
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Menubar icon"
+            "state" : "translated",
+            "value" : "Ikona na pasku menu"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Menubar icon"
+            "state" : "translated",
+            "value" : "Ícone na barra de menus"
           }
         },
         "ru" : {
@@ -59349,8 +59349,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Menubar icon"
+            "state" : "translated",
+            "value" : "Піктограма в рядку меню"
           }
         },
         "zh-Hans" : {
@@ -59475,14 +59475,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Mic %@"
+            "state" : "translated",
+            "value" : "الميكروفون %@"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Mic %@"
+            "state" : "translated",
+            "value" : "Mikrofon %@"
           }
         },
         "de" : {
@@ -59505,8 +59505,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Mic %@"
+            "state" : "translated",
+            "value" : "Micrófono %@"
           }
         },
         "fr" : {
@@ -59517,14 +59517,14 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Mic %@"
+            "state" : "translated",
+            "value" : "Mikrofon %@"
           }
         },
         "it" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Mic %@"
+            "state" : "translated",
+            "value" : "Microfono %@"
           }
         },
         "ko" : {
@@ -59547,8 +59547,8 @@
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Mic %@"
+            "state" : "translated",
+            "value" : "Microfone %@"
           }
         },
         "ru" : {
@@ -59571,8 +59571,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Mic %@"
+            "state" : "translated",
+            "value" : "Мікрофон %@"
           }
         },
         "zh-Hans" : {
@@ -60204,14 +60204,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Minimum hover duration"
+            "state" : "translated",
+            "value" : "الحد الأدنى لمدة تمرير المؤشر"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Minimum hover duration"
+            "state" : "translated",
+            "value" : "Minimální doba najetí kurzoru"
           }
         },
         "de" : {
@@ -60234,8 +60234,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Minimum hover duration"
+            "state" : "translated",
+            "value" : "Duración mínima al pasar el cursor"
           }
         },
         "fr" : {
@@ -60246,8 +60246,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Minimum hover duration"
+            "state" : "translated",
+            "value" : "Rámutatás minimális ideje"
           }
         },
         "it" : {
@@ -60300,8 +60300,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Minimum hover duration"
+            "state" : "translated",
+            "value" : "Мінімальна тривалість наведення курсора"
           }
         },
         "zh-Hans" : {
@@ -60363,14 +60363,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Mirror"
+            "state" : "translated",
+            "value" : "المرآة"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Mirror"
+            "state" : "translated",
+            "value" : "Zrcadlo"
           }
         },
         "de" : {
@@ -60393,8 +60393,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Mirror"
+            "state" : "translated",
+            "value" : "Espejo"
           }
         },
         "fr" : {
@@ -60405,8 +60405,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Mirror"
+            "state" : "translated",
+            "value" : "Tükör"
           }
         },
         "it" : {
@@ -60459,8 +60459,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Mirror"
+            "state" : "translated",
+            "value" : "Дзеркало"
           }
         },
         "zh-Hans" : {
@@ -60547,14 +60547,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Mirror shape"
+            "state" : "translated",
+            "value" : "شكل المرآة"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Mirror shape"
+            "state" : "translated",
+            "value" : "Tvar zrcadla"
           }
         },
         "de" : {
@@ -60577,8 +60577,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Mirror shape"
+            "state" : "translated",
+            "value" : "Forma del espejo"
           }
         },
         "fr" : {
@@ -60589,8 +60589,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Mirror shape"
+            "state" : "translated",
+            "value" : "Tükör alakja"
           }
         },
         "it" : {
@@ -60643,8 +60643,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Mirror shape"
+            "state" : "translated",
+            "value" : "Форма дзеркала"
           }
         },
         "zh-Hans" : {
@@ -61417,14 +61417,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "More"
+            "state" : "translated",
+            "value" : "المزيد"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "More"
+            "state" : "translated",
+            "value" : "Další"
           }
         },
         "de" : {
@@ -61459,8 +61459,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "More"
+            "state" : "translated",
+            "value" : "Továbbiak"
           }
         },
         "it" : {
@@ -61513,8 +61513,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "More"
+            "state" : "translated",
+            "value" : "Більше"
           }
         },
         "zh-Hans" : {
@@ -62248,14 +62248,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "muted"
+            "state" : "translated",
+            "value" : "مكتوم"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "muted"
+            "state" : "translated",
+            "value" : "ztlumeno"
           }
         },
         "de" : {
@@ -62290,8 +62290,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "muted"
+            "state" : "translated",
+            "value" : "némítva"
           }
         },
         "it" : {
@@ -62344,8 +62344,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "muted"
+            "state" : "translated",
+            "value" : "звук вимкнено"
           }
         },
         "zh-Hans" : {
@@ -62466,14 +62466,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Name"
+            "state" : "translated",
+            "value" : "الاسم"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Name"
+            "state" : "translated",
+            "value" : "Název"
           }
         },
         "de" : {
@@ -62508,8 +62508,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Name"
+            "state" : "translated",
+            "value" : "Név"
           }
         },
         "it" : {
@@ -62562,8 +62562,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Name"
+            "state" : "translated",
+            "value" : "Назва"
           }
         },
         "zh-Hans" : {
@@ -62736,14 +62736,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Need Restart"
+            "state" : "translated",
+            "value" : "يلزم إعادة التشغيل"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Need Restart"
+            "state" : "translated",
+            "value" : "Je nutný restart"
           }
         },
         "de" : {
@@ -62766,8 +62766,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Need Restart"
+            "state" : "translated",
+            "value" : "Es necesario reiniciar"
           }
         },
         "fr" : {
@@ -62778,8 +62778,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Need Restart"
+            "state" : "translated",
+            "value" : "Újraindítás szükséges"
           }
         },
         "it" : {
@@ -62832,8 +62832,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Need Restart"
+            "state" : "translated",
+            "value" : "Потрібен перезапуск"
           }
         },
         "zh-Hans" : {
@@ -63460,14 +63460,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Never hide"
+            "state" : "translated",
+            "value" : "عدم الإخفاء أبدًا"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Never hide"
+            "state" : "translated",
+            "value" : "Nikdy neskrývat"
           }
         },
         "de" : {
@@ -63490,8 +63490,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Never hide"
+            "state" : "translated",
+            "value" : "No ocultar nunca"
           }
         },
         "fr" : {
@@ -63502,8 +63502,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Never hide"
+            "state" : "translated",
+            "value" : "Soha nincs elrejtve"
           }
         },
         "it" : {
@@ -63556,8 +63556,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Never hide"
+            "state" : "translated",
+            "value" : "Ніколи не приховувати"
           }
         },
         "zh-Hans" : {
@@ -64686,14 +64686,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "No custom animation available"
+            "state" : "translated",
+            "value" : "لا تتوفر رسوم متحركة مخصصة"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "No custom animation available"
+            "state" : "translated",
+            "value" : "Není k dispozici žádná vlastní animace"
           }
         },
         "de" : {
@@ -64716,8 +64716,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "No custom animation available"
+            "state" : "translated",
+            "value" : "No hay ninguna animación personalizada disponible"
           }
         },
         "fr" : {
@@ -64728,8 +64728,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "No custom animation available"
+            "state" : "translated",
+            "value" : "Nincs elérhető egyéni animáció"
           }
         },
         "it" : {
@@ -64782,8 +64782,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "No custom animation available"
+            "state" : "translated",
+            "value" : "Немає доступної власної анімації"
           }
         },
         "zh-Hans" : {
@@ -64800,14 +64800,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "No custom visualizer"
+            "state" : "translated",
+            "value" : "لا توجد مرئيات مخصصة"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "No custom visualizer"
+            "state" : "translated",
+            "value" : "Žádný vlastní vizualizér"
           }
         },
         "de" : {
@@ -64830,8 +64830,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "No custom visualizer"
+            "state" : "translated",
+            "value" : "Ningún visualizador personalizado"
           }
         },
         "fr" : {
@@ -64842,8 +64842,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "No custom visualizer"
+            "state" : "translated",
+            "value" : "Nincs egyéni vizualizáció"
           }
         },
         "it" : {
@@ -64896,8 +64896,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "No custom visualizer"
+            "state" : "translated",
+            "value" : "Немає власного візуалізатора"
           }
         },
         "zh-Hans" : {
@@ -64998,14 +64998,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "No events today"
+            "state" : "translated",
+            "value" : "لا توجد أحداث اليوم"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "No events today"
+            "state" : "translated",
+            "value" : "Dnes nejsou žádné události"
           }
         },
         "de" : {
@@ -65028,8 +65028,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "No events today"
+            "state" : "translated",
+            "value" : "No hay eventos hoy"
           }
         },
         "fr" : {
@@ -65040,8 +65040,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "No events today"
+            "state" : "translated",
+            "value" : "Ma nincs esemény"
           }
         },
         "it" : {
@@ -65094,8 +65094,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "No events today"
+            "state" : "translated",
+            "value" : "Сьогодні подій немає"
           }
         },
         "zh-Hans" : {
@@ -65159,14 +65159,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "No extension installed"
+            "state" : "translated",
+            "value" : "لا يوجد امتداد مثبّت"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "No extension installed"
+            "state" : "translated",
+            "value" : "Není nainstalováno žádné rozšíření"
           }
         },
         "de" : {
@@ -65189,8 +65189,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "No extension installed"
+            "state" : "translated",
+            "value" : "No hay ninguna extensión instalada"
           }
         },
         "fr" : {
@@ -65201,8 +65201,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "No extension installed"
+            "state" : "translated",
+            "value" : "Nincs telepített bővítmény"
           }
         },
         "it" : {
@@ -65255,8 +65255,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "No extension installed"
+            "state" : "translated",
+            "value" : "Не встановлено жодного розширення"
           }
         },
         "zh-Hans" : {
@@ -66887,14 +66887,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Non-notch display height"
+            "state" : "translated",
+            "value" : "الارتفاع على الشاشات بلا شق"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Non-notch display height"
+            "state" : "translated",
+            "value" : "Výška na displejích bez notche"
           }
         },
         "de" : {
@@ -66917,8 +66917,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Non-notch display height"
+            "state" : "translated",
+            "value" : "Altura en pantallas sin notch"
           }
         },
         "fr" : {
@@ -66929,8 +66929,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Non-notch display height"
+            "state" : "translated",
+            "value" : "Magasság notch nélküli kijelzőn"
           }
         },
         "it" : {
@@ -66983,8 +66983,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Non-notch display height"
+            "state" : "translated",
+            "value" : "Висота на дисплеях без вирізу"
           }
         },
         "zh-Hans" : {
@@ -67276,14 +67276,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Not Now"
+            "state" : "translated",
+            "value" : "ليس الآن"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Not Now"
+            "state" : "translated",
+            "value" : "Teď ne"
           }
         },
         "de" : {
@@ -67318,8 +67318,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Not Now"
+            "state" : "translated",
+            "value" : "Most nem"
           }
         },
         "it" : {
@@ -67372,8 +67372,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Not Now"
+            "state" : "translated",
+            "value" : "Не зараз"
           }
         },
         "zh-Hans" : {
@@ -67738,14 +67738,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Notch behavior"
+            "state" : "translated",
+            "value" : "سلوك الشق"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Notch behavior"
+            "state" : "translated",
+            "value" : "Chování notche"
           }
         },
         "de" : {
@@ -67780,8 +67780,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Notch behavior"
+            "state" : "translated",
+            "value" : "Notch viselkedése"
           }
         },
         "it" : {
@@ -67834,8 +67834,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Notch behavior"
+            "state" : "translated",
+            "value" : "Поведінка вирізу"
           }
         },
         "zh-Hans" : {
@@ -67850,14 +67850,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Notch display height"
+            "state" : "translated",
+            "value" : "الارتفاع على الشاشات ذات الشق"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Notch display height"
+            "state" : "translated",
+            "value" : "Výška na displejích s notchem"
           }
         },
         "de" : {
@@ -67880,8 +67880,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Notch display height"
+            "state" : "translated",
+            "value" : "Altura en pantallas con notch"
           }
         },
         "fr" : {
@@ -67892,8 +67892,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Notch display height"
+            "state" : "translated",
+            "value" : "Magasság notchos kijelzőn"
           }
         },
         "it" : {
@@ -67946,8 +67946,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Notch display height"
+            "state" : "translated",
+            "value" : "Висота на дисплеях із вирізом"
           }
         },
         "zh-Hans" : {
@@ -69197,6 +69197,18 @@
       "comment" : "Name of the media controller type for the \"Now Playing\" option.",
       "isCommentAutoGenerated" : true,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قيد التشغيل الآن"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Most játszott"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -69909,14 +69921,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "One or more files failed to load"
+            "state" : "translated",
+            "value" : "تعذّر تحميل ملف واحد أو أكثر"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "One or more files failed to load"
+            "state" : "translated",
+            "value" : "Jeden nebo více souborů se nepodařilo načíst"
           }
         },
         "de" : {
@@ -69939,8 +69951,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "One or more files failed to load"
+            "state" : "translated",
+            "value" : "No se han podido cargar uno o varios archivos"
           }
         },
         "fr" : {
@@ -69951,8 +69963,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "One or more files failed to load"
+            "state" : "translated",
+            "value" : "Egy vagy több fájlt nem sikerült betölteni"
           }
         },
         "it" : {
@@ -70005,8 +70017,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "One or more files failed to load"
+            "state" : "translated",
+            "value" : "Не вдалося завантажити один або кілька файлів"
           }
         },
         "zh-Hans" : {
@@ -71262,6 +71274,36 @@
     },
     "Open notch on hover" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتح الشق عند تمرير المؤشر"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevírat notch při najetí kurzoru"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notch bei Mausberührung öffnen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir el notch al pasar el cursor"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notch megnyitása rámutatáskor"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -71290,6 +71332,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fareyle üzerine gelindiğinde çentiği açın"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкривати виріз при наведенні курсора"
           }
         }
       }
@@ -75271,14 +75319,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Plugged In"
+            "state" : "translated",
+            "value" : "متصل بالطاقة"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Plugged In"
+            "state" : "translated",
+            "value" : "Připojeno k napájení"
           }
         },
         "de" : {
@@ -75301,8 +75349,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Plugged In"
+            "state" : "translated",
+            "value" : "Conectado a la corriente"
           }
         },
         "fr" : {
@@ -75313,8 +75361,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Plugged In"
+            "state" : "translated",
+            "value" : "Töltőre csatlakoztatva"
           }
         },
         "it" : {
@@ -75367,8 +75415,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Plugged In"
+            "state" : "translated",
+            "value" : "Підключено до живлення"
           }
         },
         "zh-Hans" : {
@@ -76682,14 +76730,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Progressbar style"
+            "state" : "translated",
+            "value" : "نمط شريط التقدم"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Progressbar style"
+            "state" : "translated",
+            "value" : "Styl ukazatele průběhu"
           }
         },
         "de" : {
@@ -76712,8 +76760,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Progressbar style"
+            "state" : "translated",
+            "value" : "Estilo de la barra de progreso"
           }
         },
         "fr" : {
@@ -76724,8 +76772,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Progressbar style"
+            "state" : "translated",
+            "value" : "Folyamatjelző stílusa"
           }
         },
         "it" : {
@@ -76778,8 +76826,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Progressbar style"
+            "state" : "translated",
+            "value" : "Стиль смуги поступу"
           }
         },
         "zh-Hans" : {
@@ -77640,14 +77688,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Quit"
+            "state" : "translated",
+            "value" : "إنهاء"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Quit"
+            "state" : "translated",
+            "value" : "Ukončit"
           }
         },
         "de" : {
@@ -77670,8 +77718,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Quit"
+            "state" : "translated",
+            "value" : "Salir"
           }
         },
         "fr" : {
@@ -77682,8 +77730,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Quit"
+            "state" : "translated",
+            "value" : "Kilépés"
           }
         },
         "it" : {
@@ -77736,8 +77784,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Quit"
+            "state" : "translated",
+            "value" : "Вийти"
           }
         },
         "zh-Hans" : {
@@ -77752,14 +77800,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Quit app"
+            "state" : "translated",
+            "value" : "إنهاء التطبيق"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Quit app"
+            "state" : "translated",
+            "value" : "Ukončit aplikaci"
           }
         },
         "de" : {
@@ -77794,8 +77842,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Quit app"
+            "state" : "translated",
+            "value" : "Kilépés az alkalmazásból"
           }
         },
         "it" : {
@@ -77848,8 +77896,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Quit app"
+            "state" : "translated",
+            "value" : "Вийти із застосунку"
           }
         },
         "zh-Hans" : {
@@ -79028,14 +79076,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Release name"
+            "state" : "translated",
+            "value" : "اسم الإصدار"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Release name"
+            "state" : "translated",
+            "value" : "Název vydání"
           }
         },
         "de" : {
@@ -79058,8 +79106,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Release name"
+            "state" : "translated",
+            "value" : "Nombre de la versión"
           }
         },
         "fr" : {
@@ -79070,8 +79118,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Release name"
+            "state" : "translated",
+            "value" : "Kiadás neve"
           }
         },
         "it" : {
@@ -79124,8 +79172,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Release name"
+            "state" : "translated",
+            "value" : "Назва випуску"
           }
         },
         "zh-Hans" : {
@@ -79141,14 +79189,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Remember last tab"
+            "state" : "translated",
+            "value" : "تذكّر آخر علامة تبويب"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Remember last tab"
+            "state" : "translated",
+            "value" : "Pamatovat si poslední kartu"
           }
         },
         "de" : {
@@ -79171,8 +79219,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Remember last tab"
+            "state" : "translated",
+            "value" : "Recordar la última pestaña"
           }
         },
         "fr" : {
@@ -79183,8 +79231,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Remember last tab"
+            "state" : "translated",
+            "value" : "Utolsó lap megjegyzése"
           }
         },
         "it" : {
@@ -79237,8 +79285,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Remember last tab"
+            "state" : "translated",
+            "value" : "Запам’ятовувати останню вкладку"
           }
         },
         "zh-Hans" : {
@@ -82093,14 +82141,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Restart"
+            "state" : "translated",
+            "value" : "إعادة التشغيل"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Restart"
+            "state" : "translated",
+            "value" : "Restartovat"
           }
         },
         "de" : {
@@ -82123,8 +82171,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Restart"
+            "state" : "translated",
+            "value" : "Reiniciar"
           }
         },
         "fr" : {
@@ -82135,8 +82183,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Restart"
+            "state" : "translated",
+            "value" : "Újraindítás"
           }
         },
         "it" : {
@@ -82165,8 +82213,8 @@
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Restart"
+            "state" : "translated",
+            "value" : "Reiniciar"
           }
         },
         "ru" : {
@@ -82189,8 +82237,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Restart"
+            "state" : "translated",
+            "value" : "Перезапустити"
           }
         },
         "zh-Hans" : {
@@ -83786,14 +83834,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Running"
+            "state" : "translated",
+            "value" : "يعمل"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Running"
+            "state" : "translated",
+            "value" : "Běží"
           }
         },
         "de" : {
@@ -83816,8 +83864,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Running"
+            "state" : "translated",
+            "value" : "En marcha"
           }
         },
         "fr" : {
@@ -83828,8 +83876,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Running"
+            "state" : "translated",
+            "value" : "Fut"
           }
         },
         "it" : {
@@ -83858,8 +83906,8 @@
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Running"
+            "state" : "translated",
+            "value" : "Em execução"
           }
         },
         "ru" : {
@@ -83882,8 +83930,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Running"
+            "state" : "translated",
+            "value" : "Запущено"
           }
         },
         "zh-Hans" : {
@@ -86677,14 +86725,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Select the music source you want to use. You can change this later in the app settings."
+            "state" : "translated",
+            "value" : "اختر مصدر الموسيقى الذي تريد استخدامه. يمكنك تغييره لاحقًا في إعدادات التطبيق."
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Select the music source you want to use. You can change this later in the app settings."
+            "state" : "translated",
+            "value" : "Vyberte zdroj hudby, který chcete používat. Později ho můžete změnit v nastavení aplikace."
           }
         },
         "de" : {
@@ -86707,8 +86755,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Select the music source you want to use. You can change this later in the app settings."
+            "state" : "translated",
+            "value" : "Selecciona la fuente de música que quieres usar. Puedes cambiarla más tarde en los ajustes de la app."
           }
         },
         "fr" : {
@@ -86719,8 +86767,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Select the music source you want to use. You can change this later in the app settings."
+            "state" : "translated",
+            "value" : "Válaszd ki a használni kívánt zeneforrást. Később az alkalmazás beállításaiban módosíthatod."
           }
         },
         "it" : {
@@ -86773,8 +86821,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Select the music source you want to use. You can change this later in the app settings."
+            "state" : "translated",
+            "value" : "Виберіть джерело музики, яке хочете використовувати. Ви зможете змінити його пізніше в налаштуваннях застосунку."
           }
         },
         "zh-Hans" : {
@@ -86790,14 +86838,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "selected"
+            "state" : "translated",
+            "value" : "محدد"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "selected"
+            "state" : "translated",
+            "value" : "vybráno"
           }
         },
         "de" : {
@@ -86820,8 +86868,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "selected"
+            "state" : "translated",
+            "value" : "seleccionado"
           }
         },
         "fr" : {
@@ -86832,8 +86880,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "selected"
+            "state" : "translated",
+            "value" : "kijelölve"
           }
         },
         "it" : {
@@ -86886,8 +86934,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "selected"
+            "state" : "translated",
+            "value" : "вибрано"
           }
         },
         "zh-Hans" : {
@@ -86903,14 +86951,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Selected animation"
+            "state" : "translated",
+            "value" : "الرسوم المتحركة المحددة"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Selected animation"
+            "state" : "translated",
+            "value" : "Vybraná animace"
           }
         },
         "de" : {
@@ -86933,8 +86981,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Selected animation"
+            "state" : "translated",
+            "value" : "Animación seleccionada"
           }
         },
         "fr" : {
@@ -86945,8 +86993,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Selected animation"
+            "state" : "translated",
+            "value" : "Kiválasztott animáció"
           }
         },
         "it" : {
@@ -86999,8 +87047,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Selected animation"
+            "state" : "translated",
+            "value" : "Вибрана анімація"
           }
         },
         "zh-Hans" : {
@@ -87417,14 +87465,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Settings"
+            "state" : "translated",
+            "value" : "الإعدادات"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Settings"
+            "state" : "translated",
+            "value" : "Nastavení"
           }
         },
         "de" : {
@@ -87447,8 +87495,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Settings"
+            "state" : "translated",
+            "value" : "Ajustes"
           }
         },
         "fr" : {
@@ -87459,8 +87507,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Settings"
+            "state" : "translated",
+            "value" : "Beállítások"
           }
         },
         "it" : {
@@ -87513,8 +87561,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Settings"
+            "state" : "translated",
+            "value" : "Налаштування"
           }
         },
         "zh-Hans" : {
@@ -87723,14 +87771,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Shelf"
+            "state" : "translated",
+            "value" : "الرف"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Shelf"
+            "state" : "translated",
+            "value" : "Police"
           }
         },
         "de" : {
@@ -87753,8 +87801,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Shelf"
+            "state" : "translated",
+            "value" : "Estante"
           }
         },
         "fr" : {
@@ -87765,8 +87813,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Shelf"
+            "state" : "translated",
+            "value" : "Polc"
           }
         },
         "it" : {
@@ -87819,8 +87867,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Shelf"
+            "state" : "translated",
+            "value" : "Полиця"
           }
         },
         "zh-Hans" : {
@@ -87923,14 +87971,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Shortcuts"
+            "state" : "translated",
+            "value" : "الاختصارات"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Shortcuts"
+            "state" : "translated",
+            "value" : "Klávesové zkratky"
           }
         },
         "de" : {
@@ -87953,8 +88001,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Shortcuts"
+            "state" : "translated",
+            "value" : "Atajos de teclado"
           }
         },
         "fr" : {
@@ -87965,8 +88013,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Shortcuts"
+            "state" : "translated",
+            "value" : "Billentyűparancsok"
           }
         },
         "it" : {
@@ -88019,8 +88067,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Shortcuts"
+            "state" : "translated",
+            "value" : "Сполучення клавіш"
           }
         },
         "zh-Hans" : {
@@ -88266,14 +88314,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Show battery indicator"
+            "state" : "translated",
+            "value" : "إظهار مؤشر البطارية"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Show battery indicator"
+            "state" : "translated",
+            "value" : "Zobrazit indikátor baterie"
           }
         },
         "de" : {
@@ -88296,8 +88344,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Show battery indicator"
+            "state" : "translated",
+            "value" : "Mostrar indicador de batería"
           }
         },
         "fr" : {
@@ -88308,14 +88356,14 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Show battery indicator"
+            "state" : "translated",
+            "value" : "Akkumulátorjelző megjelenítése"
           }
         },
         "it" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Show battery indicator"
+            "state" : "translated",
+            "value" : "Mostra indicatore batteria"
           }
         },
         "ko" : {
@@ -88332,14 +88380,14 @@
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Show battery indicator"
+            "state" : "translated",
+            "value" : "Pokaż wskaźnik baterii"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Show battery indicator"
+            "state" : "translated",
+            "value" : "Mostrar indicador de bateria"
           }
         },
         "ru" : {
@@ -88362,8 +88410,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Show battery indicator"
+            "state" : "translated",
+            "value" : "Показувати індикатор батареї"
           }
         },
         "zh-Hans" : {
@@ -89318,20 +89366,20 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Show cool face animation while inactivity"
+            "state" : "translated",
+            "value" : "إظهار رسوم متحركة لوجه لطيف أثناء الخمول"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Show cool face animation while inactivity"
+            "state" : "translated",
+            "value" : "Zobrazit animaci vtipného obličeje při nečinnosti"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Show cool face animation while inactivity"
+            "state" : "translated",
+            "value" : "Coole Gesichtsanimation bei Inaktivität anzeigen"
           }
         },
         "en" : {
@@ -89348,8 +89396,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Show cool face animation while inactivity"
+            "state" : "translated",
+            "value" : "Mostrar animación de una cara divertida durante la inactividad"
           }
         },
         "fr" : {
@@ -89360,20 +89408,20 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Show cool face animation while inactivity"
+            "state" : "translated",
+            "value" : "Vicces arcanimáció megjelenítése tétlenség közben"
           }
         },
         "it" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Show cool face animation while inactivity"
+            "state" : "translated",
+            "value" : "Mostra animazione di una faccina simpatica durante l’inattività"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Show cool face animation while inactivity"
+            "state" : "translated",
+            "value" : "비활성 상태일 때 멋진 얼굴 애니메이션 표시"
           }
         },
         "nl" : {
@@ -89384,14 +89432,14 @@
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Show cool face animation while inactivity"
+            "state" : "translated",
+            "value" : "Pokaż animację zabawnej buźki podczas bezczynności"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Show cool face animation while inactivity"
+            "state" : "translated",
+            "value" : "Mostrar animação de rosto divertido durante a inatividade"
           }
         },
         "ru" : {
@@ -89414,8 +89462,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Show cool face animation while inactivity"
+            "state" : "translated",
+            "value" : "Показувати анімацію кумедного обличчя під час бездіяльності"
           }
         },
         "zh-Hans" : {
@@ -90683,14 +90731,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Show on a specific display"
+            "state" : "translated",
+            "value" : "الإظهار على شاشة محددة"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Show on a specific display"
+            "state" : "translated",
+            "value" : "Zobrazit na konkrétním displeji"
           }
         },
         "de" : {
@@ -90713,8 +90761,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Show on a specific display"
+            "state" : "translated",
+            "value" : "Mostrar en una pantalla concreta"
           }
         },
         "fr" : {
@@ -90725,8 +90773,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Show on a specific display"
+            "state" : "translated",
+            "value" : "Megjelenítés egy adott kijelzőn"
           }
         },
         "it" : {
@@ -90779,8 +90827,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Show on a specific display"
+            "state" : "translated",
+            "value" : "Показувати на певному дисплеї"
           }
         },
         "zh-Hans" : {
@@ -90795,14 +90843,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Show on all displays"
+            "state" : "translated",
+            "value" : "الإظهار على جميع الشاشات"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Show on all displays"
+            "state" : "translated",
+            "value" : "Zobrazit na všech displejích"
           }
         },
         "de" : {
@@ -90825,8 +90873,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Show on all displays"
+            "state" : "translated",
+            "value" : "Mostrar en todas las pantallas"
           }
         },
         "fr" : {
@@ -90837,8 +90885,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Show on all displays"
+            "state" : "translated",
+            "value" : "Megjelenítés minden kijelzőn"
           }
         },
         "it" : {
@@ -90891,8 +90939,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Show on all displays"
+            "state" : "translated",
+            "value" : "Показувати на всіх дисплеях"
           }
         },
         "zh-Hans" : {
@@ -91375,14 +91423,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Show shuffle and repeat buttons"
+            "state" : "translated",
+            "value" : "إظهار زرَّي الترتيب العشوائي والتكرار"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Show shuffle and repeat buttons"
+            "state" : "translated",
+            "value" : "Zobrazit tlačítka náhodného pořadí a opakování"
           }
         },
         "de" : {
@@ -91405,8 +91453,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Show shuffle and repeat buttons"
+            "state" : "translated",
+            "value" : "Mostrar botones de aleatorio y repetir"
           }
         },
         "fr" : {
@@ -91417,8 +91465,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Show shuffle and repeat buttons"
+            "state" : "translated",
+            "value" : "Keverés- és ismétlésgomb megjelenítése"
           }
         },
         "it" : {
@@ -91447,8 +91495,8 @@
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Show shuffle and repeat buttons"
+            "state" : "translated",
+            "value" : "Mostrar botões de aleatório e repetir"
           }
         },
         "ru" : {
@@ -91471,8 +91519,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Show shuffle and repeat buttons"
+            "state" : "translated",
+            "value" : "Показувати кнопки перемішування й повтору"
           }
         },
         "zh-Hans" : {
@@ -92875,14 +92923,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Slider color"
+            "state" : "translated",
+            "value" : "لون المنزلق"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Slider color"
+            "state" : "translated",
+            "value" : "Barva posuvníku"
           }
         },
         "de" : {
@@ -92905,8 +92953,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Slider color"
+            "state" : "translated",
+            "value" : "Color del regulador"
           }
         },
         "fr" : {
@@ -92917,8 +92965,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Slider color"
+            "state" : "translated",
+            "value" : "Csúszka színe"
           }
         },
         "it" : {
@@ -92971,8 +93019,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Slider color"
+            "state" : "translated",
+            "value" : "Колір повзунка"
           }
         },
         "zh-Hans" : {
@@ -93383,14 +93431,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Software updates"
+            "state" : "translated",
+            "value" : "تحديثات البرامج"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Software updates"
+            "state" : "translated",
+            "value" : "Aktualizace softwaru"
           }
         },
         "de" : {
@@ -93413,8 +93461,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Software updates"
+            "state" : "translated",
+            "value" : "Actualizaciones de software"
           }
         },
         "fr" : {
@@ -93425,8 +93473,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Software updates"
+            "state" : "translated",
+            "value" : "Szoftverfrissítések"
           }
         },
         "it" : {
@@ -93479,8 +93527,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Software updates"
+            "state" : "translated",
+            "value" : "Оновлення програмного забезпечення"
           }
         },
         "zh-Hans" : {
@@ -93634,14 +93682,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Speed"
+            "state" : "translated",
+            "value" : "السرعة"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Speed"
+            "state" : "translated",
+            "value" : "Rychlost"
           }
         },
         "de" : {
@@ -93664,8 +93712,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Speed"
+            "state" : "translated",
+            "value" : "Velocidad"
           }
         },
         "fr" : {
@@ -93676,8 +93724,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Speed"
+            "state" : "translated",
+            "value" : "Sebesség"
           }
         },
         "it" : {
@@ -93730,8 +93778,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Speed"
+            "state" : "translated",
+            "value" : "Швидкість"
           }
         },
         "zh-Hans" : {
@@ -93960,8 +94008,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Square"
+            "state" : "translated",
+            "value" : "مربع"
           }
         },
         "cs" : {
@@ -93990,8 +94038,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Square"
+            "state" : "translated",
+            "value" : "Cuadrado"
           }
         },
         "fr" : {
@@ -94002,8 +94050,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Square"
+            "state" : "translated",
+            "value" : "Négyzet"
           }
         },
         "it" : {
@@ -94056,8 +94104,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Square"
+            "state" : "translated",
+            "value" : "Квадрат"
           }
         },
         "zh-Hans" : {
@@ -96413,14 +96461,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Stopped"
+            "state" : "translated",
+            "value" : "متوقف"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Stopped"
+            "state" : "translated",
+            "value" : "Zastaveno"
           }
         },
         "de" : {
@@ -96443,8 +96491,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Stopped"
+            "state" : "translated",
+            "value" : "Detenido"
           }
         },
         "fr" : {
@@ -96455,8 +96503,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Stopped"
+            "state" : "translated",
+            "value" : "Leállt"
           }
         },
         "it" : {
@@ -96509,8 +96557,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Stopped"
+            "state" : "translated",
+            "value" : "Зупинено"
           }
         },
         "zh-Hans" : {
@@ -96808,14 +96856,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Support Us"
+            "state" : "translated",
+            "value" : "ادعمنا"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Support Us"
+            "state" : "translated",
+            "value" : "Podpořte nás"
           }
         },
         "de" : {
@@ -96838,8 +96886,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Support Us"
+            "state" : "translated",
+            "value" : "Apóyanos"
           }
         },
         "fr" : {
@@ -96850,8 +96898,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Support Us"
+            "state" : "translated",
+            "value" : "Támogass minket"
           }
         },
         "it" : {
@@ -96880,8 +96928,8 @@
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Support Us"
+            "state" : "translated",
+            "value" : "Apoie-nos"
           }
         },
         "ru" : {
@@ -96904,8 +96952,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Support Us"
+            "state" : "translated",
+            "value" : "Підтримайте нас"
           }
         },
         "zh-Hans" : {
@@ -97753,14 +97801,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "System features"
+            "state" : "translated",
+            "value" : "ميزات النظام"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "System features"
+            "state" : "translated",
+            "value" : "Systémové funkce"
           }
         },
         "de" : {
@@ -97783,8 +97831,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "System features"
+            "state" : "translated",
+            "value" : "Funciones del sistema"
           }
         },
         "fr" : {
@@ -97795,8 +97843,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "System features"
+            "state" : "translated",
+            "value" : "Rendszerfunkciók"
           }
         },
         "it" : {
@@ -97849,8 +97897,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "System features"
+            "state" : "translated",
+            "value" : "Системні функції"
           }
         },
         "zh-Hans" : {
@@ -100286,14 +100334,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Time to Full Charge: %lld min"
+            "state" : "translated",
+            "value" : "الوقت المتبقي حتى الشحن الكامل: %lld دقيقة"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Time to Full Charge: %lld min"
+            "state" : "translated",
+            "value" : "Čas do úplného nabití: %lld min"
           }
         },
         "de" : {
@@ -100316,8 +100364,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Time to Full Charge: %lld min"
+            "state" : "translated",
+            "value" : "Tiempo hasta la carga completa: %lld min"
           }
         },
         "fr" : {
@@ -100328,8 +100376,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Time to Full Charge: %lld min"
+            "state" : "translated",
+            "value" : "Teljes töltésig hátralévő idő: %lld perc"
           }
         },
         "it" : {
@@ -100382,8 +100430,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Time to Full Charge: %lld min"
+            "state" : "translated",
+            "value" : "До повного заряджання: %lld хв"
           }
         },
         "zh-Hans" : {
@@ -100722,8 +100770,8 @@
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Timer glass material"
+            "state" : "translated",
+            "value" : "Material de vidro do temporizador"
           }
         },
         "ru" : {
@@ -100876,8 +100924,8 @@
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Timer liquid mode"
+            "state" : "translated",
+            "value" : "Modo líquido do temporizador"
           }
         },
         "ru" : {
@@ -103514,14 +103562,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Two-finger swipe up on notch to close, two-finger swipe down on notch to open when **Open notch on hover** option is disabled"
+            "state" : "translated",
+            "value" : "عندما يكون خيار **فتح الشق عند تمرير المؤشر** معطّلًا، اسحب بإصبعين لأعلى على الشق لإغلاقه، واسحب بإصبعين لأسفل لفتحه"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Two-finger swipe up on notch to close, two-finger swipe down on notch to open when **Open notch on hover** option is disabled"
+            "state" : "translated",
+            "value" : "Když je volba **Otevírat notch při najetí kurzoru** vypnutá, přejeďte po notchi dvěma prsty nahoru pro zavření a dolů pro otevření"
           }
         },
         "de" : {
@@ -103544,8 +103592,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Two-finger swipe up on notch to close, two-finger swipe down on notch to open when **Open notch on hover** option is disabled"
+            "state" : "translated",
+            "value" : "Si la opción **Abrir el notch al pasar el cursor** está desactivada, desliza dos dedos hacia arriba sobre el notch para cerrarlo y hacia abajo para abrirlo"
           }
         },
         "fr" : {
@@ -103556,8 +103604,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Two-finger swipe up on notch to close, two-finger swipe down on notch to open when **Open notch on hover** option is disabled"
+            "state" : "translated",
+            "value" : "Ha a **Notch megnyitása rámutatáskor** beállítás ki van kapcsolva, a notchon két ujjal felfelé söpörve bezárhatod, lefelé söpörve pedig megnyithatod"
           }
         },
         "it" : {
@@ -103610,8 +103658,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Two-finger swipe up on notch to close, two-finger swipe down on notch to open when **Open notch on hover** option is disabled"
+            "state" : "translated",
+            "value" : "Коли параметр **Відкривати виріз при наведенні курсора** вимкнено, проведіть двома пальцями вгору по вирізу, щоб закрити його, або вниз, щоб відкрити"
           }
         },
         "zh-Hans" : {
@@ -103739,14 +103787,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Uninstall"
+            "state" : "translated",
+            "value" : "إلغاء التثبيت"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Uninstall"
+            "state" : "translated",
+            "value" : "Odinstalovat"
           }
         },
         "de" : {
@@ -103769,8 +103817,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Uninstall"
+            "state" : "translated",
+            "value" : "Desinstalar"
           }
         },
         "fr" : {
@@ -103781,8 +103829,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Uninstall"
+            "state" : "translated",
+            "value" : "Eltávolítás"
           }
         },
         "it" : {
@@ -103835,8 +103883,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Uninstall"
+            "state" : "translated",
+            "value" : "Видалити"
           }
         },
         "zh-Hans" : {
@@ -103894,14 +103942,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Unlock advanced features and improve your experience. Upgrade now for more customizations!"
+            "state" : "translated",
+            "value" : "افتح الميزات المتقدمة وحسِّن تجربتك. قم بالترقية الآن للحصول على مزيد من خيارات التخصيص!"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Unlock advanced features and improve your experience. Upgrade now for more customizations!"
+            "state" : "translated",
+            "value" : "Odemkněte pokročilé funkce a vylepšete si zážitek. Upgradujte hned a získejte další možnosti přizpůsobení!"
           }
         },
         "de" : {
@@ -103924,8 +103972,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Unlock advanced features and improve your experience. Upgrade now for more customizations!"
+            "state" : "translated",
+            "value" : "Desbloquea funciones avanzadas y mejora tu experiencia. ¡Actualiza ahora para tener más opciones de personalización!"
           }
         },
         "fr" : {
@@ -103936,8 +103984,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Unlock advanced features and improve your experience. Upgrade now for more customizations!"
+            "state" : "translated",
+            "value" : "Oldd fel a bővített funkciókat, és tedd jobbá az élményt. Válts most a további testreszabási lehetőségekért!"
           }
         },
         "it" : {
@@ -103990,8 +104038,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Unlock advanced features and improve your experience. Upgrade now for more customizations!"
+            "state" : "translated",
+            "value" : "Розблокуйте розширені функції та покращте свій досвід. Оновіться зараз, щоб отримати більше можливостей налаштування!"
           }
         },
         "zh-Hans" : {
@@ -104006,14 +104054,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "unmuted"
+            "state" : "translated",
+            "value" : "غير مكتوم"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "unmuted"
+            "state" : "translated",
+            "value" : "neztlumeno"
           }
         },
         "de" : {
@@ -104036,8 +104084,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "unmuted"
+            "state" : "translated",
+            "value" : "con sonido"
           }
         },
         "fr" : {
@@ -104048,8 +104096,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "unmuted"
+            "state" : "translated",
+            "value" : "némítás feloldva"
           }
         },
         "it" : {
@@ -104102,8 +104150,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "unmuted"
+            "state" : "translated",
+            "value" : "звук увімкнено"
           }
         },
         "zh-Hans" : {
@@ -104519,14 +104567,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Upgrade to Pro"
+            "state" : "translated",
+            "value" : "الترقية إلى Pro"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Upgrade to Pro"
+            "state" : "translated",
+            "value" : "Upgradovat na Pro"
           }
         },
         "de" : {
@@ -104549,8 +104597,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Upgrade to Pro"
+            "state" : "translated",
+            "value" : "Pásate a Pro"
           }
         },
         "fr" : {
@@ -104561,8 +104609,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Upgrade to Pro"
+            "state" : "translated",
+            "value" : "Váltás Pro verzióra"
           }
         },
         "it" : {
@@ -104615,8 +104663,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Upgrade to Pro"
+            "state" : "translated",
+            "value" : "Перейти на Pro"
           }
         },
         "zh-Hans" : {
@@ -105430,14 +105478,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Use music visualizer spectrogram"
+            "state" : "translated",
+            "value" : "استخدام المخطط الطيفي لمرئيات الموسيقى"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Use music visualizer spectrogram"
+            "state" : "translated",
+            "value" : "Použít spektrogram vizualizéru hudby"
           }
         },
         "de" : {
@@ -105460,8 +105508,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Use music visualizer spectrogram"
+            "state" : "translated",
+            "value" : "Usar el espectrograma del visualizador de música"
           }
         },
         "fr" : {
@@ -105472,8 +105520,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Use music visualizer spectrogram"
+            "state" : "translated",
+            "value" : "Zenei vizualizáció spektrogramjának használata"
           }
         },
         "it" : {
@@ -105526,8 +105574,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Use music visualizer spectrogram"
+            "state" : "translated",
+            "value" : "Використовувати спектрограму візуалізатора музики"
           }
         },
         "zh-Hans" : {
@@ -106444,14 +106492,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Version"
+            "state" : "translated",
+            "value" : "الإصدار"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Version"
+            "state" : "translated",
+            "value" : "Verze"
           }
         },
         "de" : {
@@ -106474,8 +106522,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Version"
+            "state" : "translated",
+            "value" : "Versión"
           }
         },
         "fr" : {
@@ -106486,8 +106534,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Version"
+            "state" : "translated",
+            "value" : "Verzió"
           }
         },
         "it" : {
@@ -106540,8 +106588,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Version"
+            "state" : "translated",
+            "value" : "Версія"
           }
         },
         "zh-Hans" : {
@@ -106556,14 +106604,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Version info"
+            "state" : "translated",
+            "value" : "معلومات الإصدار"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Version info"
+            "state" : "translated",
+            "value" : "Informace o verzi"
           }
         },
         "de" : {
@@ -106586,8 +106634,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Version info"
+            "state" : "translated",
+            "value" : "Información de la versión"
           }
         },
         "fr" : {
@@ -106598,8 +106646,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Version info"
+            "state" : "translated",
+            "value" : "Verzióinformációk"
           }
         },
         "it" : {
@@ -106652,8 +106700,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Version info"
+            "state" : "translated",
+            "value" : "Інформація про версію"
           }
         },
         "zh-Hans" : {
@@ -107006,14 +107054,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "View on GitHub: th-ch/youtube-music"
+            "state" : "translated",
+            "value" : "عرض على GitHub: th-ch/youtube-music"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "View on GitHub: th-ch/youtube-music"
+            "state" : "translated",
+            "value" : "Zobrazit na GitHubu: th-ch/youtube-music"
           }
         },
         "de" : {
@@ -107036,8 +107084,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "View on GitHub: th-ch/youtube-music"
+            "state" : "translated",
+            "value" : "Ver en GitHub: th-ch/youtube-music"
           }
         },
         "fr" : {
@@ -107048,8 +107096,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "View on GitHub: th-ch/youtube-music"
+            "state" : "translated",
+            "value" : "Megtekintés a GitHubon: th-ch/youtube-music"
           }
         },
         "it" : {
@@ -107102,8 +107150,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "View on GitHub: th-ch/youtube-music"
+            "state" : "translated",
+            "value" : "Переглянути на GitHub: th-ch/youtube-music"
           }
         },
         "zh-Hans" : {
@@ -108004,14 +108052,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Welcome"
+            "state" : "translated",
+            "value" : "مرحبًا بك"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Welcome"
+            "state" : "translated",
+            "value" : "Vítejte"
           }
         },
         "de" : {
@@ -108034,8 +108082,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Welcome"
+            "state" : "translated",
+            "value" : "Te damos la bienvenida"
           }
         },
         "fr" : {
@@ -108046,8 +108094,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Welcome"
+            "state" : "translated",
+            "value" : "Üdvözlünk"
           }
         },
         "it" : {
@@ -108100,8 +108148,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Welcome"
+            "state" : "translated",
+            "value" : "Вітаємо"
           }
         },
         "zh-Hans" : {
@@ -110220,8 +110268,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "You can now enjoy the app. If you want to tweak things further, you can always visit the settings."
+            "state" : "translated",
+            "value" : "يمكنك الآن الاستمتاع بالتطبيق. وإذا أردت ضبط المزيد، فيمكنك دائمًا زيارة الإعدادات."
           }
         },
         "cs" : {
@@ -110250,8 +110298,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "You can now enjoy the app. If you want to tweak things further, you can always visit the settings."
+            "state" : "translated",
+            "value" : "Ya puedes disfrutar de la app. Si quieres ajustar algo más, siempre puedes ir a los ajustes."
           }
         },
         "fr" : {
@@ -110262,8 +110310,8 @@
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "You can now enjoy the app. If you want to tweak things further, you can always visit the settings."
+            "state" : "translated",
+            "value" : "Most már használhatod az alkalmazást. Ha tovább szeretnéd finomhangolni, bármikor megnyithatod a beállításokat."
           }
         },
         "it" : {
@@ -110316,8 +110364,8 @@
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "You can now enjoy the app. If you want to tweak things further, you can always visit the settings."
+            "state" : "translated",
+            "value" : "Тепер можна користуватися застосунком. Якщо захочете ще щось налаштувати, ви завжди можете відкрити налаштування."
           }
         },
         "zh-Hans" : {
