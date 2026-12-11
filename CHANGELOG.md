@@ -4,6 +4,18 @@ Each commit must add one new entry under `## [Unreleased]` before committing.
 
 ## [Unreleased]
 
+### 2026-12-11 - 2.0.2's release notes name the translations
+- **Developer label:** "What's left, per milestone … work towards that": 2.0.2's release notes, which still said "Everything else is unchanged" after #104 and #105 merged
+- **Agent label:** Claude Code (Opus 5.5) — docs/release-notes/2.0.2.md, each claim measured in `development`'s string catalog
+- **Changes:**
+  - `docs/release-notes/2.0.2.md` gains "More of Kannu in your language": #105's 533 translated phrases in twelve
+    languages, #104's HUD and OSD material and colour pickers (Auto in every language; Frosted Glass, Liquid
+    Glass and White where translated), and the Notch width line's stray English "s".
+  - It says some text still reads in English in most languages, since 9 picker options and the tab-count line
+    have no translation yet in most of them.
+  - The summary line adds "more of Kannu reads in your language". The tag's GitHub release takes its text from
+    this file, so it is updated before `v2.0.2` is tagged.
+
 ### 2026-12-09 - Act on CodeRabbit's review of #105: the Now Playing and hover labels use the names their translated text gives them
 - **Developer label:** CodeRabbit's review of #105: "Match the music-source option name." and "Make the hover setting name match its footer.", answered "Yes, fix them"
 - **Agent label:** Claude Code (Opus 5.5) — add the two labels' missing translations, each exactly the name the translated description or footer already uses, written byte for byte as Xcode writes the catalog
