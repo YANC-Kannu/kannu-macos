@@ -3,6 +3,14 @@
     <channel>
         <title>Kannu</title>
         <item>
+            <title>2.0.2</title>
+            <pubDate>Fri, 11 Dec 2026 08:32:11 +0000</pubDate>
+            <sparkle:version>17</sparkle:version>
+            <sparkle:shortVersionString>2.0.2</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.6</sparkle:minimumSystemVersion>
+            <enclosure url="https://github.com/YANC-Kannu/kannu-macos/releases/download/v2.0.2/Kannu.2.0.2.dmg" length="31041963" type="application/octet-stream" sparkle:edSignature="MxgEyRnjKrCzcmUzQQee42xANxNNZcVesed6+O5tUymr0epDiUNinzj4du75N6VL9Hy82z7xde/T4Aq4voi0DA=="/>
+        </item>
+        <item>
             <title>2.0.1</title>
             <pubDate>Tue, 01 Dec 2026 12:06:31 +0000</pubDate>
             <sparkle:version>16</sparkle:version>
