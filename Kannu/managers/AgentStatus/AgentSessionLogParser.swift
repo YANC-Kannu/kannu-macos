@@ -13,23 +13,27 @@ enum AgentSessionLogProvider: String, CaseIterable {
     }
 }
 
-// NOT @MainActor only because this file compiles into the logic-only test target,
-// whose synchronous tests could not call isolated statics. The caches below are still
-// main-thread-only state: every production caller is the @MainActor monitor. Keep it
-// that way, or add isolation here and migrate the tests, before parsing moves off-main.
+// Two threads use this parser: the listing worker (`AgentTranscriptLister`) reads the heads of
+// recent transcripts for titles, snippets and project names, and the main actor reads live
+// transcripts' tails. So every static cache below is read and written under `cacheLock` — and
+// only the dictionary access, never a file read (docs/REGRESSIONS.md entry 11, 2026-12-18).
 enum AgentSessionLogParser {
     private static let leadingByteLimit = 32_000
     private static let trailingByteLimit = 16_000
-    private static let maxSessionsPerScan = 24
-    private static let pathListCacheTTL: TimeInterval = 2.0
+    /// How many of a provider's newest transcripts one rescan looks at.
+    static let maxSessionsPerScan = 24
     /// Escalating tail-read windows for `claudeTailState(at:)` — single records can exceed
     /// the first window, and a truncated tail must widen rather than report `.unknown`.
     private static let tailWindowLimits = [16_000, 262_144, 1_048_576, 4_194_304]
     private static var tailResultCache: [String: (mtime: Date, size: Int, result: ClaudeTailResult)] = [:]
 
-    private static var cachedPaths: [AgentSessionLogProvider: [URL]] = [:]
-    private static var cachedPathsAt: Date?
-    private static var cachedPathsMaxAgeMinutes: Int = 0
+    private static let cacheLock = NSLock()
+
+    private static func withCacheLock<T>(_ body: () -> T) -> T {
+        cacheLock.lock()
+        defer { cacheLock.unlock() }
+        return body()
+    }
 
     static var codexSessionsDirectory: URL {
         FileManager.default.homeDirectoryForCurrentUser
@@ -46,66 +50,16 @@ enum AgentSessionLogParser {
             .appendingPathComponent(".claude/sessions", isDirectory: true)
     }
 
-    static func invalidatePathCache() {
-        cachedPaths = [:]
-        cachedPathsAt = nil
-    }
-
-    static func listRecentSessionPaths(
-        provider: AgentSessionLogProvider,
-        maxAgeMinutes: Int,
-        now: Date = Date()
-    ) -> [URL] {
-        if let cachedPathsAt,
-           cachedPathsMaxAgeMinutes == maxAgeMinutes,
-           now.timeIntervalSince(cachedPathsAt) < pathListCacheTTL,
-           let cached = cachedPaths[provider] {
-            return cached
-        }
-
-        let root = rootDirectory(for: provider)
-        guard FileManager.default.fileExists(atPath: root.path) else {
-            cachedPaths[provider] = []
-            cachedPathsAt = now
-            cachedPathsMaxAgeMinutes = maxAgeMinutes
-            return []
-        }
-
-        let cutoff = now.addingTimeInterval(-TimeInterval(maxAgeMinutes * 60))
-        var results: [(url: URL, mtime: Date)] = []
-
-        guard let enumerator = FileManager.default.enumerator(
-            at: root,
-            includingPropertiesForKeys: [.contentModificationDateKey, .isRegularFileKey],
-            options: [.skipsHiddenFiles]
-        ) else {
-            cachedPaths[provider] = []
-            cachedPathsAt = now
-            cachedPathsMaxAgeMinutes = maxAgeMinutes
-            return []
-        }
-
-        for case let url as URL in enumerator {
-            guard url.pathExtension == "jsonl" else { continue }
-            guard isSessionLogFile(url, provider: provider) else { continue }
-
-            guard let values = try? url.resourceValues(forKeys: [.contentModificationDateKey]),
-                  let mtime = values.contentModificationDate,
-                  mtime >= cutoff else { continue }
-
-            results.append((url, mtime))
-        }
-
-        results.sort { $0.mtime > $1.mtime }
-        if results.count > maxSessionsPerScan {
-            results = Array(results.prefix(maxSessionsPerScan))
-        }
-
-        let paths = results.map(\.url)
-        cachedPaths[provider] = paths
-        cachedPathsAt = now
-        cachedPathsMaxAgeMinutes = maxAgeMinutes
-        return paths
+    /// Which files under a provider's root are its session logs, for the listing's
+    /// `RecentFileIndex`. Claude's main transcript is `<project>/<session>.jsonl`; a session's own
+    /// folder (`subagents/`, `tool-results/`, `workflows/`) holds nothing the listing returns, and
+    /// on a long-used Mac it holds nearly every file in the tree, so the walk never enters one.
+    static func listingLayout(for provider: AgentSessionLogProvider, root: URL? = nil) -> RecentFileIndex.Layout {
+        RecentFileIndex.Layout(
+            root: root ?? rootDirectory(for: provider),
+            descends: { _, depth in provider == .codex || depth < 2 },
+            includes: { $0.pathExtension == "jsonl" && isSessionLogFile($0, provider: provider) }
+        )
     }
 
     static func sessionID(from url: URL, provider: AgentSessionLogProvider) -> String {
@@ -117,24 +71,16 @@ enum AgentSessionLogParser {
         }
     }
 
-    static func hasSessionBacking(
-        provider: AgentSessionLogProvider,
-        conversationID: String,
-        maxAgeMinutes: Int,
-        now: Date = Date()
-    ) -> Bool {
-        listRecentSessionPaths(provider: provider, maxAgeMinutes: maxAgeMinutes, now: now)
-            .contains { sessionID(from: $0, provider: provider) == conversationID }
-    }
-
     static func displayChatName(from path: URL, provider: AgentSessionLogProvider) -> String? {
-        // A quiet Claude session whose name is already known — a title record, the first prompt,
-        // or nothing yet — costs a stat, not a 32 KB read. The double optional is the point:
+        // A quiet session whose name is already known — a title record, the first prompt, or
+        // nothing yet — costs a stat, not a 32 KB read. The double optional is the point:
         // `.some(nil)` is a memoised "nothing to show yet". The title-only cache below could not
         // express that (nil meant "no entry" and "no title" alike), and it never covered the
         // prompt-derived fallback, so every titleless transcript was re-read on every rescan.
-        if provider == .claude, let cached = freshCachedDisplayName(at: path) { return cached }
-        leadingReadCount &+= 1
+        // Codex is remembered the same way since the listing worker asks for every recent log on
+        // every rescan, not only while a Codex hook session needs a name.
+        if let cached = freshCachedDisplayName(at: path) { return cached }
+        withCacheLock { leadingReadCount &+= 1 }
         guard let text = readLeadingLines(at: path) else { return nil }
         let lines = text.split(separator: "\n", omittingEmptySubsequences: true)
 
@@ -153,14 +99,14 @@ enum AgentSessionLogParser {
                   let title = normalizedChatTitle(fromUserText: raw) else {
                 continue
             }
-            return provider == .claude ? rememberDisplayName(title, at: path) : title
+            return rememberDisplayName(title, at: path)
         }
-        return provider == .claude ? rememberDisplayName(nil, at: path) : nil
+        return rememberDisplayName(nil, at: path)
     }
 
     private static var titleCache: [String: (mtime: Date, size: Int, title: String?)] = [:]
-    /// The name `displayChatName` last resolved per Claude transcript, against the file version it
-    /// was read from — whichever of the three sources it came from, nil included.
+    /// The name `displayChatName` last resolved per transcript, against the file version it was
+    /// read from — whichever of the three sources it came from, nil included.
     private static var displayNameCache: [String: (mtime: Date, size: Int, name: String?)] = [:]
     /// Test hook: leading-window reads made by `displayChatName`. A fresh cache entry, name or
     /// not, must not add one.
@@ -174,7 +120,8 @@ enum AgentSessionLogParser {
     private static func freshCachedDisplayName(at url: URL) -> String?? {
         let values = try? url.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey])
         guard let mtime = values?.contentModificationDate, let size = values?.fileSize,
-              let cached = displayNameCache[url.path], cached.mtime == mtime, cached.size == size else { return nil }
+              let cached = withCacheLock({ displayNameCache[url.path] }),
+              cached.mtime == mtime, cached.size == size else { return nil }
         return .some(cached.name)
     }
 
@@ -182,8 +129,11 @@ enum AgentSessionLogParser {
     private static func rememberDisplayName(_ name: String?, at url: URL) -> String? {
         let values = try? url.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey])
         if let mtime = values?.contentModificationDate, let size = values?.fileSize {
-            if displayNameCache.count > 2 * maxSessionsPerScan { displayNameCache.removeAll() }
-            displayNameCache[url.path] = (mtime, size, name)
+            withCacheLock {
+                // Claude's and Codex's recent logs together, plus live Claude sessions outside them.
+                if displayNameCache.count > 4 * maxSessionsPerScan { displayNameCache.removeAll() }
+                displayNameCache[url.path] = (mtime, size, name)
+            }
         }
         return name
     }
@@ -201,7 +151,7 @@ enum AgentSessionLogParser {
     private static func cachedClaudeTitle(at url: URL, leadingText: String) -> String? {
         let values = try? url.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey])
         if let mtime = values?.contentModificationDate, let size = values?.fileSize,
-           let cached = titleCache[url.path], cached.mtime == mtime, cached.size == size {
+           let cached = withCacheLock({ titleCache[url.path] }), cached.mtime == mtime, cached.size == size {
             return cached.title
         }
 
@@ -214,16 +164,21 @@ enum AgentSessionLogParser {
             }
             if let size = values?.fileSize, limit >= size { break }
         }
-        if let tailTitle {
-            if lastTailTitleByPath.count > 4 * maxSessionsPerScan { lastTailTitleByPath.removeAll() }
-            lastTailTitleByPath[url.path] = tailTitle
+        let lastKnownTail: String? = withCacheLock {
+            if let tailTitle {
+                if lastTailTitleByPath.count > 4 * maxSessionsPerScan { lastTailTitleByPath.removeAll() }
+                lastTailTitleByPath[url.path] = tailTitle
+            }
+            return lastTailTitleByPath[url.path]
         }
-        let title = resolvedClaudeTitle(tail: tailTitle, lastKnownTail: lastTailTitleByPath[url.path],
+        let title = resolvedClaudeTitle(tail: tailTitle, lastKnownTail: lastKnownTail,
                                         head: tailTitle == nil ? claudeTitle(fromRecordText: leadingText) : nil)
 
         if let mtime = values?.contentModificationDate, let size = values?.fileSize {
-            if titleCache.count > 2 * maxSessionsPerScan { titleCache.removeAll() }
-            titleCache[url.path] = (mtime, size, title)
+            withCacheLock {
+                if titleCache.count > 2 * maxSessionsPerScan { titleCache.removeAll() }
+                titleCache[url.path] = (mtime, size, title)
+            }
         }
         return title
     }
@@ -258,13 +213,11 @@ enum AgentSessionLogParser {
         return trimmed.isEmpty ? nil : String(trimmed.prefix(72))
     }
 
-    static func displayChatNamesBySessionID(
-        provider: AgentSessionLogProvider,
-        maxAgeMinutes: Int,
-        now: Date = Date()
-    ) -> [String: String] {
+    /// Titles by session id for a listing's paths (newest first; an older path sharing an id wins,
+    /// as it always has). Reads heads: the listing worker's to call, never the main actor's.
+    static func displayChatNamesBySessionID(paths: [URL], provider: AgentSessionLogProvider) -> [String: String] {
         var results: [String: String] = [:]
-        for path in listRecentSessionPaths(provider: provider, maxAgeMinutes: maxAgeMinutes, now: now) {
+        for path in paths {
             guard let title = displayChatName(from: path, provider: provider) else { continue }
             results[sessionID(from: path, provider: provider)] = title
         }
@@ -278,7 +231,7 @@ enum AgentSessionLogParser {
     static func assistantSnippets(from path: URL, provider: AgentSessionLogProvider) -> [String] {
         let values = try? path.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey])
         if let mtime = values?.contentModificationDate, let size = values?.fileSize,
-           let cached = snippetCache[path.path], cached.mtime == mtime, cached.size == size {
+           let cached = withCacheLock({ snippetCache[path.path] }), cached.mtime == mtime, cached.size == size {
             return cached.snippets
         }
         guard let text = readLeadingLines(at: path) else { return [] }
@@ -293,19 +246,18 @@ enum AgentSessionLogParser {
             snippets.append(snippet)
         }
         if let mtime = values?.contentModificationDate, let size = values?.fileSize {
-            if snippetCache.count > 2 * maxSessionsPerScan { snippetCache.removeAll() }
-            snippetCache[path.path] = (mtime, size, snippets)
+            withCacheLock {
+                if snippetCache.count > 4 * maxSessionsPerScan { snippetCache.removeAll() }
+                snippetCache[path.path] = (mtime, size, snippets)
+            }
         }
         return snippets
     }
 
-    static func assistantSnippetsBySessionID(
-        provider: AgentSessionLogProvider,
-        maxAgeMinutes: Int,
-        now: Date = Date()
-    ) -> [String: [String]] {
+    /// Snippets by session id for a listing's paths. Reads heads: the listing worker's to call.
+    static func assistantSnippetsBySessionID(paths: [URL], provider: AgentSessionLogProvider) -> [String: [String]] {
         var results: [String: [String]] = [:]
-        for path in listRecentSessionPaths(provider: provider, maxAgeMinutes: maxAgeMinutes, now: now) {
+        for path in paths {
             let snippets = assistantSnippets(from: path, provider: provider)
             guard !snippets.isEmpty else { continue }
             results[sessionID(from: path, provider: provider)] = snippets
@@ -347,31 +299,47 @@ enum AgentSessionLogParser {
         projectResolution(from: path, provider: provider)?.resolution?.name
     }
 
+    /// The first working directory each transcript's head recorded. A log is only ever appended
+    /// to, so a directory once found is the file's for good; a head without one yet is read again
+    /// when the file changes. The listing worker asks for every recent log on every rescan.
+    private static var headCwdCache: [String: (mtime: Date, size: Int, cwd: String?)] = [:]
+
     /// The transcript's first recorded working directory and the project name `ProjectNameRules`
     /// gives it (a Claude Desktop worktree is named after its repository).
     static func projectResolution(
         from path: URL,
         provider: AgentSessionLogProvider
     ) -> (cwd: String, resolution: ProjectNameRules.Resolution?)? {
+        let values = try? path.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey])
+        if let cached = withCacheLock({ headCwdCache[path.path] }),
+           cached.cwd != nil || (cached.mtime == values?.contentModificationDate && cached.size == values?.fileSize) {
+            return cached.cwd.map { ($0, ProjectNameRules.resolution(forWorkingDirectory: $0)) }
+        }
         guard let text = readLeadingLines(at: path) else { return nil }
+        var found: String?
         for line in text.split(separator: "\n", omittingEmptySubsequences: true) {
             guard let data = line.data(using: .utf8),
                   let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                   let cwd = projectWorkingDirectory(from: json, provider: provider) else {
                 continue
             }
-            return (cwd, ProjectNameRules.resolution(forWorkingDirectory: cwd))
+            found = cwd
+            break
         }
-        return nil
+        if let mtime = values?.contentModificationDate, let size = values?.fileSize {
+            withCacheLock {
+                if headCwdCache.count > 4 * maxSessionsPerScan { headCwdCache.removeAll() }
+                headCwdCache[path.path] = (mtime, size, found)
+            }
+        }
+        return found.map { ($0, ProjectNameRules.resolution(forWorkingDirectory: $0)) }
     }
 
-    static func projectNamesBySessionID(
-        provider: AgentSessionLogProvider,
-        maxAgeMinutes: Int,
-        now: Date = Date()
-    ) -> [String: String] {
+    /// Project names by session id for a listing's paths, each logged to `ProjectName`. Reads
+    /// heads: the listing worker's to call.
+    static func projectNamesBySessionID(paths: [URL], provider: AgentSessionLogProvider) -> [String: String] {
         var results: [String: String] = [:]
-        for path in listRecentSessionPaths(provider: provider, maxAgeMinutes: maxAgeMinutes, now: now) {
+        for path in paths {
             guard let found = projectResolution(from: path, provider: provider) else { continue }
             let id = sessionID(from: path, provider: provider)
             ProjectNameLog.record(
@@ -389,14 +357,14 @@ enum AgentSessionLogParser {
 
     // MARK: - Private
 
-    private static func rootDirectory(for provider: AgentSessionLogProvider) -> URL {
+    static func rootDirectory(for provider: AgentSessionLogProvider) -> URL {
         switch provider {
         case .codex: return codexSessionsDirectory
         case .claude: return claudeProjectsDirectory
         }
     }
 
-    private static func isSessionLogFile(_ url: URL, provider: AgentSessionLogProvider) -> Bool {
+    static func isSessionLogFile(_ url: URL, provider: AgentSessionLogProvider) -> Bool {
         switch provider {
         case .codex:
             return url.lastPathComponent.hasPrefix("rollout-")
@@ -521,7 +489,7 @@ enum AgentSessionLogParser {
         let mtime = values?.contentModificationDate
         let fileSize = values?.fileSize
         if let mtime, let fileSize,
-           let cached = tailResultCache[url.path],
+           let cached = withCacheLock({ tailResultCache[url.path] }),
            cached.mtime == mtime, cached.size == fileSize {
             return cached.result
         }
@@ -544,10 +512,12 @@ enum AgentSessionLogParser {
         }
 
         if let mtime, let fileSize {
-            if tailResultCache.count > 2 * maxSessionsPerScan {
-                tailResultCache.removeAll()
+            withCacheLock {
+                if tailResultCache.count > 2 * maxSessionsPerScan {
+                    tailResultCache.removeAll()
+                }
+                tailResultCache[url.path] = (mtime, fileSize, result)
             }
-            tailResultCache[url.path] = (mtime, fileSize, result)
         }
         return result
     }

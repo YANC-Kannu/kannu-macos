@@ -68,6 +68,22 @@ final class RescanStormTests: XCTestCase {
         XCTAssertTrue(worth("/Users/u/.claude/projects-old/a/b/c/d.jsonl"), "a sibling with the same prefix is not the root")
     }
 
+    /// Codex's sessions are watched for the transcript listing only: no rescan ever ran on a Codex
+    /// transcript write before its tree was watched, and none does now.
+    func testAListingOnlyRootFeedsTheListingButNeverARescan() {
+        let codex = "/Users/u/.codex/sessions"
+        func worthWithCodex(_ path: String, _ flags: UInt32) -> Bool {
+            !W.worthARescan([(path, flags)], claudeProjectsRoot: claude, statusDirectory: status,
+                            listingOnlyRoots: [codex + "/"]).isEmpty
+        }
+        XCTAssertFalse(worthWithCodex(codex + "/2026/12/18/rollout-2026-12-18T09-00-00-a.jsonl", modified))
+        XCTAssertFalse(worthWithCodex(codex + "/2026/12/18/rollout-2026-12-18T09-00-00-a.jsonl", created))
+        XCTAssertFalse(worthWithCodex(codex, created))
+        XCTAssertTrue(worthWithCodex(codex + "/2026", TranscriptListingInvalidation.mustScanSubDirs), "lost events still count")
+        XCTAssertTrue(worthWithCodex("/Users/u/.codex/sessions-old/a.jsonl", modified), "a sibling with the same prefix is not the root")
+        XCTAssertTrue(worthWithCodex(claude + "/p/s.jsonl", modified))
+    }
+
     func testABatchKeepsOnlyWhatCounts() {
         let batch: [(path: String, flags: UInt32)] = [
             (claude + "/p/s/subagents/agent-a.jsonl", modified),

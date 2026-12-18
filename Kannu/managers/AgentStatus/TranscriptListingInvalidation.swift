@@ -18,14 +18,13 @@
 
 import Foundation
 
-/// Which FSEvents batches make the cached lists of recent transcripts stale.
+/// The FSEvents flags the transcript listing reads (`RecentFileIndex`).
 ///
-/// The monitor used to drop both lists on every event — an append to a running chat's transcript,
-/// a hook writing its status file — so each rescan walked `~/.claude/projects` and
-/// `~/.cursor/projects` (hundreds to thousands of files) on the main actor, several times a second
-/// while agents worked. Only a transcript appearing, disappearing or moving changes a list; an
-/// append changes a file the list already holds, whose tail and head readers key on (mtime, size),
-/// and an old chat coming back to life is picked up when the list's two-second lifetime runs out.
+/// History: the monitor first dropped its cached lists of recent transcripts on every event, then
+/// (2026-09-11) only on events that added, removed or moved one — and each drop still cost a walk
+/// of a whole history folder on the main actor. Since 2026-12-18 the listing is an index kept
+/// current from the reported paths themselves, built off the main actor (docs/REGRESSIONS.md
+/// entry 11), and only lost events make it walk a tree again.
 enum TranscriptListingInvalidation {
     // FSEventStreamEventFlags bits, named as in CoreServices (pinned against the SDK in the tests).
     static let mustScanSubDirs: UInt32 = 0x0000_0001
@@ -38,18 +37,6 @@ enum TranscriptListingInvalidation {
 
     /// Events whose details were lost: something may have changed anywhere.
     static let lostEventFlags = mustScanSubDirs | userDropped | kernelDropped | rootChanged
-    /// Events that add, remove or move an item.
-    static let listingEventFlags = itemCreated | itemRemoved | itemRenamed
-
-    /// True when the batch may have added, removed or moved a transcript under one of the roots.
-    static func shouldInvalidate(events: [(path: String, flags: UInt32)], transcriptRoots: [String]) -> Bool {
-        let roots = transcriptRoots.map { $0.hasSuffix("/") ? String($0.dropLast()) : $0 }
-        return events.contains { event in
-            if event.flags & lostEventFlags != 0 { return true }
-            guard event.flags & listingEventFlags != 0 else { return false }
-            return roots.contains { root in event.path == root || event.path.hasPrefix(root + "/") }
-        }
-    }
 }
 
 /// Which watched-file events are worth a rescan at all (docs/REGRESSIONS.md entry 11, 2026-10-04
@@ -61,16 +48,21 @@ enum TranscriptListingInvalidation {
 ///   script lands there. Kannu reads none of them; the main transcript is `<project>/<session>.jsonl`.
 /// - **Per-file writes in the hook status folder.** The kqueue watcher on that folder already runs
 ///   a rescan for each, so the same write through FSEvents was a second one.
+/// - **Anything under a listing-only root** (Codex's sessions). Those trees are watched only so
+///   the transcript listing can follow them (`RecentFileIndex`); no rescan ever ran on them before.
 /// Lost-event flags (`TranscriptListingInvalidation.lostEventFlags`) always count: they say
 /// nothing about where the change was.
 enum AgentWatchEvents {
     static func worthARescan(_ events: [(path: String, flags: UInt32)], claudeProjectsRoot: String,
-                             statusDirectory: String) -> [(path: String, flags: UInt32)] {
+                             statusDirectory: String,
+                             listingOnlyRoots: [String] = []) -> [(path: String, flags: UInt32)] {
         let claudeRoot = trimmed(claudeProjectsRoot)
         let statusRoot = trimmed(statusDirectory)
+        let listingOnly = listingOnlyRoots.map(trimmed)
         return events.filter { event in
             if event.flags & TranscriptListingInvalidation.lostEventFlags != 0 { return true }
             if event.path.hasPrefix(statusRoot + "/") { return false }
+            if listingOnly.contains(where: { event.path == $0 || event.path.hasPrefix($0 + "/") }) { return false }
             guard event.path.hasPrefix(claudeRoot + "/") else { return true }
             let relative = event.path.dropFirst(claudeRoot.count + 1)
             return relative.split(separator: "/", omittingEmptySubsequences: true).count < 3

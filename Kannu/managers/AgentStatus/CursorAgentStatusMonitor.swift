@@ -84,7 +84,10 @@ final class CursorAgentStatusMonitor: ObservableObject {
     private var watchedPaths: [String] = []
     private var hadHookFilesThisCycle = false
     private var executionStartByConversationID: [String: Date] = [:]
-    private var claudeJSONLURLBySessionId: [String: URL] = [:]
+    /// Lists the agents' history folders and reads the transcripts' heads off the main actor, and
+    /// this rescan's result of it (docs/REGRESSIONS.md entry 11, 2026-12-18 addendum).
+    private let transcriptLister = AgentTranscriptLister()
+    private var transcriptListing = AgentTranscriptListing()
     private var cachedTranscriptAnalysisBySession: [String: TranscriptAnalysis] = [:]
     private var cachedTranscriptAnalysisAt: Date?
     private var lastActivityPulseAt: Date?
@@ -175,8 +178,8 @@ final class CursorAgentStatusMonitor: ObservableObject {
         lastPublishedShouldShowTrafficLight = nil
         endedRetention.removeAll()
         ClaudeTurnTokenFollower.shared.reset()
-        CursorTranscriptParser.invalidatePathCache()
-        AgentSessionLogParser.invalidatePathCache()
+        transcriptLister.reset()
+        transcriptListing = AgentTranscriptListing()
     }
 
     private func installWatchers() {
@@ -186,14 +189,19 @@ final class CursorAgentStatusMonitor: ObservableObject {
         )
         // Only watch hook status + transcript roots. Avoid Cursor's huge Application Support trees.
         // The Claude dirs make passive session detection event-driven: transcripts and session
-        // PID files change on every turn, so the FSEvents callback (which already invalidates
-        // both path caches) covers what the old 1-second poll existed for.
+        // PID files change on every turn, so the FSEvents callback (which also keeps the
+        // transcript listing current) covers what the old 1-second poll existed for.
         watchedPaths = [
             CursorTranscriptParser.projectsDirectory.path,
             AgentHookInstaller.statusDirectory.path,
             AgentSessionLogParser.claudeProjectsDirectory.path,
             AgentSessionLogParser.claudeSessionsDirectory.path
         ]
+        // Codex's sessions are watched for the transcript listing only (`listingOnlyRoots`): no
+        // rescan ever ran on a Codex transcript write, and none does now.
+        if FileManager.default.fileExists(atPath: AgentSessionLogParser.codexSessionsDirectory.path) {
+            watchedPaths.append(AgentSessionLogParser.codexSessionsDirectory.path)
+        }
         // Passive-only sources, watched only when present. Warp's WAL changes on every write
         // (agent or not); the store caches its query for 2 s so a busy terminal costs one read.
         // Finding it stats Warp's container, so it waits for `LaunchPermissionManager` too. Allowed
@@ -230,25 +238,20 @@ final class CursorAgentStatusMonitor: ObservableObject {
             let paths = (Unmanaged<CFArray>.fromOpaque(eventPaths).takeUnretainedValue() as NSArray) as? [String] ?? []
             let allEvents = (0..<min(numEvents, paths.count)).map { (path: paths[$0], flags: UInt32(eventFlags[$0])) }
             Task { @MainActor in
+                // Every reported path, appends included, keeps the transcript listing's indexes
+                // current, so a listing costs what changed rather than a walk of each history
+                // folder (RecentFileIndex; REGRESSIONS entry 11, 2026-12-18 addendum).
+                monitor.transcriptLister.note(allEvents)
                 // Subagent transcripts, tool-output spills and workflow files inside a session's
                 // folder, and hook writes the kqueue watcher already handles, are not worth a
                 // rescan (AgentWatchEvents; REGRESSIONS entry 11, 2026-10-04 addendum).
                 let events = AgentWatchEvents.worthARescan(
                     allEvents,
                     claudeProjectsRoot: AgentSessionLogParser.claudeProjectsDirectory.path,
-                    statusDirectory: AgentHookInstaller.statusDirectory.path
+                    statusDirectory: AgentHookInstaller.statusDirectory.path,
+                    listingOnlyRoots: [AgentSessionLogParser.codexSessionsDirectory.path]
                 )
                 guard !events.isEmpty else { return }
-                // Appends and hook writes leave the transcript lists valid (see
-                // TranscriptListingInvalidation); dropping them on every event re-walked both
-                // project trees on the main actor several times a second while agents worked.
-                if TranscriptListingInvalidation.shouldInvalidate(events: events, transcriptRoots: CursorAgentStatusMonitor.transcriptRootPaths) {
-                    CursorTranscriptParser.invalidatePathCache()
-                    AgentSessionLogParser.invalidatePathCache()
-                }
-                if TranscriptListingInvalidation.shouldInvalidate(events: events, transcriptRoots: [ClaudeDesktopAgentSessionStore.defaultRoot.path]) {
-                    ClaudeDesktopAgentSessionStore.invalidateListingCache()
-                }
                 monitor.scheduleRescan(delay: 0.35)
             }
         }
@@ -266,15 +269,8 @@ final class CursorAgentStatusMonitor: ObservableObject {
         eventStream = stream
         FSEventStreamSetDispatchQueue(stream, DispatchQueue.main)
         FSEventStreamStart(stream)
-    }
-
-    /// Trees whose file list the path caches hold.
-    private static var transcriptRootPaths: [String] {
-        [
-            CursorTranscriptParser.projectsDirectory.path,
-            AgentSessionLogParser.claudeProjectsDirectory.path,
-            AgentSessionLogParser.codexSessionsDirectory.path,
-        ]
+        // A tree that was missing when the stream started is walked as often as before instead.
+        transcriptLister.setWatched(watchedPaths.filter { FileManager.default.fileExists(atPath: $0) })
     }
 
     /// Immediate refresh when hook status JSON files change (sub-100ms).
@@ -372,11 +368,18 @@ final class CursorAgentStatusMonitor: ObservableObject {
 
     private func rescan(hooksOnly: Bool = false) async {
         guard isRunning else { return }
+        lastRescanStartedAt = Date()
+        let staleMinutes = Defaults[.agentStatusStaleMinutes]
+        // The history folders are listed, and the transcripts' heads read, on the lister's queue:
+        // on the main actor that walk grew with the user's whole agent history (REGRESSIONS entry
+        // 11, 2026-12-18 addendum). This is the rescan's only suspension: everything below reads
+        // and writes the monitor's state in one piece, so two rescans can never interleave there.
+        let listing = await transcriptLister.listing(staleMinutes: staleMinutes, now: Date())
+        guard isRunning else { return }
+        transcriptListing = listing
         let now = Date()
-        lastRescanStartedAt = now
         let previousStateByConversationID = latestDisplayStateByConversationID(from: sessions)
 
-        let staleMinutes = Defaults[.agentStatusStaleMinutes]
         let collapseSeconds = Defaults[.agentStoppedCollapseSeconds]
         let inactiveSeconds = Defaults[.agentInactiveDisplaySeconds]
 
@@ -434,7 +437,7 @@ final class CursorAgentStatusMonitor: ObservableObject {
             // Hook events carry the awaiting_input signal directly (preToolUse fires when
             // the approval card is shown), so hook-triggered rescans reuse cached transcript
             // context instead of re-reading transcripts.
-            transcriptAnalysis = cachedTranscriptAnalysis(maxAgeMinutes: staleMinutes, now: now, forceRefresh: false)
+            transcriptAnalysis = cachedTranscriptAnalysis(now: now, forceRefresh: false)
             let hookConversationIDs = Set(hookSessions.map(\.conversationID))
             // A subagent card published before its parent_id was known must not be retained.
             let retainedTranscriptSessions = sessions.filter {
@@ -442,7 +445,7 @@ final class CursorAgentStatusMonitor: ObservableObject {
             }
             transcriptSessions = retainedTranscriptSessions
         } else if isCursorRunning() {
-            transcriptAnalysis = cachedTranscriptAnalysis(maxAgeMinutes: staleMinutes, now: now, forceRefresh: false)
+            transcriptAnalysis = cachedTranscriptAnalysis(now: now, forceRefresh: false)
             transcriptSessions = buildTranscriptSessions(
                 analysisBySession: transcriptAnalysis,
                 staleMinutes: staleMinutes,
@@ -476,8 +479,7 @@ final class CursorAgentStatusMonitor: ObservableObject {
                 ),
                 previousStateByConversationID: previousStateByConversationID,
                 now: now
-            ),
-            staleMinutes: staleMinutes
+            )
         )
         // Keep chats that were red and have now gone on the list a while longer. Uses the
         // previously published list as "before", so the pure helper sees exactly what the user saw.
@@ -927,7 +929,6 @@ final class CursorAgentStatusMonitor: ObservableObject {
     }
 
     private func cachedTranscriptAnalysis(
-        maxAgeMinutes: Int,
         now: Date,
         forceRefresh: Bool
     ) -> [String: TranscriptAnalysis] {
@@ -936,7 +937,7 @@ final class CursorAgentStatusMonitor: ObservableObject {
            now.timeIntervalSince(cachedTranscriptAnalysisAt) < 1.5 {
             return cachedTranscriptAnalysisBySession
         }
-        let fresh = CursorTranscriptParser.analyzeRecentSessions(maxAgeMinutes: maxAgeMinutes, now: now)
+        let fresh = transcriptListing.cursorAnalysisBySessionID
         cachedTranscriptAnalysisBySession = fresh
         cachedTranscriptAnalysisAt = now
         return fresh
@@ -1073,8 +1074,8 @@ final class CursorAgentStatusMonitor: ObservableObject {
     }
 
     /// Roll Task/subagent activity into the parent chat so they don't appear as extra sessions.
-    private func collapseSubagentSessions(_ sessions: [AgentSessionStatus], staleMinutes: Int) -> [AgentSessionStatus] {
-        let subagentParents = CursorTranscriptParser.subagentToParentSessionMap(maxAgeMinutes: staleMinutes)
+    private func collapseSubagentSessions(_ sessions: [AgentSessionStatus]) -> [AgentSessionStatus] {
+        let subagentParents = transcriptListing.cursorSubagentParents
         guard !subagentParents.isEmpty else { return sessions }
 
         var rolledUp: [String: AgentSessionStatus] = [:]
@@ -1481,11 +1482,7 @@ final class CursorAgentStatusMonitor: ObservableObject {
             if allowBackingDelete,
                providerKey == "cursor",
                AgentTrafficLightMapper.shouldDropUnbackedCursorHookFile(tsMs: tsMs, nowMs: nowMs),
-               !hasHookSessionBacking(
-                conversationID: conversationID,
-                provider: provider,
-                staleMinutes: staleMinutes
-               ) {
+               !hasHookSessionBacking(conversationID: conversationID, provider: provider) {
                 removeIfUnchanged()
                 continue
             }
@@ -1559,7 +1556,7 @@ final class CursorAgentStatusMonitor: ObservableObject {
         )
         foldedSubagentConversationIDs = foldedIDs
         let enriched = enrichChatNames(fromComposerStore: folded)
-        return enrichProjectNamesFromTranscripts(enriched, maxAgeMinutes: staleMinutes)
+        return enrichProjectNamesFromTranscripts(enriched)
     }
 
     private func buildTranscriptSessions(
@@ -1568,21 +1565,20 @@ final class CursorAgentStatusMonitor: ObservableObject {
         collapseSeconds: Int,
         inactiveSeconds: Int
     ) -> [AgentSessionStatus] {
-        let paths = CursorTranscriptParser.listRecentTranscriptPaths(maxAgeMinutes: staleMinutes)
+        let paths = transcriptListing.cursorPaths
         guard !paths.isEmpty else { return [] }
 
         var ids = Set<String>()
-        var projectNamesBySessionID: [String: String] = [:]
+        let projectNamesBySessionID = transcriptListing.cursorProjectNames
         var snapshots: [AgentSessionSnapshot] = []
 
         for path in paths {
             let sessionID = CursorTranscriptParser.sessionID(from: path)
             ids.insert(sessionID)
-            let projectName = CursorTranscriptParser.displayProjectName(forTranscript: path)
-            if let projectName {
-                projectNamesBySessionID[sessionID] = projectName
+            // The listing analysed every path it returned, so the second lookup always succeeds.
+            guard let analysis = analysisBySession[sessionID] ?? transcriptListing.cursorAnalysisByPath[path.path] else {
+                continue
             }
-            let analysis = analysisBySession[sessionID] ?? CursorTranscriptParser.analyze(path: path)
             snapshots.append(
                 AgentSessionSnapshot(
                     sessionID: sessionID,
@@ -1614,12 +1610,8 @@ final class CursorAgentStatusMonitor: ObservableObject {
             )
         }
 
-        let transcriptChatNames = CursorTranscriptParser.displayChatNamesBySessionID(
-            maxAgeMinutes: staleMinutes
-        )
-        let transcriptAssistantSnippets = CursorTranscriptParser.assistantSnippetsBySessionID(
-            maxAgeMinutes: staleMinutes
-        )
+        let transcriptChatNames = transcriptListing.cursorTitles
+        let transcriptAssistantSnippets = transcriptListing.cursorSnippets
         let glassTitles = CursorGlassAgentStore.loadAgentTitles(forIDs: ids)
         let titleSources = ChatTitleSources(
             composerMeta: composerMeta,
@@ -1745,12 +1737,12 @@ final class CursorAgentStatusMonitor: ObservableObject {
         return nil
     }
 
-    private func loadChatTitleSources(forIDs ids: Set<String>, maxAgeMinutes: Int) -> ChatTitleSources {
+    private func loadChatTitleSources(forIDs ids: Set<String>) -> ChatTitleSources {
         ChatTitleSources(
             composerMeta: loadComposerMetaWithWorkspaceFallback(forIDs: ids),
             glassTitles: CursorGlassAgentStore.loadAgentTitles(forIDs: ids),
-            transcriptTitles: CursorTranscriptParser.displayChatNamesBySessionID(maxAgeMinutes: maxAgeMinutes),
-            transcriptAssistantSnippets: CursorTranscriptParser.assistantSnippetsBySessionID(maxAgeMinutes: maxAgeMinutes),
+            transcriptTitles: transcriptListing.cursorTitles,
+            transcriptAssistantSnippets: transcriptListing.cursorSnippets,
             planRegistryTitles: CursorComposerStore.loadPlanRegistryNames()
         )
     }
@@ -1796,8 +1788,10 @@ final class CursorAgentStatusMonitor: ObservableObject {
         return trimmed.isEmpty ? nil : trimmed
     }
 
+    /// Runs twice a rescan (on the hook sessions, then on the merged list), against title sources
+    /// the rescan's listing computed once, off the main actor: the transcript-derived names are
+    /// lookups here, never reads.
     private func enrichChatNames(fromComposerStore sessions: [AgentSessionStatus]) -> [AgentSessionStatus] {
-        let staleMinutes = Defaults[.agentStatusStaleMinutes]
         let cursorIDs = Set(
             sessions
                 .filter { $0.provider.lowercased() == "cursor" }
@@ -1805,7 +1799,7 @@ final class CursorAgentStatusMonitor: ObservableObject {
         )
         let cursorSources = cursorIDs.isEmpty
             ? nil
-            : loadChatTitleSources(forIDs: cursorIDs, maxAgeMinutes: staleMinutes)
+            : loadChatTitleSources(forIDs: cursorIDs)
 
         var hookProviderSources: [AgentSessionLogProvider: HookProviderTitleSources] = [:]
         for logProvider in AgentSessionLogProvider.allCases {
@@ -1816,14 +1810,8 @@ final class CursorAgentStatusMonitor: ObservableObject {
             )
             guard !ids.isEmpty else { continue }
             hookProviderSources[logProvider] = HookProviderTitleSources(
-                logTitles: AgentSessionLogParser.displayChatNamesBySessionID(
-                    provider: logProvider,
-                    maxAgeMinutes: staleMinutes
-                ),
-                logAssistantSnippets: AgentSessionLogParser.assistantSnippetsBySessionID(
-                    provider: logProvider,
-                    maxAgeMinutes: staleMinutes
-                )
+                logTitles: transcriptListing.logTitles[logProvider] ?? [:],
+                logAssistantSnippets: transcriptListing.logSnippets[logProvider] ?? [:]
             )
         }
 
@@ -1958,31 +1946,22 @@ final class CursorAgentStatusMonitor: ObservableObject {
         return false
     }
 
-    private func hasHookSessionBacking(
-        conversationID: String,
-        provider: String,
-        staleMinutes: Int
-    ) -> Bool {
+    /// Whether a hook file's chat still exists: in the rescan's listing of recent transcripts (in
+    /// the stale window), or for Cursor in its composer store.
+    private func hasHookSessionBacking(conversationID: String, provider: String) -> Bool {
         switch provider.lowercased() {
         case "cursor":
-            let transcriptPaths = CursorTranscriptParser.listRecentTranscriptPaths(maxAgeMinutes: staleMinutes)
-            if transcriptPaths.contains(where: { CursorTranscriptParser.sessionID(from: $0) == conversationID }) {
+            if transcriptListing.cursorPaths.contains(where: { CursorTranscriptParser.sessionID(from: $0) == conversationID }) {
                 return true
             }
             let meta = CursorComposerStore.loadComposerMeta(forIDs: [conversationID])
             return meta[conversationID] != nil
         case "codex":
-            return AgentSessionLogParser.hasSessionBacking(
-                provider: .codex,
-                conversationID: conversationID,
-                maxAgeMinutes: staleMinutes
-            )
+            return (transcriptListing.logPaths[.codex] ?? [])
+                .contains { AgentSessionLogParser.sessionID(from: $0, provider: .codex) == conversationID }
         case "claude":
-            return AgentSessionLogParser.hasSessionBacking(
-                provider: .claude,
-                conversationID: conversationID,
-                maxAgeMinutes: staleMinutes
-            )
+            return (transcriptListing.logPaths[.claude] ?? [])
+                .contains { AgentSessionLogParser.sessionID(from: $0, provider: .claude) == conversationID }
         case "vscode":
             return true
         default:
@@ -2014,25 +1993,15 @@ final class CursorAgentStatusMonitor: ObservableObject {
         AgentApprovalGatedTools.looksLikeToolName(value)
     }
 
-    private func enrichProjectNamesFromTranscripts(
-        _ sessions: [AgentSessionStatus],
-        maxAgeMinutes: Int
-    ) -> [AgentSessionStatus] {
-        // Hook files carry their project (from cwd), so usually nothing needs a name. Build only the
-        // maps a nameless session needs: listing Cursor's transcript folders and reading every
-        // provider's logs ran on each hook event before, for no change in the result.
+    private func enrichProjectNamesFromTranscripts(_ sessions: [AgentSessionStatus]) -> [AgentSessionStatus] {
+        // Hook files carry their project (from cwd), so usually nothing needs a name.
         let needing = sessions.filter { normalizedProjectName($0.projectName) == nil }
         guard !needing.isEmpty else { return sessions }
-        let cursorProjectBySessionID = needing.contains { $0.provider.lowercased() == "cursor" }
-            ? projectNamesFromTranscriptPaths(maxAgeMinutes: maxAgeMinutes)
-            : [:]
+        // The rescan's listing read every recent transcript's project off the main actor.
+        let cursorProjectBySessionID = transcriptListing.cursorProjectNames
         var logProjectBySessionID: [String: [String: String]] = [:]
-        let neededLogProviders = Set(needing.compactMap { AgentSessionLogProvider.from(hookProvider: $0.provider.lowercased()) })
-        for logProvider in AgentSessionLogProvider.allCases where neededLogProviders.contains(logProvider) {
-            logProjectBySessionID[logProvider.rawValue] = AgentSessionLogParser.projectNamesBySessionID(
-                provider: logProvider,
-                maxAgeMinutes: maxAgeMinutes
-            )
+        for logProvider in AgentSessionLogProvider.allCases {
+            logProjectBySessionID[logProvider.rawValue] = transcriptListing.logProjectNames[logProvider] ?? [:]
         }
 
         return sessions.map { session in
@@ -2121,17 +2090,6 @@ final class CursorAgentStatusMonitor: ObservableObject {
         }
     }
 
-    private func projectNamesFromTranscriptPaths(maxAgeMinutes: Int) -> [String: String] {
-        var projectBySessionID: [String: String] = [:]
-        let paths = CursorTranscriptParser.listRecentTranscriptPaths(maxAgeMinutes: maxAgeMinutes)
-        for path in paths {
-            let sessionID = CursorTranscriptParser.sessionID(from: path)
-            guard let projectName = CursorTranscriptParser.displayProjectName(forTranscript: path) else { continue }
-            projectBySessionID[sessionID] = projectName
-        }
-        return projectBySessionID
-    }
-
     // MARK: - Passive Claude session detection
 
     private func buildClaudeSessions(
@@ -2152,12 +2110,8 @@ final class CursorAgentStatusMonitor: ObservableObject {
         claudeWork: (ongoingIDs: Set<String>, busyIDs: Set<String>, waitingIDs: Set<String>,
                      recordStatusByID: [String: String], graceEndMs: Int64?)
     ) {
-        let sessionsDir = AgentSessionLogParser.claudeSessionsDirectory
-        guard FileManager.default.fileExists(atPath: sessionsDir.path),
-              let files = try? FileManager.default.contentsOfDirectory(
-                at: sessionsDir,
-                includingPropertiesForKeys: [.contentModificationDateKey]
-              ) else { return ([], [], [:], ([], [], [], [:], nil)) }
+        // Claude Code's process records, read by the rescan's listing off the main actor.
+        guard let records = transcriptListing.claudeSessionRecords else { return ([], [], [:], ([], [], [], [:], nil)) }
         refreshDesktopSessionIndexIfNeeded()
 
         let staleMs = Int64(staleMinutes) * 60_000
@@ -2180,9 +2134,8 @@ final class CursorAgentStatusMonitor: ObservableObject {
         var recordStatusByID: [String: String] = [:]
         var idleGraceEndMs: Int64? = nil
 
-        for file in files where file.pathExtension == "json" {
-            guard let data = try? Data(contentsOf: file),
-                  let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+        for data in records {
+            guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                   let pid = json["pid"] as? Int,
                   let sessionId = json["sessionId"] as? String,
                   let startedAtNum = json["startedAt"] as? NSNumber else { continue }
@@ -2284,9 +2237,8 @@ final class CursorAgentStatusMonitor: ObservableObject {
                 )
             }
 
-            let chatName: String? = jsonlURL.flatMap {
-                AgentSessionLogParser.displayChatName(from: $0, provider: .claude)
-            }
+            // Read off the main actor by the rescan's listing, from the same transcript.
+            let chatName: String? = transcriptListing.claudeRecordTitles[sessionId]
 
             let passiveCwd = (json["cwd"] as? String).flatMap { $0.isEmpty ? nil : $0 }
             let projectResolution = passiveCwd.flatMap(ProjectNameRules.resolution(forWorkingDirectory:))
@@ -2371,28 +2323,10 @@ final class CursorAgentStatusMonitor: ObservableObject {
         claudeJSONLURL(forSessionId: conversationID)
     }
 
+    /// From the transcript listing's index of every main transcript, as of the latest rescan:
+    /// this used to walk all of `~/.claude/projects` on the main actor for each new session.
     private func claudeJSONLURL(forSessionId sessionId: String) -> URL? {
-        // The projects-tree walk is expensive and session→JSONL mapping never changes,
-        // so cache hits (validated by fileExists) skip the enumeration entirely.
-        if let cached = claudeJSONLURLBySessionId[sessionId],
-           FileManager.default.fileExists(atPath: cached.path) {
-            return cached
-        }
-        let projectsDir = AgentSessionLogParser.claudeProjectsDirectory
-        guard let enumerator = FileManager.default.enumerator(
-            at: projectsDir,
-            includingPropertiesForKeys: [.contentModificationDateKey, .isRegularFileKey],
-            options: [.skipsHiddenFiles]
-        ) else { return nil }
-
-        let target = "\(sessionId).jsonl"
-        for case let url as URL in enumerator {
-            guard url.lastPathComponent == target,
-                  !url.path.contains("/subagents/") else { continue }
-            claudeJSONLURLBySessionId[sessionId] = url
-            return url
-        }
-        return nil
+        transcriptListing.claudeTranscriptPathBySessionID[sessionId].map { URL(fileURLWithPath: $0) }
     }
 
     /// Passive-only providers with no hook and no session file: Warp (SQLite) and Claude
@@ -2404,8 +2338,9 @@ final class CursorAgentStatusMonitor: ObservableObject {
         inactiveSeconds: Int,
         now: Date
     ) -> [AgentSessionStatus] {
+        // The audit logs were listed and parsed by the rescan's listing; only the ageing runs here.
         var results = ClaudeDesktopAgentSessionStore.sessions(
-            staleMinutes: staleMinutes,
+            from: transcriptListing.desktopLogs,
             collapseSeconds: collapseSeconds,
             inactiveSeconds: inactiveSeconds,
             now: now
