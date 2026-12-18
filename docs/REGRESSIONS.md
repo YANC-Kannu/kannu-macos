@@ -1094,6 +1094,57 @@ scan, the `TrafficLightGateRulesTests` idiom: no usage reader in the monitor, th
 the worker block before the hop back), verified red with a `ClaudeUsageSnapshot.load` put back
 into `refreshClaudeUsage`.
 
+**2026-12-18 addendum — the listing grew with the history, on the main actor.** Users reported
+high CPU. A 30 s `sample` of a running Debug build put 1,226 ms of the main thread in `rescan()`:
+631 ms in `AgentSessionLogParser.listRecentSessionPaths` (reached from the chat-name pass), 292 ms
+in Cursor's listing (from its tail analysis and subagent map) and 119 ms in Claude Desktop's
+audit-log listing, most of the samples in the kernel's `getattrlistbulk` and `open`, so Release
+builds pay it too. Each listing walked a whole history folder to keep its newest 24 files: 5,038
+files in `~/.claude/projects` on that Mac. A later count found 4,769 of its 5,043 files inside
+session folders, whose files the listing never returns. The two-second path caches and the 2026-09-11 rule only limited how often
+a walk ran. With a full rescan allowed every 0.5 s and the chat-name pass running twice per
+rescan, the walks still ran every couple of seconds while agents worked. The 2026-10-04 addendum's
+"nothing in a rescan was on the main actor by mistake" was true of the rescan's decisions, not of
+its reads.
+
+Rule: the rescan's history-folder listings and transcript-head reads run on
+`AgentTranscriptLister`'s serial queue. `rescan()` awaits one `AgentTranscriptListing` before it
+reads any state, and only maps it. A listing's cost follows what changed, never the size of the
+history: `RecentFileIndex` walks a tree on its first listing, after lost events and every five
+minutes (a tree no stream watches every two seconds, the old cost). It never enters a folder whose
+files the listing cannot return. Otherwise it looks only at the paths FSEvents reported. A folder's
+modification date cannot stand in for those events, because appending to a file leaves its
+folder's date unchanged.
+
+Measured after the fix on the same Mac, with both builds signed Debug and sampled for 30 s under
+the same load: a scratch file in `~/.claude/sessions` rewritten every 250 ms, which runs a full
+rescan at the 0.5 s floor. On `origin/development` the main thread spent about 12.1 s in
+`rescan()` (40 % of its samples), 10.0 s of it in the three listings. With the fix it spent about
+2.5 s (8 %), none of it in a listing, and the listing worker spent about 0.8 s.
+
+Still on the main actor, by choice: the hook status folder and its files (the state machine's own
+input, one file per live session), live transcripts' tails (`claudeTailState`, one per live Claude
+session), and Cursor's composer and Glass SQLite reads. `isCursorRunning()` also stays: it walks
+`NSWorkspace.runningApplications` on every rescan, about 1 s of the 2.5 s above. Both are
+follow-ups.
+
+The second half of the rule, from the 2026-09-13 addendum, applies too. The one `await` is the
+rescan's only suspension point, and it comes before any read of the monitor's state. Two rescans
+can both be waiting there, but their bodies never interleave, and a second `guard isRunning`
+catches a `stop()` during the wait. The parser caches that the worker and the main actor share are
+locked around the dictionary access only, never around a file read.
+
+Guards: `RescanListingRulesTests`, a source scan: no folder walk or head reader in the monitor, one
+`await` ahead of every state read, the listing built on the lister's queue, every FSEvents batch
+fed to it. It was verified red with a `FileManager.default.enumerator(at:` planted in
+`buildClaudeSessions`. `RecentFileIndexTests` uses a made-up tree: deep session folders cost the
+walk nothing, a listing between walks looks only at the reported paths, and lost events, a change
+to the root and the five-minute net each force a walk. Superseded: `TranscriptListingInvalidation.shouldInvalidate`
+and its cases, the two-second path caches, Desktop's listing cache. Still **missing**: a guard for
+the helpers in other files that the monitor calls on the main actor, because the scan reads only the
+monitor's own file. Manual check: with agents working, `sample` the app for 30 s and confirm no
+`getattrlistbulk` under `rescan` on the main thread.
+
 ---
 
 ## 12. Yellow follows evidence, not the clock

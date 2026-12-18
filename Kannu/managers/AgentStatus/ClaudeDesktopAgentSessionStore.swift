@@ -164,8 +164,25 @@ enum ClaudeDesktopAgentSessionStore {
         return nil
     }
 
-    /// Every `audit.jsonl` modified inside the window. The tree is shallow (user/org/session)
-    /// and small, so a bounded enumeration is cheap.
+    /// Whether a file is a session's audit log.
+    static func isAuditLog(_ url: URL) -> Bool {
+        url.lastPathComponent == "audit.jsonl" && sessionIdentity(forAuditLog: url) != nil
+    }
+
+    /// The audit-log tree is shallow (user/org/session): nothing deeper than this is looked at.
+    static let auditLogMaxDepth = 6
+
+    /// Which files under the root are audit logs, for the listing's `RecentFileIndex`.
+    static func listingLayout(root: URL = defaultRoot) -> RecentFileIndex.Layout {
+        RecentFileIndex.Layout(
+            root: root,
+            descends: { _, depth in depth < auditLogMaxDepth },
+            includes: isAuditLog
+        )
+    }
+
+    /// Every `audit.jsonl` modified inside the window, by one walk of the tree. The monitor never
+    /// calls this: its listing comes from `AgentTranscriptLister`'s index of the same layout.
     static func listRecentAuditLogs(root: URL, maxAgeMinutes: Int, now: Date = Date()) -> [URL] {
         guard FileManager.default.fileExists(atPath: root.path),
               let enumerator = FileManager.default.enumerator(
@@ -176,9 +193,8 @@ enum ClaudeDesktopAgentSessionStore {
         let cutoff = now.addingTimeInterval(-TimeInterval(maxAgeMinutes * 60))
         var results: [(URL, Date)] = []
         for case let url as URL in enumerator {
-            if enumerator.level > 6 { enumerator.skipDescendants(); continue }
-            guard url.lastPathComponent == "audit.jsonl",
-                  sessionIdentity(forAuditLog: url) != nil,
+            if enumerator.level > auditLogMaxDepth { enumerator.skipDescendants(); continue }
+            guard isAuditLog(url),
                   let mtime = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate,
                   mtime >= cutoff else { continue }
             results.append((url, mtime))
@@ -188,47 +204,25 @@ enum ClaudeDesktopAgentSessionStore {
 
     // MARK: - Sessions
 
-    // Main-thread-only state, for the same reason AgentSessionLogParser's caches are: this file
-    // compiles into the logic-only test target (whose synchronous tests could not call isolated
-    // statics), while every production caller is the @MainActor monitor. Keep it that way, or add
-    // isolation here and migrate the tests, before this parsing moves off-main.
+    // The listing worker (`AgentTranscriptLister`) parses logs off the main actor and tests call
+    // `sessions(root:...)` from their own thread, so the cache is read and written under
+    // `parseCacheLock`, around the dictionary access only.
     private static var parseCache: [String: (mtime: Date, size: Int, parsed: Parsed)] = [:]
     private static let parseCacheCap = 48
-
-    /// `listRecentAuditLogs` for the rescans in the next two seconds. The walk enumerates the whole
-    /// tree (hundreds of entries on a Mac that uses Cowork) and ran on every full rescan, several a
-    /// second while agents worked. Dropped early when FSEvents reports a file added, removed or
-    /// renamed under the root (`invalidateListingCache`); a log that moves into the window by being
-    /// appended to waits at most this long.
-    private static var listingCache: (root: String, maxAgeMinutes: Int, at: Date, urls: [URL])?
-    static let listingCacheTTL: TimeInterval = 2
-
-    static func invalidateListingCache() {
-        listingCache = nil
-    }
-
-    static func cachedRecentAuditLogs(root: URL, maxAgeMinutes: Int, now: Date = Date()) -> [URL] {
-        if let cached = listingCache, cached.root == root.path, cached.maxAgeMinutes == maxAgeMinutes,
-           now >= cached.at, now.timeIntervalSince(cached.at) < listingCacheTTL {
-            // New URL instances: a URL keeps the resource values it has read, so a cached one would
-            // report a grown log's old size and mtime, and the parse cache would never see it change.
-            return cached.urls.map { URL(fileURLWithPath: $0.path) }
-        }
-        let urls = listRecentAuditLogs(root: root, maxAgeMinutes: maxAgeMinutes, now: now)
-        listingCache = (root.path, maxAgeMinutes, now, urls)
-        return urls
-    }
+    private static let parseCacheLock = NSLock()
 
     /// `parse(head:tail:)` for a file, remembered against `(mtime, size)`.
     ///
-    /// `sessions(...)` runs on the main actor from every full rescan, and an appending session
-    /// drives FSEvents on this root as well, so re-reading 48 KB per file per pass would put real
-    /// filesystem I/O in front of the UI — the reason the tail-state and title readers next door
-    /// are cached the same way. Nothing in `Parsed` depends on the clock (the age ladder is
-    /// applied by the caller, from the file's mtime), so a cache hit is exact rather than stale.
+    /// Every rescan asks for every recent log, and an appending session drives FSEvents on this
+    /// root as well, so re-reading 48 KB per file per pass would be most of the work — the reason
+    /// the tail-state and title readers next door are cached the same way. Nothing in `Parsed`
+    /// depends on the clock (the age ladder is applied by the caller, from the file's mtime), so a
+    /// cache hit is exact rather than stale.
     private static func cachedParse(at url: URL, mtime: Date?, size: Int?) -> Parsed {
-        if let mtime, let size, let cached = parseCache[url.path],
-           cached.mtime == mtime, cached.size == size {
+        parseCacheLock.lock()
+        let cached = parseCache[url.path]
+        parseCacheLock.unlock()
+        if let mtime, let size, let cached, cached.mtime == mtime, cached.size == size {
             return cached.parsed
         }
         let parsed = parse(
@@ -236,12 +230,35 @@ enum ClaudeDesktopAgentSessionStore {
             tail: AgentSessionLogParser.readTrailingLines(at: url)
         )
         if let mtime, let size {
+            parseCacheLock.lock()
             if parseCache.count > parseCacheCap { parseCache.removeAll() }
             parseCache[url.path] = (mtime, size, parsed)
+            parseCacheLock.unlock()
         }
         return parsed
     }
 
+    /// One recent audit log as the listing worker read it: whose it is, when it last changed, and
+    /// what it says. The age ladder is applied later, on the main actor, against the rescan's clock.
+    struct AuditLog: Equatable {
+        let sessionID: String
+        let isDispatch: Bool
+        let mtime: Date?
+        let parsed: Parsed
+    }
+
+    /// Reads (stat and cached parse) each log. File I/O: the listing worker's to call.
+    static func auditLogs(at urls: [URL]) -> [AuditLog] {
+        urls.compactMap { url in
+            guard let identity = sessionIdentity(forAuditLog: url) else { return nil }
+            let values = try? url.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey])
+            let parsed = cachedParse(at: url, mtime: values?.contentModificationDate, size: values?.fileSize)
+            return AuditLog(sessionID: identity.id, isDispatch: identity.isDispatch,
+                            mtime: values?.contentModificationDate, parsed: parsed)
+        }
+    }
+
+    /// One walk, then `sessions(from:...)`: the whole read in one call, for tests and tools.
     static func sessions(
         root: URL = defaultRoot,
         staleMinutes: Int,
@@ -249,15 +266,29 @@ enum ClaudeDesktopAgentSessionStore {
         inactiveSeconds: Int,
         now: Date = Date()
     ) -> [AgentSessionStatus] {
+        sessions(
+            from: auditLogs(at: listRecentAuditLogs(root: root, maxAgeMinutes: staleMinutes, now: now)),
+            collapseSeconds: collapseSeconds,
+            inactiveSeconds: inactiveSeconds,
+            now: now
+        )
+    }
+
+    /// The sessions the logs describe, aged against `now`. Pure: the main actor's half.
+    static func sessions(
+        from logs: [AuditLog],
+        collapseSeconds: Int,
+        inactiveSeconds: Int,
+        now: Date
+    ) -> [AgentSessionStatus] {
         let nowMs = Int64(now.timeIntervalSince1970 * 1000)
         let collapseMs = Int64(collapseSeconds) * 1_000
         let inactiveMs = Int64(inactiveSeconds) * 1_000
 
-        return cachedRecentAuditLogs(root: root, maxAgeMinutes: staleMinutes, now: now).compactMap { url in
-            guard let identity = sessionIdentity(forAuditLog: url) else { return nil }
-            let values = try? url.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey])
-            let mtime = values?.contentModificationDate ?? now
-            let parsed = cachedParse(at: url, mtime: values?.contentModificationDate, size: values?.fileSize)
+        return logs.map { log in
+            let identity = (id: log.sessionID, isDispatch: log.isDispatch)
+            let mtime = log.mtime ?? now
+            let parsed = log.parsed
             // The file's age, not the record's: SDK stream records rarely carry timestamps,
             // and a quiet "thinking" must age out through the same ladder the hooks use.
             let tsMs = Int64(mtime.timeIntervalSince1970 * 1000)
