@@ -335,6 +335,13 @@ v51 and v52.
   (Claude's `<task-notification>` resume, Antigravity's `fullyIdle`, Cursor's subagent files). The body reads the table
   and has no `if provider ==`. One installed file, one version, one mirror and one pre-commit comparison: entry 1 is
   unchanged, and adding an agent is one row.
+
+  The table repeats facts the Swift integrations also hold: event names, which groups block, answer shapes. Two copies
+  of one fact are entry 16's hazard, so A comes with a test that pins them. `AgentHookLayoutTests` already pins the
+  blocking sets to the script's `HT_NOTE_EVENTS` and `POLICY_DENY_EVENTS`. `HookProviderTableTests` widens that to the
+  whole table: it reads `PROVIDERS` from the mirror and fails when a row has no integration, when an integration with a
+  hook layout has no row, or when a row's installed events, blocking events or answer shapes differ from what that
+  agent's integration declares. A meta-test plants a row with an extra event and expects the test to flag it.
 - **B. Split per agent.** A shared core plus a file per agent. Each file needs its own install, mirror, version marker,
   pre-commit comparison and migration coverage (entry 6). The pre-commit hook's single-heredoc body check and the tests'
   body extraction stop working, and importing sibling modules needs an absolute `sys.path` entry, the surface v51 just

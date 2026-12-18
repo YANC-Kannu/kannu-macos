@@ -77,3 +77,6 @@ approves this design and `rescan-off-main` has merged.
 - [ ] 11.1 The chosen shape, v52, the mirror regenerated from the embedded literal; entry 1's rules kept.
 - [ ] 11.2 Every corpus payload sequence gives identical status files and stdout under v51 and v52; `HookScriptTests`
   under both Pythons.
+- [ ] 11.3 With option A: `HookProviderTableTests` pins every row of the script's `PROVIDERS` table to its agent's
+  integration (installed events, blocking events, answer shapes; no row without an integration, no hooked integration
+  without a row), with a planted-row meta-test.
