@@ -117,12 +117,17 @@ final class CursorAgentStatusMonitor: ObservableObject {
     private let desktopSessionIndexLoader = ClaudeDesktopSessionIndex.Loader()
     private var desktopSessionIDByCLISessionID: [String: String] = [:]
     private var desktopIndexRefreshInFlight = false
+    /// Whether Cursor runs, kept from NSWorkspace's launch and terminate notifications (see
+    /// `observeCursorApplications`), so the rescan reads it instead of scanning every running app.
+    private var cursorApplications = CursorRunningApplications()
+    private var cursorApplicationObservers: [NSObjectProtocol] = []
 
     private init() {}
 
     func start() {
         guard !isRunning else { return }
         isRunning = true
+        observeCursorApplications()
         installWatchers()
         scheduleRescan(delay: 0)
         // Slow safety net only: hook files and Claude transcript/session dirs are all under
@@ -147,6 +152,11 @@ final class CursorAgentStatusMonitor: ObservableObject {
         pendingQuickRescanAt = nil
         pollTimer?.invalidate()
         pollTimer = nil
+        for observer in cursorApplicationObservers {
+            NSWorkspace.shared.notificationCenter.removeObserver(observer)
+        }
+        cursorApplicationObservers.removeAll()
+        cursorApplications = CursorRunningApplications()
         if let statusDirectorySource {
             // The cancel handler (fd captured by value) closes the descriptor.
             statusDirectorySource.cancel()
@@ -441,7 +451,7 @@ final class CursorAgentStatusMonitor: ObservableObject {
                 !hookConversationIDs.contains($0.conversationID) && !foldedSubagentConversationIDs.contains($0.conversationID)
             }
             transcriptSessions = retainedTranscriptSessions
-        } else if isCursorRunning() {
+        } else if cursorApplications.isRunning {
             transcriptAnalysis = cachedTranscriptAnalysis(maxAgeMinutes: staleMinutes, now: now, forceRefresh: false)
             transcriptSessions = buildTranscriptSessions(
                 analysisBySession: transcriptAnalysis,
@@ -2480,11 +2490,47 @@ final class CursorAgentStatusMonitor: ObservableObject {
         }
     }
 
-    private func isCursorRunning() -> Bool {
-        NSWorkspace.shared.runningApplications.contains { app in
-            guard let bundleID = app.bundleIdentifier else { return false }
-            return bundleID.hasPrefix("com.todesktop.") || bundleID == "com.cursor.Cursor"
+    /// Seeds Cursor's running state once and keeps it from NSWorkspace's launch and terminate
+    /// notifications. Scanning every running app and reading each bundle id in every rescan cost
+    /// the main actor about 1 s per 30 s at a full rescan every 0.5 s (REGRESSIONS entry 11,
+    /// 2026-12-18 addendum, "Cursor's running state"). Only regular apps count: NSWorkspace posts
+    /// neither notification for Cursor's accessory helpers (`CursorRunningApplications`).
+    /// A change waits for the next rescan, as the scan's answer did.
+    private func observeCursorApplications() {
+        let center = NSWorkspace.shared.notificationCenter
+        // Observe before seeding: a launch in between lands in both, and the set keeps one.
+        let launch = center.addObserver(
+            forName: NSWorkspace.didLaunchApplicationNotification, object: nil, queue: .main
+        ) { [weak self] notification in
+            guard let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication else {
+                return
+            }
+            let processID = app.processIdentifier
+            let bundleIdentifier = app.bundleIdentifier
+            let isRegular = app.activationPolicy == .regular
+            MainActor.assumeIsolated {
+                self?.cursorApplications.launched(
+                    processID: processID, bundleIdentifier: bundleIdentifier, isRegular: isRegular
+                )
+            }
         }
+        let terminate = center.addObserver(
+            forName: NSWorkspace.didTerminateApplicationNotification, object: nil, queue: .main
+        ) { [weak self] notification in
+            guard let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication else {
+                return
+            }
+            let processID = app.processIdentifier
+            MainActor.assumeIsolated {
+                self?.cursorApplications.terminated(processID: processID)
+            }
+        }
+        cursorApplicationObservers = [launch, terminate]
+        cursorApplications = CursorRunningApplications(
+            running: NSWorkspace.shared.runningApplications.map {
+                ($0.processIdentifier, $0.bundleIdentifier, $0.activationPolicy == .regular)
+            }
+        )
     }
 
     /// True when `pid`'s parent chain reaches this process within a few hops — the shape of the
