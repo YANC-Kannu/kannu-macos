@@ -89,6 +89,7 @@
 		AA10000000000000000000B1 /* ClosedNotchVisibility.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10000000000000000000AF /* ClosedNotchVisibility.swift */; };
 		AA10000000000000000005A1 /* TrafficLightPersistenceGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10000000000000000005A0 /* TrafficLightPersistenceGate.swift */; };
 		AA10000000000000000005A3 /* FullscreenFallbackVerdict.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10000000000000000005A2 /* FullscreenFallbackVerdict.swift */; };
+		AA1000000000000000000C81 /* CursorRunningApplications.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000000000000000000C80 /* CursorRunningApplications.swift */; };
 
 		AA10000000000000000000C7 /* TimerSessionName.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10000000000000000000C6 /* TimerSessionName.swift */; };
 		AA10000000000000000000D3 /* TimerSessionEvent.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10000000000000000000D2 /* TimerSessionEvent.swift */; };
@@ -268,6 +269,7 @@
 		AA10000000000000000000AF /* ClosedNotchVisibility.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ClosedNotchVisibility.swift; path = Kannu/managers/Display/ClosedNotchVisibility.swift; sourceTree = SOURCE_ROOT; };
 		AA10000000000000000005A0 /* TrafficLightPersistenceGate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TrafficLightPersistenceGate.swift; path = Kannu/managers/AgentStatus/TrafficLightPersistenceGate.swift; sourceTree = SOURCE_ROOT; };
 		AA10000000000000000005A2 /* FullscreenFallbackVerdict.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = FullscreenFallbackVerdict.swift; path = Kannu/observers/FullscreenFallbackVerdict.swift; sourceTree = SOURCE_ROOT; };
+		AA1000000000000000000C80 /* CursorRunningApplications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CursorRunningApplications.swift; path = Kannu/managers/AgentStatus/CursorRunningApplications.swift; sourceTree = SOURCE_ROOT; };
 
 		AA10000000000000000000C6 /* TimerSessionName.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TimerSessionName.swift; path = Kannu/managers/TimerSessionName.swift; sourceTree = SOURCE_ROOT; };
 		AA10000000000000000000D2 /* TimerSessionEvent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TimerSessionEvent.swift; path = Kannu/managers/TimerSessionEvent.swift; sourceTree = SOURCE_ROOT; };
@@ -796,6 +798,7 @@
 				AA10000000000000000000B1 /* ClosedNotchVisibility.swift in Sources */,
 				AA10000000000000000005A1 /* TrafficLightPersistenceGate.swift in Sources */,
 				AA10000000000000000005A3 /* FullscreenFallbackVerdict.swift in Sources */,
+				AA1000000000000000000C81 /* CursorRunningApplications.swift in Sources */,
 
 				AA10000000000000000000C7 /* TimerSessionName.swift in Sources */,
 				AA10000000000000000000D3 /* TimerSessionEvent.swift in Sources */,

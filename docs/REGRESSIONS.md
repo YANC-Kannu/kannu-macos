@@ -1094,6 +1094,35 @@ scan, the `TrafficLightGateRulesTests` idiom: no usage reader in the monitor, th
 the worker block before the hop back), verified red with a `ClaudeUsageSnapshot.load` put back
 into `refreshClaudeUsage`.
 
+**2026-12-18 addendum — Cursor's running state.** Every full rescan asked `isCursorRunning()`,
+which walked `NSWorkspace.shared.runningApplications` (about 150 apps on the measured Mac) and read
+each bundle identifier on the main actor. A 30 s `sample` of a signed Debug build, with a full rescan
+every 0.5 s, put about 1 s of main-thread time there: the largest single item left in `rescan()`.
+Nothing about the answer changes between rescans unless an app launches or quits. Now
+`CursorRunningApplications` holds the process ids of the apps that match the rule (bundle id prefix
+`com.todesktop.` or exactly `com.cursor.Cursor`). The monitor seeds it once in `start()`, after it
+adds observers for `NSWorkspace.didLaunchApplicationNotification` and
+`didTerminateApplicationNotification`, and removes them in `stop()`. The rescan reads a Bool. A
+change still waits for the next rescan, as the scan's answer did.
+
+Trap: **only regular apps count, or the set never empties.** NSWorkspace lists Cursor's Electron
+helpers (`com.todesktop.<id>.helper`, activation policy `.accessory`) among the running apps, but it
+posts neither notification for an accessory app. On macOS 27.2, a throwaway accessory app got no
+launch or terminate notification, whether `open` started it or its parent did. A regular one got
+both either way. Seeded with the helpers, the set would keep their ids after Cursor quit. Cursor
+would then read as running forever, and the transcript scan would never stand down. A helper runs
+only under a Cursor app, so leaving helpers out changes no answer. The rule matches more than one
+app (any ToDesktop build, and this Mac ran two at once), so the state is a set: one quitting does
+not hide another.
+
+Guards: `CursorRunningApplicationsTests` (the bundle-id rule, regular apps only, two apps, a launch
+seen twice) and `CursorRunningRulesTests`. The second is a source scan: `rescan(` reads
+`cursorApplications.isRunning`, no `runningApplications` sits outside the seed, the observers are
+added before the seed, and `stop()` removes them. It was verified red with the old
+`isCursorRunning()` scan put back. **Missing:** `isWarpRunning()` still scans every running app in
+every full rescan (`buildExtraPassiveSessions`). The rules test names it as the one allowed
+exception, so the list can shrink but not grow.
+
 ---
 
 ## 12. Yellow follows evidence, not the clock
