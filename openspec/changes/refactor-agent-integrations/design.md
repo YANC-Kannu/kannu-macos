@@ -398,11 +398,14 @@ last and separate, because a script version reinstalls every user's hooks.
 Rollback: each phase is one merge commit on `development`, and reverting it restores the previous phase, whose corpus
 output is identical by construction.
 
-## Open Questions
+## Decisions (David, 2026-12-23)
 
-1. **The hook script:** A (one script, table-driven; recommended), B (split per agent) or C (generated from per-agent
-   fragments)? Or leave the script alone and stop after phase 10?
+David answered the three open questions, each with the recommendation:
+
+1. **The hook script:** A, one table-driven script ("One table-driven script"). Phase 11 builds it.
 2. **The monitor's name:** rename `CursorAgentStatusMonitor` to `AgentStatusMonitor` in phase 10, with the Danger zones
-   table and every pinned path in the same PR? Recommended, because the class watches every agent, not Cursor.
-3. **Phase 3's size:** one PR, or a super with two children (hook side, then passive side and naming)? Recommended: the
-   super, given the lean rules' review limits.
+   table and every pinned path in the same PR ("Yes, rename it").
+3. **Phase 3's size:** a super with two children, the hook side and then the passive side and naming ("Super with two
+   children").
+
+The design's merge into `development` waits on his word.

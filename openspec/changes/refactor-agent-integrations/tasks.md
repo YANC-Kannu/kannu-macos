@@ -11,6 +11,8 @@ approves this design and `rescan-off-main` has merged.
 - [x] 0.2 Read the REGRESSIONS entries for files under `Kannu/managers/AgentStatus/` and the Danger zones table.
 - [x] 0.3 Write the proposal, `design.md`, these tasks and the `agent-status` delta; validate strictly.
 - [ ] 0.4 David's review: approve or change the design; answer open questions 1–3. [Maintainer]
+  - 2026-12-23: questions 1–3 answered (design.md, Decisions): table-driven script, the rename, phase 3 as a
+    super with two children. The approval and the merge wait on his word.
 
 ## 1. Seams, corpus and the DEBUG runner
 - [ ] 1.1 `AgentDetectionEnvironment` (home, clock, process probe, running apps, settings values) with `.live` equal to
@@ -73,7 +75,7 @@ approves this design and `rescan-off-main` has merged.
 - [ ] 10.3 If David agrees, rename the monitor; update the Danger zones table, `AGENTS.md` and every pinned path.
 - [ ] 10.4 David's live check, as 3.4. [Mac] [Maintainer]
 
-## 11. The hook script (after David answers open question 1)
+## 11. The hook script (one table-driven script, David 2026-12-23)
 - [ ] 11.1 The chosen shape, v52, the mirror regenerated from the embedded literal; entry 1's rules kept.
 - [ ] 11.2 Every corpus payload sequence gives identical status files and stdout under v51 and v52; `HookScriptTests`
   under both Pythons.

@@ -45,7 +45,7 @@ protocol-based integration model.
   A rules test, with a ledger that only shrinks, then holds `AgentStatus` to no provider string check or provider
   `switch` outside the integration folders.
 - **Delivery:** ten code phases after this design, each one PR into `development` that changes no behaviour, plus the
-  hook script as a separate last phase whose shape David decides (`design.md`, open question 1).
+  hook script as a separate last phase, one table-driven script (David, 2026-12-23; `design.md`, Decisions).
 - No user-facing change: no new setting, no new permission, no new string, no new agent.
 
 ## Impact
