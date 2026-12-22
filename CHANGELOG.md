@@ -4,6 +4,13 @@ Each commit must add one new entry under `## [Unreleased]` before committing.
 
 ## [Unreleased]
 
+### 2026-12-23 - Release day says where a release is tagged
+- **Developer label:** "Check, then ship as a PR" (David, of the release-day docs drafted on 2026-12-07 after "then continue if you have anything else to pikcup")
+- **Agent label:** Claude Code (Opus 5.5) — scripts/RELEASE.md's Release day, checked against where v2.0.0, v2.0.1 and v2.0.2 are tagged
+- **Changes:**
+  - Release day no longer says to commit and push to `main`. The version bump and the release notes go through a pull request into `development`, the tag goes on its merge commit, and `main` receives only the appcast. v2.0.0, v2.0.1 and v2.0.2 were all released this way: each tag is on `development`'s first-parent history and none is on `main`.
+  - The examples name `v2.0.3` instead of `v1.0.0`.
+
 ### 2026-12-11 - 2.0.2's release notes name the translations
 - **Developer label:** "What's left, per milestone … work towards that": 2.0.2's release notes, which still said "Everything else is unchanged" after #104 and #105 merged
 - **Agent label:** Claude Code (Opus 5.5) — docs/release-notes/2.0.2.md, each claim measured in `development`'s string catalog
