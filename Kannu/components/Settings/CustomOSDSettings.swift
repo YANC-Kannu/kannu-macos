@@ -107,7 +107,7 @@ struct CustomOSDSettings: View {
             SettingsSection {
                 SettingsRow("Material") {
                     SettingsSelect("Material", selection: $osdMaterial,
-                                   options: availableOSDMaterials, optionTitle: \.rawValue)
+                                   options: availableOSDMaterials, optionTitle: \.localizedName)
                 }
                 .settingsHighlight(id: highlightID("Material"))
                 .onChange(of: osdMaterial) { _, _ in
@@ -118,7 +118,7 @@ struct CustomOSDSettings: View {
                     if #available(macOS 26.0, *) {
                         SettingsRow("Glass mode") {
                             SettingsSelect("Glass mode", selection: $osdLiquidGlassCustomizationMode,
-                                           options: LockScreenGlassCustomizationMode.allCases, optionTitle: \.rawValue,
+                                           options: LockScreenGlassCustomizationMode.allCases, optionTitle: \.localizedName,
                                            style: .segmented)
                         }
 
@@ -134,7 +134,7 @@ struct CustomOSDSettings: View {
 
                 SettingsRow("Icon & progress color") {
                     SettingsSelect("Icon & progress color", selection: $osdIconColorStyle,
-                                   options: OSDIconColorStyle.allCases, optionTitle: \.rawValue)
+                                   options: OSDIconColorStyle.allCases, optionTitle: \.localizedName)
                 }
                 .settingsHighlight(id: highlightID("Icon & Progress Color"))
                 .onChange(of: osdIconColorStyle) { _, _ in

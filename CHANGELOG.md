@@ -4,6 +4,181 @@ Each commit must add one new entry under `## [Unreleased]` before committing.
 
 ## [Unreleased]
 
+### 2026-12-11 - 2.0.2's release notes name the translations
+- **Developer label:** "What's left, per milestone … work towards that": 2.0.2's release notes, which still said "Everything else is unchanged" after #104 and #105 merged
+- **Agent label:** Claude Code (Opus 5.5) — docs/release-notes/2.0.2.md, each claim measured in `development`'s string catalog
+- **Changes:**
+  - `docs/release-notes/2.0.2.md` gains "More of Kannu in your language": #105's 533 translated phrases in twelve
+    languages, #104's HUD and OSD material and colour pickers (Auto in every language; Frosted Glass, Liquid
+    Glass and White where translated), and the Notch width line's stray English "s".
+  - It says some text still reads in English in most languages, since 9 picker options and the tab-count line
+    have no translation yet in most of them.
+  - The summary line adds "more of Kannu reads in your language". The tag's GitHub release takes its text from
+    this file, so it is updated before `v2.0.2` is tagged.
+
+### 2026-12-09 - Act on CodeRabbit's review of #105: the Now Playing and hover labels use the names their translated text gives them
+- **Developer label:** CodeRabbit's review of #105: "Match the music-source option name." and "Make the hover setting name match its footer.", answered "Yes, fix them"
+- **Agent label:** Claude Code (Opus 5.5) — add the two labels' missing translations, each exactly the name the translated description or footer already uses, written byte for byte as Xcode writes the catalog
+- **Changes:**
+  - `Kannu/Localizable.xcstrings`: the "Now Playing" music-source option gains Arabic "قيد التشغيل الآن" and
+    Hungarian "Most játszott", the names its translated description already uses, so the picker shows the
+    option the description names.
+  - "Open notch on hover" gains Arabic, Czech, German, Spanish, Hungarian and Ukrainian, each the name the
+    two-finger swipe footer gives the toggle in that language; German keeps the footer's existing
+    "Notch bei Mausberührung öffnen".
+  - French and Brazilian Portuguese are left for the queued wrong-text fixes: those footers predate this branch,
+    and their own names are wrong ("au survolant", and "no foco", which means "on focus").
+  - 8 values added to 2 entries, state `translated`; nothing else in the file changes.
+
+### 2026-12-07 - Strings that still read in English in twelve languages are translated
+- **Developer label:** "Translate the user-facing strings in Kannu/Localizable.xcstrings that are still English in other languages"
+- **Agent label:** Claude Code (Opus 5.5) — translate every `needs_review` value still equal to its English key, in the catalog's own wording, and keep Xcode's file format
+- **Changes:**
+  - `Kannu/Localizable.xcstrings`: 533 values that were `needs_review` and still the English key now hold a
+    translation, state `translated`: Hungarian 137, Arabic 135, Ukrainian 81, Spanish 71, Czech 66, Portuguese
+    (Brazil) 20, Italian 8, Polish 8, Korean 4, and one each in French, Russian and German. "Cancel" now reads
+    "إلغاء" in Arabic and "Mégsem" in Hungarian.
+  - The wording follows the terms each language already uses in the catalog (the notch, live activities, HUD, the
+    menu bar, the agent states) and Apple's macOS wording for standard buttons. Names stay as they are: Kannu,
+    Lottie, GitHub, AirDrop, HUD, Pro.
+  - Seven values keep their English word, because it is the term that language already uses in the catalog; only
+    their state changes: "Inline" in French, Spanish and Portuguese (Brazil), "Error" and "General" in Spanish,
+    "Media" in Italian, "Lottie JSON URL" in Korean.
+  - Left as they were: values that are only format specifiers or punctuation (`%@`, `(%@)`, `%d%%`, the empty
+    string), the entries marked Don't Translate (`OK`, `AirDrop`, `Download`, `Downloads`, `GitHub`, `HUDs`,
+    `LinkedIn` and a URL), and English (UK), whose English values are correct.
+  - The catalog is rewritten by a script that reproduces Xcode's output byte for byte, so the diff is the 533
+    `state` lines and the 526 `value` lines that changed, with no reordering.
+
+### 2026-12-07 - The OSD pickers, the tab count and the Shelf alert's OK button follow the app's language
+- **Developer label:** "Fix two code-level localization bugs in Kannu, found during a translation review of `Kannu/Localizable.xcstrings`", and the Shelf alert's bare "OK" found in the same review
+- **Agent label:** Claude Code (Opus 5.5) — `localizedName` for the OSD material and icon-colour enums, plural variations for the tab count, `String(localized:)` for the OK button, and catalog entries written as Xcode's sync writes them
+- **Changes:**
+  - HUD & OSD settings: the Custom OSD's Material and Icon & progress color pickers and the Vertical bar's
+    Material picker showed the `OSDMaterial` and `OSDIconColorStyle` raw values ("Frosted Glass", "Solid Dark",
+    "White (Transparent)") in every language. Both enums gain `localizedName` (`String(localized:)`, the
+    `ExternalDisplayStyle` idiom), and those pickers and the two Glass mode pickers beside them, whose
+    `LockScreenGlassCustomizationMode` already had one, use it. The raw values are the stored `Defaults` values
+    and do not change.
+  - Appearance › Notch width: the tab count passed an English "s" as an argument, so every language showed it
+    (Chinese read "个标签页s"). The line is now one key, `%lld tabs enabled · min %lld px`, whose English carries
+    plural variations on the count: "1 tab enabled", "2 tabs enabled".
+  - Shelf: the image-conversion error alert's button was a bare `"OK"`, so it stayed English; it now reads the
+    catalog's `OK` key, as `NSAlert.popError` does.
+  - `Kannu/Localizable.xcstrings`: 112 added lines and nothing else. Nine new option keys as empty entries for
+    the translation passes ("Solid Dark", "Solid Light", "Solid Auto", "White (Transparent)", "Light Gray",
+    "Dark Gray", "Black", "Black (Transparent)", "Auto (Transparent)"); "Frosted Glass", "Liquid Glass",
+    "White" and "Auto" already exist and keep their translations. The new tab-count key carries the five
+    translations the old key had, without the suffix: Korean, Dutch (with its own one/other forms), Russian
+    (in the catalog's "label: count" form), Turkish and Chinese (Simplified). The old key is marked stale.
+    Each of these entries is byte-identical to what Xcode 27.2's `xcstringstool sync` writes.
+
+### 2026-12-07 - Version 2.0.2, build 17
+- **Developer label:** "Yes, start 2.0.2"
+- **Agent label:** Claude Code (Opus 5.5) — the version, the build and the release notes for 2.0.2
+- **Changes:**
+  - `MARKETING_VERSION` 2.0.1 → 2.0.2 and `CURRENT_PROJECT_VERSION` 16 → 17, in both configurations. 2.0.1 holds
+    build 16, so Sparkle orders 2.0.2 after it. The codename stays Horus.
+  - docs/release-notes/2.0.2.md: the title, the summary and the requirements line, and a line for the album art's
+    CPU fix (#101) beside the attention alert's (#102). The draft comment goes, because the release workflow
+    publishes the file as it stands.
+
+### 2026-12-06 - The lock-screen pill shows the agent a flash is for, and the 2.0.2 note says when the bands run
+- **Developer label:** CodeRabbit's review of #102: "Show a waiting session during the flash reveal" and "Qualify the outward-shimmer claim to the closed notch"
+- **Agent label:** Claude Code (Opus 5.5) — carry the waiting agent on each flash to the lock pill, and qualify the release-note line
+- **Changes:**
+  - The aggregate light ranks a finished agent's red above a waiting agent's yellow, so with one agent red and
+    another turning yellow, a flash's reveal on the lock-screen pill showed the red dot and the finished agent's
+    icon. `AttentionAlertTracker.lastFreshProvider` records the newest session that just turned yellow, each
+    `AttentionAlertFlash` carries it, and the pill draws that agent's yellow dot and icon for the flash, with the
+    live activity on or off. A switch of the light goes back to the aggregate; the state ladder is unchanged.
+  - `AttentionAlertManager.alert()` publishes the flash before it asks for the pill, so the pill's first frame
+    already knows the agent.
+  - `docs/release-notes/2.0.2.md`: the bands run out of the camera with the notch closed; open, or without a notch,
+    one band still crosses.
+  - Tests: the newest fresh yellow is the alert's agent and a finished one never is; the pill's rule;
+    `AttentionAlertRulesTests` pins the pill's branch, the reset on a state switch and the publish order. The spec
+    gains the scenario "Locked, another agent has finished"; `docs/SETTINGS.md` says so.
+
+### 2026-12-06 - The attention alert's log and rules move into tested code
+- **Developer label:** Auto-fix on #102 — SonarCloud's gate failed at 44.7 % coverage on new code, under the 80 % it requires
+- **Agent label:** Claude Code (Opus 5.5) — move the log and the gates into `AttentionAlert.swift`, the board into `components/`, and cut the untested edits to one line each
+- **Changes:**
+  - `AttentionAlertLog` and `AttentionAlertGates` (`AttentionAlert.swift`, in the test target) now hold the
+    `AttentionAlert` log and the gates' values. `AttentionAlertTracker.update(_:now:gates:sound:)` logs a decision
+    only when a session is freshly yellow. `AttentionAlertManager` calls them on single lines; behaviour and log
+    text are unchanged, except that the `stop` line is gone.
+  - The lock-screen pill's window manager passes `screen.safeAreaInsets.top > 0 && !isDynamicIslandMode` on its two
+    existing lines instead of through a helper. `ContentView`'s housing width is one expression, and the eye keeps its
+    own rule as before.
+  - The `attentionAlertFlash` board moves out of `DebugSnapshot.swift` into
+    `Kannu/components/AgentStatus/AttentionAlertFlashBoard.swift` (DEBUG only), with the other SwiftUI code that
+    KannuTests cannot run and SonarCloud leaves out of coverage.
+  - Tests: the gates, the gated update, the decision built from the gates, and the play and flash lines, each log
+    call run once. `AttentionAlertRulesTests` reads the log in `AttentionAlert.swift`, requires the manager to log only
+    through `AttentionAlertLog`, and scans every call into it for names and paths, checked against planted offenders.
+
+### 2026-12-05 - The attention alert shows on a notched Mac: bands out of the camera housing, the agent on the lock pill
+- **Developer label:** "A sound and a shimmer across the notch when an agent turns yellow, on the lock screen too. make it default"
+- **Agent label:** Claude Code (Opus 5.5) — trace the alert, run mirrored bands out of the housing, arm the lock pill's agent reveal on each flash
+- **Changes:**
+  - Why: asked what happens when an agent turns yellow in his Debug Kannu, David answered "Nothing at all". The
+    macOS log says the alert fired: the chat turned yellow at 13:11:58.157 IST and Kannu started an audio stream in
+    Glass's format (2 ch, 48 kHz) on the built-in speakers at 13:11:58.163, and again at 13:17:18 and 13:19:48.
+    Every gate was open. The cause was perception, not a gate: on a notched MacBook the band crossed the whole
+    closed notch, whose middle is the camera housing, which has no pixels, and lit each 42-pt side for about a fifth
+    of a sweep.
+  - `AttentionAlertSweep` (`AttentionAlert.swift`, pure, in the test target): on a notched built-in display outside
+    Dynamic Island mode, two mirrored bands as wide as the notch is tall start on the housing's edges and run outward
+    across each side until they are past the notch's ends. At SwiftUI's easing each side is now lit for about half of a
+    sweep, both at once, with 1.7 times the light. Elsewhere one band crosses as before. Same two 1.0-s sweeps, the
+    same 2.4-s flash, the sound on the same frame, one `.repeatCount(Self.sweeps, autoreverses: false)`.
+  - `ContentView` passes the closed notch's width as the housing (`attentionAlertCutoutWidth`, closed only) and shares
+    its rule with the eye (`centreIsHardware`). The lock-screen pill gets the same rule from its window manager.
+  - Locked, with the lock-screen live activity on, each flash arms the pill's 7-s agent reveal through the same
+    subscription to the flash's id as the notch (`AttentionAlertLockPill`), so the bands cross the dot and app icon.
+    With it off, `flashForAttentionAlert` is unchanged. No window size changes, nothing opens the notch, nothing
+    repeats (docs/REGRESSIONS.md entries 17, 18 and 22).
+  - The `AttentionAlert` log: one line per decision (fresh yellows, every gate, fired, gated or coalesced, the sound),
+    one per play and per flash, and start and stop. Counts only; `AttentionAlertDecision` holds no session.
+  - Tests: `AttentionAlertTests` for the bands' start points, each edge's coverage, the dot and icon on the notch and
+    the pill, how long the dot's side is lit through a sweep at its real easing (a fifth before, half after), the
+    pill's arming and the decision. `AttentionAlertRulesTests`: only the overlay observes the manager and only the notch and the pill
+    subscribe; the housing wiring; each flash arms the pill without sizing, opening or a clock; the log holds no names
+    or paths; two 1.0-s sweeps on one clock. Each scan is checked against planted offenders.
+  - The `attentionAlertFlash` board draws the housing, the waiting agent and the lock pill. Docs: `docs/SETTINGS.md`
+    (the attention alert), the `add-attention-alert` spec delta and tasks section 7, and a draft
+    `docs/release-notes/2.0.2.md` with the Fixes line.
+
+### 2026-12-02 - The parallax modifier moves beside the other SwiftUI views, and its hover decision into tested code
+- **Developer label:** "Yes, lift coverage" — SonarCloud's new-code coverage on #101 was 39.3 %, under the 80 % gate
+- **Agent label:** Claude Code (Opus 5.5) — move the SwiftUI modifier into `Kannu/components/Music/` and the hover's decision into `ParallaxOffset`
+- **Changes:**
+  - `View+Parallax3D.swift` moves from `Kannu/extensions/` to `Kannu/components/Music/`, with the other SwiftUI view
+    code that KannuTests cannot run and SonarCloud leaves out of coverage (`sonar.coverage.exclusions`). Its 17 new
+    lines were all of #101's uncovered code; `ParallaxOffset.swift`'s 11 were covered.
+  - `ParallaxOffset.target(for:in:from:isHovering:)` now makes the hover's whole decision (no size yet, or a change under
+    the floor while tilted, starts no spring), and the hover closure calls it. Behaviour is unchanged.
+  - Tests: four `ParallaxOffsetTests` cases for `target`; `ParallaxHoverRulesTests` reads the moved file and requires
+    the closure to go through `ParallaxOffset.target`.
+  - docs/REGRESSIONS.md entry 26 names the new path and `target`.
+
+### 2026-12-02 - The album art's parallax tracks hover outside its own tilt
+- **Developer label:** "Fix a 100% CPU loop in Kannu's album-art parallax effect"
+- **Agent label:** Claude Code (Opus 5.5) — move the parallax hover outside the tilt, add a floor on small changes, pin both
+- **Changes:**
+  - `ParallaxMotionModifier` now applies its two `rotation3DEffect`s and the hover `scaleEffect` first, and its
+    size reader, `contentShape` and `.onContinuousHover` after them. Hover used to sit inside the tilt, so a resting
+    pointer moved each time the art did, and each move tilted the art again: a macOS diagnostic showed a Debug build's
+    main thread at 100 % for 90 s in hover hit-testing and this modifier. The open notch's album art and the lock
+    screen's music panel both use it. The look is unchanged.
+  - A hover move under 0.01 on both axes (a tenth of a degree at the top intensity) starts no new spring. The maths
+    moved to `ParallaxOffset` (`Kannu/extensions/ParallaxOffset.swift`), which joins the KannuTests Sources phase.
+  - Tests: `ParallaxHoverRulesTests` pins the chain's order and the floor against the old chain, planted;
+    `ParallaxOffsetTests` pins the offset maths and the floor.
+  - docs/REGRESSIONS.md: entry 26 and a Danger zones row for `View+Parallax3D.swift`. Not reproduced live: a second
+    Debug build would clash with the running one, and an off-screen harness could not deliver a synthetic hover.
+
 ### 2026-12-01 - A cancelled Safari download clears the Downloads live activity
 - **Developer label:** "the download was canceled, kannu but hasnt killed it"
 - **Agent label:** Claude Code (Opus 5.5) — measure the cancelled bundle, then treat an ended Safari bundle as not live

@@ -16,6 +16,9 @@ when an agent turns yellow, also while the Mac is locked. Yellow only.
   the lock-screen pill (`LockScreenLiveActivityOverlay`, a black pill with the lock icon). The shimmer draws on that
   pill as well as on the notch. With the lock-screen live activity off there is no pill, so the alert shows it for the
   flash alone (`LockScreenLiveActivityWindowManager.flashForAttentionAlert`).
+- **On a notched MacBook (2026-12-05)** the shimmer is two mirrored bands running out of the camera housing's edges,
+  because the housing has no pixels and a single band spent most of each sweep behind it. Locked, with the lock-screen
+  live activity on, each flash shows the agent's dot and icon on the pill. Every alert decision is logged, counts only.
 - **Reduce Motion** turns the shimmer into a static glow. The shimmer is a bounded, two-sweep animation, with no
   repeating timer and no `TimelineView`.
 - **Nothing before the Terms and onboarding.** The alert's source starts inside `continueLaunch()`, and it stays silent

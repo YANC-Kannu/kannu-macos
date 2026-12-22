@@ -455,6 +455,20 @@ struct ContentView: View {
         !isNonNotchScreen
     }
 
+    /// The closed notch's middle is the camera housing, which has no pixels: a notched MacBook's built-in
+    /// display outside Dynamic Island mode (the rule the eye is given too). The attention alert's shimmer
+    /// comes out of its edges.
+    private var centreIsHardware: Bool {
+        isPhysicalNotchScreen && !isDynamicIslandMode
+    }
+
+    /// The housing inside the closed body, for the attention alert's bands: the closed notch's width, which
+    /// the sideways pill's wings sit beside too. Nil while open, where the body reaches far below the
+    /// housing, and wherever the centre has pixels.
+    private var attentionAlertCutoutWidth: CGFloat? {
+        centreIsHardware && vm.notchState == .closed ? vm.closedNotchSize.width : nil
+    }
+
     /// Show / Hide Notch's eye is playing in this window's closed notch (`NotchEyeRevealView`).
     /// It takes the closed notch over: live activities, HUDs and the battery surface give way.
     private var playsNotchEyeHere: Bool {
@@ -819,9 +833,10 @@ struct ContentView: View {
             if shouldShowFullNotchShimmer {
                 NotchShimmerView(cornerRadius: closedNotchShimmerCornerRadius)
             }
-            // An agent turned yellow: one shimmer, or a still glow under Reduce Motion. A leaf that
-            // draws nothing between alerts; this view does not observe it.
-            AttentionAlertOverlay()
+            // An agent turned yellow: one shimmer (two mirrored bands out of the housing's edges on a
+            // notched MacBook), or a still glow under Reduce Motion. A leaf that draws nothing between
+            // alerts; this view does not observe it.
+            AttentionAlertOverlay(cutoutWidth: attentionAlertCutoutWidth)
         }
     }
 

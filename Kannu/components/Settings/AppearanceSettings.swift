@@ -644,7 +644,8 @@ struct Appearance: View {
             } label: {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Recommended width")
-                    Text("\(tabCount) tab\(tabCount == 1 ? "" : "s") enabled · min \(Int(recommendedMin)) px")
+                    // "1 tab" and "3 tabs" are the catalog's plural variations, so every language words the count its own way.
+                    Text("\(tabCount) tabs enabled · min \(Int(recommendedMin)) px")
                         .settingsDescriptionStyle()
                 }
             }
