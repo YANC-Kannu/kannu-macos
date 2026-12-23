@@ -4,6 +4,29 @@ Each commit must add one new entry under `## [Unreleased]` before committing.
 
 ## [Unreleased]
 
+### 2026-12-18 - The agent rescan reads whether Cursor runs instead of scanning every app
+- **Developer label:** "Fix: `CursorAgentStatusMonitor.isCursorRunning()` scans `NSWorkspace.shared.runningApplications` and reads each app's bundle identifier on the main actor in every rescan"
+- **Agent label:** Claude Code (Opus 5.5) — keep Cursor's running state from NSWorkspace's launch and terminate notifications, seeded once at start; the rescan reads a Bool
+- **Changes:**
+  - `CursorRunningApplications` (new, logic target) holds the bundle-id rule, unchanged: prefix
+    `com.todesktop.` or exactly `com.cursor.Cursor`. It also holds the process ids of the running apps
+    that match it, as a set, so one of two matching apps quitting does not hide the other.
+  - Only regular apps count. NSWorkspace lists Cursor's accessory helpers among running apps, but a
+    probe on macOS 27.2 showed it posts neither a launch nor a terminate notification for an accessory
+    app. A helper in the seed would never leave the set, and Cursor would read as running after it
+    quit. Helpers run only under a Cursor app, so no answer changes.
+  - `CursorAgentStatusMonitor`: `start()` observes both notifications, then seeds the set from one
+    scan. `rescan()` reads `cursorApplications.isRunning`. `stop()` removes the observers and clears
+    the set. `isCursorRunning()` is gone. A change still waits for the next rescan, and the
+    traffic-light state machine is untouched.
+  - The scan this removes from every full rescan took about 1 s of main-thread time per 30 s, in a
+    `sample` of a signed Debug build with a full rescan every 0.5 s.
+  - Tests: `CursorRunningApplicationsTests` covers the rule and the set, and `CursorRunningRulesTests`
+    is a source scan of the monitor's wiring. The scan test was verified red with the old
+    `isCursorRunning()` scan put back.
+  - `docs/REGRESSIONS.md` entry 11 gains a 2026-12-18 addendum, "Cursor's running state". It names
+    `isWarpRunning()`, still a per-rescan scan, as missing.
+
 ### 2026-12-11 - 2.0.2's release notes name the translations
 - **Developer label:** "What's left, per milestone … work towards that": 2.0.2's release notes, which still said "Everything else is unchanged" after #104 and #105 merged
 - **Agent label:** Claude Code (Opus 5.5) — docs/release-notes/2.0.2.md, each claim measured in `development`'s string catalog
