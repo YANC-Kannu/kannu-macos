@@ -250,7 +250,7 @@ class DownloadManager {
             crDownloadFiles = Set(contents
                 .filter {
                     let ext = $0.pathExtension.lowercased()
-                    return ext == "crdownload" || ext == "download"
+                    return ext == "crdownload" || (ext == "download" && !SafariDownloadBundle.hasEnded(at: $0))
                 }
                 .map { $0.lastPathComponent }
             )
@@ -314,6 +314,12 @@ class DownloadManager {
 
     private func refreshActiveProgress() {
         guard let downloadsDirectory else { return }
+        // Safari writes a cancel inside the bundle, which the ~/Downloads watcher never sees: rescan, so
+        // the bundle drops out of the partial set and processDownloadFiles closes the view.
+        if trackedActiveFiles.contains(where: { SafariDownloadBundle.hasEnded(at: downloadsDirectory.appendingPathComponent($0)) }) {
+            scanDownloadsDirectory()
+            return
+        }
         var best: ActiveDownloadProgress?
         for name in trackedActiveFiles {
             let url = downloadsDirectory.appendingPathComponent(name)

@@ -179,6 +179,23 @@ Each commit must add one new entry under `## [Unreleased]` before committing.
   - docs/REGRESSIONS.md: entry 26 and a Danger zones row for `View+Parallax3D.swift`. Not reproduced live: a second
     Debug build would clash with the running one, and an off-screen harness could not deliver a synthetic hover.
 
+### 2026-12-01 - A cancelled Safari download clears the Downloads live activity
+- **Developer label:** "the download was canceled, kannu but hasnt killed it"
+- **Agent label:** Claude Code (Opus 5.5) — measure the cancelled bundle, then treat an ended Safari bundle as not live
+- **Changes:**
+  - Cause: Safari keeps a cancelled download in ~/Downloads as its `.download` bundle, so the user can resume it, and
+    writes the error (-999, NSURLErrorCancelled) into the bundle's Info.plist. `DownloadManager` counted every
+    `.download` as a live download, so the notch kept showing it. The cancel also changes nothing in ~/Downloads
+    itself, so the folder watcher never fired. Measured on `Kannu.2.0.1.dmg.download`: the bundle was written at
+    the cancel, and the folder was last written before it.
+  - New `SafariDownloadBundle.hasEnded`: a bundle whose Info.plist carries an error code has ended. A `.download`
+    without a readable Info.plist (Chromium's plain file, or a plist mid-write) still counts as live, as before.
+  - The scan leaves an ended bundle out of the partial files, so the existing "partial gone, no new file" path
+    closes the view. The 0.35 s progress poll rescans when a tracked bundle has ended, because no folder event
+    comes for it.
+  - Tests: `SafariDownloadBundleTests` covers the cancelled and in-progress plists (the real bundle's keys), the
+    on-disk read, the Chromium file, and pins both `DownloadManager` call sites.
+
 ### 2026-12-01 - Act on CodeRabbit's review of #100: the v51 wording promises only the default import path
 - **Developer label:** CodeRabbit's finding on #100, verified against the guard: the heading and the v51 addendum promised more than the guard does
 - **Agent label:** Claude Code (Opus 5.5) — scope the v51 wording to the working-directory entry and keep the `PYTHONPATH` caveat
