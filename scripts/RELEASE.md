@@ -34,22 +34,26 @@ gh secret set SPARKLE_EDDSA_PRIVATE_KEY --repo YANC-Kannu/kannu-macos < ~/path/t
 
 ### Release day
 
-1. Bump **Version** and **Build** in Xcode or `Kannu.xcodeproj/project.pbxproj`
-2. Commit and push to `main`
-3. Tag and push:
+A release ships from `development`: its tag sits on a `development` commit, and `main` receives only the appcast
+(step 5). v2.0.0, v2.0.1 and v2.0.2 were released this way; none of their tags is on `main`.
+
+1. In a pull request into `development`, bump **Version** and **Build** (in Xcode or
+   `Kannu.xcodeproj/project.pbxproj`) and add the release notes, `docs/release-notes/<version>.md`. Merge it once CI
+   and review pass.
+2. Tag that merge commit, and push the tag:
 
 ```bash
-git tag v1.0.0
-git push origin v1.0.0
+git tag v2.0.3 <the merge commit>
+git push origin v2.0.3
 ```
 
-4. Watch **Actions → Release**
-5. Verify the GitHub Release contains `Kannu.<version>.dmg` and `appcast.xml`
-6. Publish the appcast. Until this step no install is offered the release:
+3. Watch **Actions → Release**
+4. Verify the GitHub Release contains `Kannu.<version>.dmg` and `appcast.xml`
+5. Publish the appcast. Until this step no install is offered the release:
 
 ```bash
-./scripts/publish-appcast.sh v1.0.0 --dry-run
-./scripts/publish-appcast.sh v1.0.0
+./scripts/publish-appcast.sh v2.0.3 --dry-run
+./scripts/publish-appcast.sh v2.0.3
 ```
 
 The feed is `Updates/appcast.xml` on `main`, and the "Push to main" ruleset lets only an admin update
