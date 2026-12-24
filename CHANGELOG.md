@@ -4,6 +4,13 @@ Each commit must add one new entry under `## [Unreleased]` before committing.
 
 ## [Unreleased]
 
+### 2026-12-23 - Release day says where a release is tagged
+- **Developer label:** "Check, then ship as a PR" (David, of the release-day docs drafted on 2026-12-07 after "then continue if you have anything else to pikcup")
+- **Agent label:** Claude Code (Opus 5.5) — scripts/RELEASE.md's Release day, checked against where v2.0.0, v2.0.1 and v2.0.2 are tagged
+- **Changes:**
+  - Release day no longer says to commit and push to `main`. The version bump and the release notes go through a pull request into `development`, the tag goes on its merge commit, and `main` receives only the appcast. v2.0.0, v2.0.1 and v2.0.2 were all released this way: each tag is on `development`'s first-parent history and none is on `main`.
+  - The examples name `v2.0.3` instead of `v1.0.0`.
+
 ### 2026-12-23 - The parallax rules test checks the floor inside the hover's own closure
 - **Developer label:** "Yes, narrow it" — CodeRabbit's finding on #101: the floor check passed when the call appeared anywhere in the file
 - **Agent label:** Claude Code (Opus 5.5) — scope `ParallaxHoverRulesTests`' floor check to the hover closure, with planted offenders
@@ -192,6 +199,23 @@ Each commit must add one new entry under `## [Unreleased]` before committing.
     `ParallaxOffsetTests` pins the offset maths and the floor.
   - docs/REGRESSIONS.md: entry 26 and a Danger zones row for `View+Parallax3D.swift`. Not reproduced live: a second
     Debug build would clash with the running one, and an off-screen harness could not deliver a synthetic hover.
+
+### 2026-12-01 - A cancelled Safari download clears the Downloads live activity
+- **Developer label:** "the download was canceled, kannu but hasnt killed it"
+- **Agent label:** Claude Code (Opus 5.5) — measure the cancelled bundle, then treat an ended Safari bundle as not live
+- **Changes:**
+  - Cause: Safari keeps a cancelled download in ~/Downloads as its `.download` bundle, so the user can resume it, and
+    writes the error (-999, NSURLErrorCancelled) into the bundle's Info.plist. `DownloadManager` counted every
+    `.download` as a live download, so the notch kept showing it. The cancel also changes nothing in ~/Downloads
+    itself, so the folder watcher never fired. Measured on `Kannu.2.0.1.dmg.download`: the bundle was written at
+    the cancel, and the folder was last written before it.
+  - New `SafariDownloadBundle.hasEnded`: a bundle whose Info.plist carries an error code has ended. A `.download`
+    without a readable Info.plist (Chromium's plain file, or a plist mid-write) still counts as live, as before.
+  - The scan leaves an ended bundle out of the partial files, so the existing "partial gone, no new file" path
+    closes the view. The 0.35 s progress poll rescans when a tracked bundle has ended, because no folder event
+    comes for it.
+  - Tests: `SafariDownloadBundleTests` covers the cancelled and in-progress plists (the real bundle's keys), the
+    on-disk read, the Chromium file, and pins both `DownloadManager` call sites.
 
 ### 2026-12-01 - Act on CodeRabbit's review of #100: the v51 wording promises only the default import path
 - **Developer label:** CodeRabbit's finding on #100, verified against the guard: the heading and the v51 addendum promised more than the guard does
