@@ -16,14 +16,14 @@ struct TranscriptAnalysis: Equatable {
     let isTurnEndedAtTail: Bool
 }
 
-// Main-actor isolated — see CursorComposerStore for why.
-@MainActor
+// Not main-actor isolated: the listing worker (`AgentTranscriptLister`) reads transcripts' heads
+// and tails here, off the main actor (docs/REGRESSIONS.md entry 11, 2026-12-18). Its caches are
+// read and written under `cacheLock`, around the dictionary access only, never a file read.
 enum CursorTranscriptParser {
     /// Keep tails small — only the last few events matter for traffic-light state.
     private static let tailByteLimit = 48_000
     /// Cap how many recent transcripts we parse per cycle.
-    private static let maxTranscriptsPerScan = 24
-    private static let pathListCacheTTL: TimeInterval = 2.0
+    static let maxTranscriptsPerScan = 24
 
     private static let isoFractional: ISO8601DateFormatter = {
         let formatter = ISO8601DateFormatter()
@@ -33,73 +33,31 @@ enum CursorTranscriptParser {
 
     private static let isoBasic = ISO8601DateFormatter()
 
-    private static var cachedPaths: [URL] = []
-    private static var cachedPathsAt: Date?
-    private static var cachedPathsMaxAgeMinutes: Int = 0
+    private static let cacheLock = NSLock()
+
+    private static func withCacheLock<T>(_ body: () -> T) -> T {
+        cacheLock.lock()
+        defer { cacheLock.unlock() }
+        return body()
+    }
 
     static var projectsDirectory: URL {
         FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent(".cursor/projects", isDirectory: true)
     }
 
-    static func listRecentTranscriptPaths(maxAgeMinutes: Int, now: Date = Date()) -> [URL] {
-        if let cachedPathsAt,
-           cachedPathsMaxAgeMinutes == maxAgeMinutes,
-           now.timeIntervalSince(cachedPathsAt) < pathListCacheTTL {
-            return cachedPaths
-        }
-
-        let root = projectsDirectory
-        guard FileManager.default.fileExists(atPath: root.path) else {
-            cachedPaths = []
-            cachedPathsAt = now
-            cachedPathsMaxAgeMinutes = maxAgeMinutes
-            return []
-        }
-
-        let cutoff = now.addingTimeInterval(-TimeInterval(maxAgeMinutes * 60))
-        var results: [(url: URL, mtime: Date)] = []
-
-        guard let enumerator = FileManager.default.enumerator(
-            at: root,
-            includingPropertiesForKeys: [.contentModificationDateKey, .isRegularFileKey],
-            options: [.skipsHiddenFiles]
-        ) else {
-            cachedPaths = []
-            cachedPathsAt = now
-            cachedPathsMaxAgeMinutes = maxAgeMinutes
-            return []
-        }
-
-        for case let url as URL in enumerator {
-            guard url.pathExtension == "jsonl" else { continue }
-            let name = url.lastPathComponent
-            let isSessionTranscript = url.path.contains("/agent-transcripts/")
-            let isSubagent = name.hasPrefix("agent-") && name.hasSuffix(".jsonl")
-            guard isSessionTranscript || isSubagent else { continue }
-
-            guard let values = try? url.resourceValues(forKeys: [.contentModificationDateKey]),
-                  let mtime = values.contentModificationDate,
-                  mtime >= cutoff else { continue }
-
-            results.append((url, mtime))
-        }
-
-        results.sort { $0.mtime > $1.mtime }
-        if results.count > maxTranscriptsPerScan {
-            results = Array(results.prefix(maxTranscriptsPerScan))
-        }
-
-        let paths = results.map(\.url)
-        cachedPaths = paths
-        cachedPathsAt = now
-        cachedPathsMaxAgeMinutes = maxAgeMinutes
-        return paths
-    }
-
-    static func invalidatePathCache() {
-        cachedPaths = []
-        cachedPathsAt = nil
+    /// Which files under `~/.cursor/projects` are transcripts, for the listing's `RecentFileIndex`:
+    /// a chat's (`.../agent-transcripts/...`) or a subagent's (`agent-*.jsonl`).
+    static func listingLayout(root: URL? = nil) -> RecentFileIndex.Layout {
+        RecentFileIndex.Layout(
+            root: root ?? projectsDirectory,
+            descends: { _, _ in true },
+            includes: { url in
+                guard url.pathExtension == "jsonl" else { return false }
+                let name = url.lastPathComponent
+                return url.path.contains("/agent-transcripts/") || (name.hasPrefix("agent-") && name.hasSuffix(".jsonl"))
+            }
+        )
     }
 
     static func sessionID(from url: URL) -> String {
@@ -125,10 +83,10 @@ enum CursorTranscriptParser {
         return parent.isEmpty ? nil : parent
     }
 
-    /// Maps subagent conversation IDs to the parent chat that launched them.
-    static func subagentToParentSessionMap(maxAgeMinutes: Int, now: Date = Date()) -> [String: String] {
+    /// Maps subagent conversation IDs to the parent chat that launched them, for a listing's paths.
+    static func subagentToParentSessionMap(paths: [URL]) -> [String: String] {
         var map: [String: String] = [:]
-        for path in listRecentTranscriptPaths(maxAgeMinutes: maxAgeMinutes, now: now) {
+        for path in paths {
             guard let parentID = parentSessionID(fromSubagentPath: path) else { continue }
             map[sessionID(from: path)] = parentID
         }
@@ -162,21 +120,34 @@ enum CursorTranscriptParser {
         return resolution?.name
     }
 
+    /// Project names by session id for a listing's paths, each logged to `ProjectName`. Decoding a
+    /// new slug lists folders: the listing worker's to call, never the main actor's.
+    static func projectNamesBySessionID(paths: [URL]) -> [String: String] {
+        var results: [String: String] = [:]
+        for path in paths {
+            guard let projectName = displayProjectName(forTranscript: path) else { continue }
+            results[sessionID(from: path)] = projectName
+        }
+        return results
+    }
+
     /// Decoding lists folders, so each slug is decoded once per launch. A slug names one path for
     /// good; a project folder created later than its first decode keeps the guess until relaunch.
     private static var slugResolutionCache: [String: ProjectNameRules.Resolution?] = [:]
 
     private static func projectResolution(fromSlug slug: String?) -> ProjectNameRules.Resolution? {
         guard let slug else { return nil }
-        if let cached = slugResolutionCache[slug] { return cached }
+        if let cached = withCacheLock({ slugResolutionCache[slug] }) { return cached }
         let home = FileManager.default.homeDirectoryForCurrentUser.path
         let resolution = ProjectNameRules.cursorProjectName(
             fromSlug: slug,
             homeDirectory: home,
             contentsOfDirectory: { ProjectNameRules.slugDecodableFolders(in: $0, homeDirectory: home) }
         )
-        if slugResolutionCache.count >= 256 { slugResolutionCache.removeAll() }
-        slugResolutionCache[slug] = .some(resolution)
+        withCacheLock {
+            if slugResolutionCache.count >= 256 { slugResolutionCache.removeAll() }
+            slugResolutionCache[slug] = .some(resolution)
+        }
         return resolution
     }
 
@@ -205,15 +176,6 @@ enum CursorTranscriptParser {
         )
     }
 
-    /// One filesystem walk + one tail parse per transcript for all enrichment flags.
-    static func analyzeRecentSessions(maxAgeMinutes: Int, now: Date = Date()) -> [String: TranscriptAnalysis] {
-        var results: [String: TranscriptAnalysis] = [:]
-        for path in listRecentTranscriptPaths(maxAgeMinutes: maxAgeMinutes, now: now) {
-            results[sessionID(from: path)] = analyze(path: path)
-        }
-        return results
-    }
-
     /// Head-derived facts (the first prompt's title, the assistant snippets), remembered against
     /// (mtime, size): each rescan asks for every recent transcript, and re-reading and parsing each
     /// 32 KB head on the main actor was most of a rescan.
@@ -230,13 +192,16 @@ enum CursorTranscriptParser {
     /// Prefer composer headers and Glass agent plan titles before using this.
     static func displayChatName(from path: URL) -> String? {
         let stamp = fileStamp(path)
-        if let stamp, let cached = headTitleCache[path.path], cached.mtime == stamp.mtime, cached.size == stamp.size {
+        if let stamp, let cached = withCacheLock({ headTitleCache[path.path] }),
+           cached.mtime == stamp.mtime, cached.size == stamp.size {
             return cached.title
         }
         let title = uncachedDisplayChatName(from: path)
         if let stamp {
-            if headTitleCache.count > 2 * maxTranscriptsPerScan { headTitleCache.removeAll() }
-            headTitleCache[path.path] = (stamp.mtime, stamp.size, title)
+            withCacheLock {
+                if headTitleCache.count > 2 * maxTranscriptsPerScan { headTitleCache.removeAll() }
+                headTitleCache[path.path] = (stamp.mtime, stamp.size, title)
+            }
         }
         return title
     }
@@ -261,9 +226,10 @@ enum CursorTranscriptParser {
         return nil
     }
 
-    static func displayChatNamesBySessionID(maxAgeMinutes: Int, now: Date = Date()) -> [String: String] {
+    /// Titles by session id for a listing's paths. Reads heads: the listing worker's to call.
+    static func displayChatNamesBySessionID(paths: [URL]) -> [String: String] {
         var results: [String: String] = [:]
-        for path in listRecentTranscriptPaths(maxAgeMinutes: maxAgeMinutes, now: now) {
+        for path in paths {
             guard let title = displayChatName(from: path) else { continue }
             results[sessionID(from: path)] = title
         }
@@ -287,13 +253,16 @@ enum CursorTranscriptParser {
     /// interim hook/Glass titles that mirror in-chat agent prose.
     static func assistantSnippets(from path: URL) -> [String] {
         let stamp = fileStamp(path)
-        if let stamp, let cached = headSnippetCache[path.path], cached.mtime == stamp.mtime, cached.size == stamp.size {
+        if let stamp, let cached = withCacheLock({ headSnippetCache[path.path] }),
+           cached.mtime == stamp.mtime, cached.size == stamp.size {
             return cached.snippets
         }
         let snippets = uncachedAssistantSnippets(from: path)
         if let stamp {
-            if headSnippetCache.count > 2 * maxTranscriptsPerScan { headSnippetCache.removeAll() }
-            headSnippetCache[path.path] = (stamp.mtime, stamp.size, snippets)
+            withCacheLock {
+                if headSnippetCache.count > 2 * maxTranscriptsPerScan { headSnippetCache.removeAll() }
+                headSnippetCache[path.path] = (stamp.mtime, stamp.size, snippets)
+            }
         }
         return snippets
     }
@@ -323,9 +292,10 @@ enum CursorTranscriptParser {
         assistantSnippets(from: path).first
     }
 
-    static func assistantSnippetsBySessionID(maxAgeMinutes: Int, now: Date = Date()) -> [String: [String]] {
+    /// Snippets by session id for a listing's paths. Reads heads: the listing worker's to call.
+    static func assistantSnippetsBySessionID(paths: [URL]) -> [String: [String]] {
         var results: [String: [String]] = [:]
-        for path in listRecentTranscriptPaths(maxAgeMinutes: maxAgeMinutes, now: now) {
+        for path in paths {
             let snippets = assistantSnippets(from: path)
             guard !snippets.isEmpty else { continue }
             results[sessionID(from: path)] = snippets
@@ -518,15 +488,6 @@ enum CursorTranscriptParser {
             break
         }
         return false
-    }
-
-    /// Analyze a single known session transcript without walking the whole projects tree.
-    static func analyzeSession(conversationID: String, maxAgeMinutes: Int, now: Date = Date()) -> TranscriptAnalysis? {
-        let paths = listRecentTranscriptPaths(maxAgeMinutes: maxAgeMinutes, now: now)
-        guard let path = paths.first(where: { sessionID(from: $0) == conversationID }) else {
-            return nil
-        }
-        return analyze(path: path)
     }
 
     /// True when the agent finished its turn and is idle (`turn_ended` is the latest event).

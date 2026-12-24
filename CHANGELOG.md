@@ -25,6 +25,54 @@ Each commit must add one new entry under `## [Unreleased]` before committing.
     off-screen harness could not deliver a synthetic hover (docs/REGRESSIONS.md, entry 26).
   - docs/REGRESSIONS.md entry 26's guard paragraph says what the check now requires.
 
+### 2026-12-23 - The transcript listing worker runs under unit tests
+- **Developer label:** SonarCloud's quality gate on #109 (48 % of new code covered, 80 % required), and "Move the lister into the test target and test it, to lift #109's coverage?" answered "Yes, add tests"
+- **Agent label:** Claude Code (Opus 5.5) — compile the listing worker and the Cursor transcript parser into the logic target and run whole listings against a made-up tree
+- **Changes:**
+  - `CursorTranscriptParser.swift` and `AgentTranscriptListing.swift` join the `KannuTests` target's Sources: both
+    need only Foundation since the parser left the main actor.
+  - `AgentTranscriptListerTests` (new) builds listings from made-up Claude, Codex, Cursor and Claude Desktop
+    folders and Claude Code process records. It checks the newest transcripts with their names, snippets and
+    projects, Cursor's subagent map and tail analysis, Desktop's parsed logs, and a live session's name from
+    outside the window.
+  - It also checks that a watched tree follows reported paths and a reset walks again, that Cursor's cached
+    analysis follows a changed file, and that an empty tree gives an empty listing with no process records.
+  - `docs/REGRESSIONS.md` entry 11's 2026-12-18 addendum names the new guard.
+
+### 2026-12-18 - The agent rescan lists history folders off the main actor, at the cost of what changed
+- **Developer label:** "Fix: Kannu's agent rescan does its folder listing on the main actor, and its cost grows with the size of the user's agent history"
+- **Agent label:** Claude Code (Opus 5.5) — a listing worker with an FSEvents-fed index per history folder; the monitor awaits its result once per rescan and only applies it
+- **Changes:**
+  - Measured first: a 30 s `sample` of a running Debug build spent 1,226 ms of the main thread in the rescan,
+    1,042 ms of it listing `~/.claude/projects` (5,038 files), `~/.cursor/projects` and Claude Desktop's audit
+    logs to keep the newest 24 of each, mostly in the kernel's `getattrlistbulk` and `open`.
+  - `RecentFileIndex` (new, in the logic target) holds the files a listing can return under one folder. It walks
+    the folder on its first listing, after lost FSEvents and every five minutes; in between it looks only at
+    the paths FSEvents reported. A folder no stream watches is walked as often as the old two-second caches
+    expired.
+  - Claude's walk no longer enters a session's own folder (`subagents/`, `tool-results/`, `workflows/`). Those
+    folders held 4,769 of the 5,043 files at a later count on the measured Mac, and nothing the listing returns.
+  - `AgentTranscriptLister` (new) builds each rescan's `AgentTranscriptListing` on its own serial queue: the
+    newest Claude, Codex and Cursor transcripts with their titles, snippets and project names, Cursor's subagent
+    map and tail analysis, Claude Desktop's parsed audit logs, Claude Code's process records and their
+    transcripts' names, and the session-to-transcript map that replaces a whole-tree walk per new session.
+  - `rescan()` awaits that listing once, before it reads any state, and only maps it on the main actor. The chat
+    names' sources are computed once per rescan, and both naming passes look them up.
+  - The parsers' caches are locked, since the worker and the main actor's tail reads share them.
+    `CursorTranscriptParser` is no longer `@MainActor`. Codex display names, and every transcript's first working
+    directory, are remembered against the file the way Claude's names already were.
+  - Codex's sessions folder is watched when it exists, for the listing only: `AgentWatchEvents.worthARescan`'s
+    new `listingOnlyRoots` keeps its events from scheduling rescans, as before.
+  - Removed: the two-second path caches, `TranscriptListingInvalidation.shouldInvalidate`, Claude Desktop's
+    listing cache, and the readers that walked a folder to aggregate.
+  - Tests: `RecentFileIndexTests` on a made-up tree (session-folder history costs the walk nothing; a listing
+    between walks costs one look per reported path), `RescanListingRulesTests` (verified red with a folder
+    walk planted in `buildClaudeSessions`), and a listing-only root case in `RescanStormTests`.
+  - Measured after, both builds signed Debug, 30 s `sample` each under the same load (a full rescan every 0.5 s):
+    the main thread's time in the rescan fell from about 12.1 s (10.0 s of it listing) on `origin/development`
+    to about 2.5 s, none of it listing; the listing worker spent about 0.8 s.
+  - `docs/REGRESSIONS.md` entry 11 gains its 2026-12-18 addendum.
+
 ### 2026-12-11 - 2.0.2's release notes name the translations
 - **Developer label:** "What's left, per milestone … work towards that": 2.0.2's release notes, which still said "Everything else is unchanged" after #104 and #105 merged
 - **Agent label:** Claude Code (Opus 5.5) — docs/release-notes/2.0.2.md, each claim measured in `development`'s string catalog

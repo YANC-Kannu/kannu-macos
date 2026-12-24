@@ -21,14 +21,12 @@
 import CoreServices
 import XCTest
 
-/// Which FSEvents drop the cached transcript lists. An append to a running chat or a hook status
-/// write must not (that re-walked both project trees on the main actor on every event); a
-/// transcript appearing, disappearing or moving, or lost events, must.
+/// The FSEvents flags the transcript listing reads are CoreServices' own. What each event does to
+/// the listing (an append, a new, removed or renamed transcript, a hook write, lost events) is now
+/// `RecentFileIndexTests`: since 2026-12-18 the listing follows the reported paths instead of
+/// dropping a cached list (docs/REGRESSIONS.md entry 11).
 final class TranscriptListingInvalidationTests: XCTestCase {
     typealias R = TranscriptListingInvalidation
-
-    private let roots = ["/Users/me/.claude/projects", "/Users/me/.cursor/projects/"]
-    private let modified = UInt32(kFSEventStreamEventFlagItemModified | kFSEventStreamEventFlagItemIsFile)
 
     func testFlagValuesMatchCoreServices() {
         XCTAssertEqual(R.mustScanSubDirs, UInt32(kFSEventStreamEventFlagMustScanSubDirs))
@@ -38,57 +36,5 @@ final class TranscriptListingInvalidationTests: XCTestCase {
         XCTAssertEqual(R.itemCreated, UInt32(kFSEventStreamEventFlagItemCreated))
         XCTAssertEqual(R.itemRemoved, UInt32(kFSEventStreamEventFlagItemRemoved))
         XCTAssertEqual(R.itemRenamed, UInt32(kFSEventStreamEventFlagItemRenamed))
-    }
-
-    func testAnAppendToATranscriptKeepsTheLists() {
-        let events = [(path: "/Users/me/.claude/projects/-Users-me-app/abc.jsonl", flags: modified)]
-        XCTAssertFalse(R.shouldInvalidate(events: events, transcriptRoots: roots))
-    }
-
-    func testANewTranscriptDropsTheLists() {
-        let created = UInt32(kFSEventStreamEventFlagItemCreated | kFSEventStreamEventFlagItemIsFile)
-        XCTAssertTrue(R.shouldInvalidate(events: [(path: "/Users/me/.claude/projects/-Users-me-app/new.jsonl", flags: created)],
-                                         transcriptRoots: roots))
-        // A root given with a trailing slash still matches.
-        XCTAssertTrue(R.shouldInvalidate(events: [(path: "/Users/me/.cursor/projects/x/agent-transcripts/a.jsonl", flags: created)],
-                                         transcriptRoots: roots))
-    }
-
-    func testRemovedAndRenamedTranscriptsDropTheLists() {
-        let path = "/Users/me/.cursor/projects/x/agent-transcripts/a.jsonl"
-        XCTAssertTrue(R.shouldInvalidate(events: [(path: path, flags: UInt32(kFSEventStreamEventFlagItemRemoved))], transcriptRoots: roots))
-        XCTAssertTrue(R.shouldInvalidate(events: [(path: path, flags: UInt32(kFSEventStreamEventFlagItemRenamed))], transcriptRoots: roots))
-    }
-
-    func testHookStatusWritesKeepTheLists() {
-        // The hook writes a temporary file and renames it over the status file.
-        let events = [
-            (path: "/Users/me/.kannu/agent-status/.claude-abc.json.tmp", flags: UInt32(kFSEventStreamEventFlagItemCreated)),
-            (path: "/Users/me/.kannu/agent-status/claude-abc.json", flags: UInt32(kFSEventStreamEventFlagItemRenamed)),
-        ]
-        XCTAssertFalse(R.shouldInvalidate(events: events, transcriptRoots: roots))
-    }
-
-    func testASiblingDirectoryWithTheSamePrefixIsNotARoot() {
-        let created = UInt32(kFSEventStreamEventFlagItemCreated)
-        XCTAssertFalse(R.shouldInvalidate(events: [(path: "/Users/me/.claude/projects-old/a.jsonl", flags: created)],
-                                          transcriptRoots: roots))
-    }
-
-    func testLostEventsDropTheListsWhereverTheyArePointed() {
-        for flag in [kFSEventStreamEventFlagMustScanSubDirs, kFSEventStreamEventFlagUserDropped,
-                     kFSEventStreamEventFlagKernelDropped, kFSEventStreamEventFlagRootChanged] {
-            XCTAssertTrue(R.shouldInvalidate(events: [(path: "/Users/me/.kannu/agent-status", flags: UInt32(flag))],
-                                             transcriptRoots: roots))
-        }
-    }
-
-    func testOneListingEventInABatchIsEnough() {
-        let events = [
-            (path: "/Users/me/.claude/projects/p/a.jsonl", flags: modified),
-            (path: "/Users/me/.claude/projects/p/b.jsonl", flags: UInt32(kFSEventStreamEventFlagItemCreated)),
-        ]
-        XCTAssertTrue(R.shouldInvalidate(events: events, transcriptRoots: roots))
-        XCTAssertFalse(R.shouldInvalidate(events: [], transcriptRoots: roots))
     }
 }
