@@ -1139,7 +1139,9 @@ Guards: `RescanListingRulesTests`, a source scan: no folder walk or head reader 
 fed to it. It was verified red with a `FileManager.default.enumerator(at:` planted in
 `buildClaudeSessions`. `RecentFileIndexTests` uses a made-up tree: deep session folders cost the
 walk nothing, a listing between walks looks only at the reported paths, and lost events, a change
-to the root and the five-minute net each force a walk. Superseded: `TranscriptListingInvalidation.shouldInvalidate`
+to the root and the five-minute net each force a walk. `AgentTranscriptListerTests` runs whole
+listings against a made-up tree of every provider's folders (since 2026-12-23 the lister and
+`CursorTranscriptParser` compile into the logic target). Superseded: `TranscriptListingInvalidation.shouldInvalidate`
 and its cases, the two-second path caches, Desktop's listing cache. Still **missing**: a guard for
 the helpers in other files that the monitor calls on the main actor, because the scan reads only the
 monitor's own file. Manual check: with agents working, `sample` the app for 30 s and confirm no

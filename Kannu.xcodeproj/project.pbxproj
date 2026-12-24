@@ -76,6 +76,8 @@
 		AA1000000000000000000081 /* AgentSubagentFold.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000000000000000000080 /* AgentSubagentFold.swift */; };
 		AA1000000000000000000083 /* TranscriptListingInvalidation.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000000000000000000082 /* TranscriptListingInvalidation.swift */; };
 		AA1000000000000000000F81 /* RecentFileIndex.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000000000000000000F80 /* RecentFileIndex.swift */; };
+		AA1000000000000000000F83 /* CursorTranscriptParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000000000000000000F82 /* CursorTranscriptParser.swift */; };
+		AA1000000000000000000F85 /* AgentTranscriptListing.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000000000000000000F84 /* AgentTranscriptListing.swift */; };
 		AA1000000000000000000065 /* TerminalTabMatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000000000000000000064 /* TerminalTabMatcher.swift */; };
 		AA1000000000000000000055 /* ADRDetectionCommand.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000000000000000000054 /* ADRDetectionCommand.swift */; };
 		AA1000000000000000000047 /* ADRSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000000000000000000046 /* ADRSnapshot.swift */; };
@@ -256,6 +258,8 @@
 		AA1000000000000000000080 /* AgentSubagentFold.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AgentSubagentFold.swift; path = Kannu/managers/AgentStatus/AgentSubagentFold.swift; sourceTree = SOURCE_ROOT; };
 		AA1000000000000000000082 /* TranscriptListingInvalidation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TranscriptListingInvalidation.swift; path = Kannu/managers/AgentStatus/TranscriptListingInvalidation.swift; sourceTree = SOURCE_ROOT; };
 		AA1000000000000000000F80 /* RecentFileIndex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = RecentFileIndex.swift; path = Kannu/managers/AgentStatus/RecentFileIndex.swift; sourceTree = SOURCE_ROOT; };
+		AA1000000000000000000F82 /* CursorTranscriptParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CursorTranscriptParser.swift; path = Kannu/managers/AgentStatus/CursorTranscriptParser.swift; sourceTree = SOURCE_ROOT; };
+		AA1000000000000000000F84 /* AgentTranscriptListing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AgentTranscriptListing.swift; path = Kannu/managers/AgentStatus/AgentTranscriptListing.swift; sourceTree = SOURCE_ROOT; };
 		AA1000000000000000000064 /* TerminalTabMatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TerminalTabMatcher.swift; path = Kannu/managers/AgentStatus/TerminalTabMatcher.swift; sourceTree = SOURCE_ROOT; };
 		AA1000000000000000000054 /* ADRDetectionCommand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ADRDetectionCommand.swift; path = Kannu/managers/AgentStatus/ADRDetectionCommand.swift; sourceTree = SOURCE_ROOT; };
 		AA1000000000000000000046 /* ADRSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ADRSnapshot.swift; path = Kannu/managers/AgentStatus/ADRSnapshot.swift; sourceTree = SOURCE_ROOT; };
@@ -785,6 +789,8 @@
 				AA1000000000000000000081 /* AgentSubagentFold.swift in Sources */,
 				AA1000000000000000000083 /* TranscriptListingInvalidation.swift in Sources */,
 				AA1000000000000000000F81 /* RecentFileIndex.swift in Sources */,
+				AA1000000000000000000F83 /* CursorTranscriptParser.swift in Sources */,
+				AA1000000000000000000F85 /* AgentTranscriptListing.swift in Sources */,
 				AA1000000000000000000065 /* TerminalTabMatcher.swift in Sources */,
 				AA1000000000000000000055 /* ADRDetectionCommand.swift in Sources */,
 				AA1000000000000000000047 /* ADRSnapshot.swift in Sources */,

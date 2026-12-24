@@ -4,6 +4,20 @@ Each commit must add one new entry under `## [Unreleased]` before committing.
 
 ## [Unreleased]
 
+### 2026-12-23 - The transcript listing worker runs under unit tests
+- **Developer label:** SonarCloud's quality gate on #109 (48 % of new code covered, 80 % required), and "Move the lister into the test target and test it, to lift #109's coverage?" answered "Yes, add tests"
+- **Agent label:** Claude Code (Opus 5.5) — compile the listing worker and the Cursor transcript parser into the logic target and run whole listings against a made-up tree
+- **Changes:**
+  - `CursorTranscriptParser.swift` and `AgentTranscriptListing.swift` join the `KannuTests` target's Sources: both
+    need only Foundation since the parser left the main actor.
+  - `AgentTranscriptListerTests` (new) builds listings from made-up Claude, Codex, Cursor and Claude Desktop
+    folders and Claude Code process records. It checks the newest transcripts with their names, snippets and
+    projects, Cursor's subagent map and tail analysis, Desktop's parsed logs, and a live session's name from
+    outside the window.
+  - It also checks that a watched tree follows reported paths and a reset walks again, that Cursor's cached
+    analysis follows a changed file, and that an empty tree gives an empty listing with no process records.
+  - `docs/REGRESSIONS.md` entry 11's 2026-12-18 addendum names the new guard.
+
 ### 2026-12-18 - The agent rescan lists history folders off the main actor, at the cost of what changed
 - **Developer label:** "Fix: Kannu's agent rescan does its folder listing on the main actor, and its cost grows with the size of the user's agent history"
 - **Agent label:** Claude Code (Opus 5.5) — a listing worker with an FSEvents-fed index per history folder; the monitor awaits its result once per rescan and only applies it
