@@ -67,10 +67,38 @@ final class ParallaxHoverRulesTests: XCTestCase {
         if !shapes.contains(where: { $0 > lastTransform && $0 < firstHover }) {
             problems.append("no content shape between the last transform and the hover, so hover is hit-tested on the transformed art")
         }
-        if !code.contains("ParallaxOffset.target(") {
+        if !closureGuardsItsSpring(code, from: firstHover) {
             problems.append("hover starts a spring on every event, however small the change")
         }
         return problems
+    }
+
+    /// The hover handler's closure: from the first `{` after the handler to the brace that closes it.
+    /// Nil when the braces never balance.
+    static func hoverClosure(_ code: String, from hoverOffset: Int) -> String? {
+        let characters = Array(code.utf16)
+        guard let open = characters[hoverOffset...].firstIndex(of: UInt16(UInt8(ascii: "{"))) else { return nil }
+        var depth = 0
+        for index in open..<characters.count {
+            switch characters[index] {
+            case UInt16(UInt8(ascii: "{")): depth += 1
+            case UInt16(UInt8(ascii: "}")):
+                depth -= 1
+                if depth == 0 { return String(utf16CodeUnits: Array(characters[open...index]), count: index - open + 1) }
+            default: break
+            }
+        }
+        return nil
+    }
+
+    /// Whether the hover's own closure binds `ParallaxOffset.target` in a `guard let` before it starts any
+    /// spring, so an event whose change is under the floor returns before `withAnimation`. A call
+    /// anywhere else in the file, a result thrown away, or a check after the spring does not count.
+    static func closureGuardsItsSpring(_ code: String, from hoverOffset: Int) -> Bool {
+        guard let closure = hoverClosure(code, from: hoverOffset) else { return false }
+        guard let check = offsets(of: #"guard\s+let\s+\w+\s*=\s*ParallaxOffset\.target\s*\("#, in: closure).min() else { return false }
+        let firstSpring = offsets(of: #"withAnimation\s*\("#, in: closure).min() ?? Int.max
+        return check < firstSpring
     }
 
     func testTheParallaxTracksHoverOutsideItsOwnTilt() throws {
@@ -105,7 +133,7 @@ final class ParallaxHoverRulesTests: XCTestCase {
             .contentShape(Rectangle())
             .rotation3DEffect(.degrees(1), axis: (x: 1, y: 0, z: 0))
             .scaleEffect(1.02)
-            .onContinuousHover { _ in if ParallaxOffset.target(for: p, in: s, from: o, isHovering: h) != nil {} }
+            .onContinuousHover { _ in guard let next = ParallaxOffset.target(for: p, in: s, from: o, isHovering: h) else { return } }
         """
         XCTAssertEqual(Self.problems(in: planted),
                        ["no content shape between the last transform and the hover, so hover is hit-tested on the transformed art"])
@@ -116,7 +144,7 @@ final class ParallaxHoverRulesTests: XCTestCase {
         content
             .scaleEffect(1.02)
             .contentShape(Rectangle())
-            .onContinuousHover { _ in if ParallaxOffset.target(for: p, in: s, from: o, isHovering: h) != nil {} }
+            .onContinuousHover { _ in guard let next = ParallaxOffset.target(for: p, in: s, from: o, isHovering: h) else { return } }
             // never put .scaleEffect( or .rotation3DEffect( here
         """
         XCTAssertEqual(Self.problems(in: planted), [])
@@ -129,10 +157,61 @@ final class ParallaxHoverRulesTests: XCTestCase {
             .scaleEffect(1.02)
             .contentShape(Rectangle())
             .onContinuousHover { _ in
-                guard let next = ParallaxOffset.offset(for: location, in: viewSize) else { return }
-                if ParallaxOffset.target(for: p, in: s, from: next, isHovering: h) != nil {}
+                guard let point = ParallaxOffset.offset(for: location, in: viewSize) else { return }
+                guard let next = ParallaxOffset.target(for: p, in: s, from: point, isHovering: h) else { return }
             }
         """
         XCTAssertEqual(Self.problems(in: planted), [])
+    }
+
+    private static let floorProblem = "hover starts a spring on every event, however small the change"
+
+    /// CodeRabbit's case on #101: the file calls `ParallaxOffset.target`, but not in the hover's closure,
+    /// which springs on every event.
+    func testATargetCallOutsideTheClosureFails() {
+        let planted = """
+        private func unused() { _ = ParallaxOffset.target(for: p, in: s, from: o, isHovering: h) }
+        content
+            .scaleEffect(1.02)
+            .contentShape(Rectangle())
+            .onContinuousHover { phase in
+                withAnimation(.interactiveSpring(response: 0.1, dampingFraction: 0.5)) {
+                    offset = CGSize(width: x, height: y)
+                }
+            }
+        """
+        XCTAssertEqual(Self.problems(in: planted), [Self.floorProblem])
+    }
+
+    func testATargetWhoseResultIsThrownAwayFails() {
+        let planted = """
+        content
+            .scaleEffect(1.02)
+            .contentShape(Rectangle())
+            .onContinuousHover { phase in
+                _ = ParallaxOffset.target(for: p, in: s, from: o, isHovering: h)
+                withAnimation(.interactiveSpring(response: 0.1, dampingFraction: 0.5)) { offset = next }
+            }
+        """
+        XCTAssertEqual(Self.problems(in: planted), [Self.floorProblem])
+    }
+
+    func testATargetCheckedOnlyAfterTheSpringFails() {
+        let planted = """
+        content
+            .scaleEffect(1.02)
+            .contentShape(Rectangle())
+            .onContinuousHover { phase in
+                withAnimation(.interactiveSpring(response: 0.1, dampingFraction: 0.5)) { offset = next }
+                guard let next = ParallaxOffset.target(for: p, in: s, from: o, isHovering: h) else { return }
+            }
+        """
+        XCTAssertEqual(Self.problems(in: planted), [Self.floorProblem])
+    }
+
+    func testTheClosureEndsAtItsOwnBrace() {
+        let code = "x.onContinuousHover { a { b } c } trailing { d }"
+        let start = code.range(of: ".onContinuousHover")!.lowerBound.utf16Offset(in: code)
+        XCTAssertEqual(Self.hoverClosure(code, from: start), "{ a { b } c }")
     }
 }
