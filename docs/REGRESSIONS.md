@@ -2278,8 +2278,9 @@ an on-screen one would need the real pointer. So there is no before-and-after CP
 diagnostic's stack and the chain's order are the evidence.
 
 **Guard.** `ParallaxHoverRulesTests` fails when a transform is written after the hover handler, when the
-hover's content shape is not between the last transform and the hover, or when the closure does not
-go through `ParallaxOffset.target`. It is checked against the old chain, planted. `ParallaxOffsetTests` pins the
+hover's content shape is not between the last transform and the hover, or when the hover's own closure
+does not bind `ParallaxOffset.target` in a `guard let` before its first `withAnimation` (a call elsewhere
+in the file, a result thrown away, or a check after the spring all fail, each planted). It is checked against the old chain, planted. `ParallaxOffsetTests` pins the
 maths and the floor. **Missing:** the rule covers this one file. A new self-transforming hover elsewhere
 is caught only by reading this entry. Check a change here on the installed build by resting the pointer
 on the open notch's album art and reading `ps -o %cpu -p <pid>`.

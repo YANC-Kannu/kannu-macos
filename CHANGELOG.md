@@ -11,6 +11,20 @@ Each commit must add one new entry under `## [Unreleased]` before committing.
   - Release day no longer says to commit and push to `main`. The version bump and the release notes go through a pull request into `development`, the tag goes on its merge commit, and `main` receives only the appcast. v2.0.0, v2.0.1 and v2.0.2 were all released this way: each tag is on `development`'s first-parent history and none is on `main`.
   - The examples name `v2.0.3` instead of `v1.0.0`.
 
+### 2026-12-23 - The parallax rules test checks the floor inside the hover's own closure
+- **Developer label:** "Yes, narrow it" — CodeRabbit's finding on #101: the floor check passed when the call appeared anywhere in the file
+- **Agent label:** Claude Code (Opus 5.5) — scope `ParallaxHoverRulesTests`' floor check to the hover closure, with planted offenders
+- **Changes:**
+  - `ParallaxHoverRulesTests` now finds the hover handler's closure by its braces and requires it to bind
+    `ParallaxOffset.target` in a `guard let` before its first `withAnimation`. Until now a `ParallaxOffset.target(`
+    anywhere in the file passed, even with a closure that springs on every event.
+  - Planted offenders for CodeRabbit's case (the call outside the closure), a result thrown away with `_ =`, and a
+    check after the spring; a test that the closure ends at its own brace. The older planted cases use the
+    `guard let` form.
+  - Not taken from the finding: a UI-level test of a resting pointer. KannuTests cannot run SwiftUI, and an
+    off-screen harness could not deliver a synthetic hover (docs/REGRESSIONS.md, entry 26).
+  - docs/REGRESSIONS.md entry 26's guard paragraph says what the check now requires.
+
 ### 2026-12-11 - 2.0.2's release notes name the translations
 - **Developer label:** "What's left, per milestone … work towards that": 2.0.2's release notes, which still said "Everything else is unchanged" after #104 and #105 merged
 - **Agent label:** Claude Code (Opus 5.5) — docs/release-notes/2.0.2.md, each claim measured in `development`'s string catalog
