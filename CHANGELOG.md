@@ -4,6 +4,20 @@ Each commit must add one new entry under `## [Unreleased]` before committing.
 
 ## [Unreleased]
 
+### 2026-12-25 - The timer gets an as-built spec
+- **Developer label:** As-built specs, task 2.4 of `add-contributor-agent-setup`: `timer`, written from the code on `development`
+- **Agent label:** Claude Code (Opus 5.5) — the `timer` spec from `TimerManager`, the Clock-app bridge, the notch's Timer tab and Brain › Timer on `development` e3e9b1e3, each requirement naming the tests that pin it
+- **Changes:**
+  - New change `openspec/changes/add-timer-spec/`. Its ADDED delta for the new `timer` capability has 15 requirements:
+    the session, its events, Pause, Resume and Stop, Clock-app timers, names, a task's session, starting from the
+    Timer tab's bar, presets, Brain › Timer, the closed notch, and the Timer tab's composer, side column and focus.
+  - Each requirement ends with the tests that pin it, 88 test methods in 19 files. A Not pinned line names what the
+    requirement states but no test holds.
+  - The proposal lists three places where a doc comment and the code disagree (what a stop closes, a session's default
+    name, and which stop buttons say `stopped`), and the spec follows the code in each. It also names what is out of
+    scope, and where each part goes.
+  - `add-contributor-agent-setup/tasks.md` ticks 2.4. No code changes.
+
 ### 2026-12-23 - Release day says where a release is tagged
 - **Developer label:** "Check, then ship as a PR" (David, of the release-day docs drafted on 2026-12-07 after "then continue if you have anything else to pikcup")
 - **Agent label:** Claude Code (Opus 5.5) — scripts/RELEASE.md's Release day, checked against where v2.0.0, v2.0.1 and v2.0.2 are tagged

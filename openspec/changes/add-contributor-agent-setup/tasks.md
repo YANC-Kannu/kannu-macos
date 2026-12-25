@@ -25,7 +25,7 @@ already pin it. One capability per change, archived as soon as it is reviewed.
   Build it from `docs/REGRESSIONS.md`'s agent-status entries.
 - [ ] 2.2 `agent-security`: findings, policy rules and acknowledgement.
 - [ ] 2.3 `usage-limits`: providers, quota reads, alerts and refresh rules.
-- [ ] 2.4 `timer`: the timer itself (Time to log is already in `tasks`).
+- [x] 2.4 `timer`: the timer itself (Time to log is already in `tasks`). Change `add-timer-spec`.
 - [ ] 2.5 `launch-gate`: the Terms of Use gate, onboarding, and when a permission may first be asked
   (`LaunchGateRulesTests`, `FirstLaunchRulesTests`).
 - [ ] 2.6 `updates`: Sparkle, the feed and What's New, once `release-2-0`'s deltas are archived (section 7).
