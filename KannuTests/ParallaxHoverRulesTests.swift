@@ -38,12 +38,29 @@ final class ParallaxHoverRulesTests: XCTestCase {
     private static let transform = #"(?m)^\s*\.(rotation3DEffect|rotationEffect|scaleEffect|offset|projectionEffect|transformEffect)\s*\("#
     private static let hover = #"(?m)^\s*\.(onContinuousHover|onHover)\b"#
     private static let contentShape = #"(?m)^\s*\.contentShape\s*\("#
+    private static let targetGuard = #"\bguard\s+let\s+\w+\s*=\s*ParallaxOffset\.target\s*\("#
+    /// A spring, called with its arguments, `withAnimation(…) { … }`, or with a trailing closure alone,
+    /// `withAnimation { … }`.
+    private static let spring = #"\bwithAnimation\s*[({]"#
 
-    /// The source with `//` comments removed, so a comment may name a modifier.
-    private static func code(_ source: String) -> String {
-        source.split(separator: "\n", omittingEmptySubsequences: false)
-            .map { String($0).components(separatedBy: "//")[0] }
-            .joined(separator: "\n")
+    /// The source with every comment and string literal blanked to spaces, line breaks kept, so each
+    /// character keeps its offset. A comment may then name a modifier, and a string or a comment may
+    /// hold a brace or the guard's own text, without any of it being read as code.
+    static func code(_ source: String) -> String {
+        let units = Array(source.utf16)
+        var masked = units
+        var index = 0
+        while index < units.count {
+            guard let end = SwiftText.endOfCommentOrString(units, at: index) else {
+                index += 1
+                continue
+            }
+            for blank in index..<end where units[blank] != SwiftText.newline && units[blank] != SwiftText.carriageReturn {
+                masked[blank] = SwiftText.space
+            }
+            index = end
+        }
+        return String(decoding: masked, as: UTF16.self)
     }
 
     private static func offsets(of pattern: String, in code: String) -> [Int] {
@@ -74,7 +91,8 @@ final class ParallaxHoverRulesTests: XCTestCase {
     }
 
     /// The hover handler's closure: from the first `{` after the handler to the brace that closes it.
-    /// Nil when the braces never balance.
+    /// Nil when the braces never balance. `code` is the output of `code(_:)`, so a brace in a string or
+    /// a comment is already blank.
     static func hoverClosure(_ code: String, from hoverOffset: Int) -> String? {
         let characters = Array(code.utf16)
         guard let open = characters[hoverOffset...].firstIndex(of: UInt16(UInt8(ascii: "{"))) else { return nil }
@@ -93,12 +111,58 @@ final class ParallaxHoverRulesTests: XCTestCase {
 
     /// Whether the hover's own closure binds `ParallaxOffset.target` in a `guard let` before it starts any
     /// spring, so an event whose change is under the floor returns before `withAnimation`. A call
-    /// anywhere else in the file, a result thrown away, or a check after the spring does not count.
+    /// anywhere else in the file, a result thrown away, a check after the spring, or a guard inside a
+    /// nested function or closure, which need not run when the hover's closure does, does not count.
     static func closureGuardsItsSpring(_ code: String, from hoverOffset: Int) -> Bool {
         guard let closure = hoverClosure(code, from: hoverOffset) else { return false }
-        guard let check = offsets(of: #"guard\s+let\s+\w+\s*=\s*ParallaxOffset\.target\s*\("#, in: closure).min() else { return false }
-        let firstSpring = offsets(of: #"withAnimation\s*\("#, in: closure).min() ?? Int.max
+        let units = Array(closure.utf16)
+        let guards = offsets(of: targetGuard, in: closure).filter { runsAsClosureBody(units, at: $0) }
+        guard let check = guards.min() else { return false }
+        let firstSpring = offsets(of: spring, in: closure).min() ?? Int.max
         return check < firstSpring
+    }
+
+    /// The words whose braces open a block of the enclosing closure's own code. Any other brace opens a
+    /// closure or a declaration's body (a nested `func`, a computed property, a type), which may run
+    /// later or never.
+    private static let controlFlowKeywords: Set<String> = ["if", "else", "guard", "switch", "for", "while", "repeat", "do", "catch"]
+
+    /// Whether the code at `offset` in `closure` (a masked closure, starting with its own `{`) belongs to
+    /// the closure's own body: every brace around it, inside the closure's own, opens a control-flow
+    /// block. A guard in a `switch` case counts; one in a nested `func` or closure does not. Which case
+    /// or branch an event takes is not read, so the `.ended` reset may spring in a case of its own.
+    static func runsAsClosureBody(_ closure: [UInt16], at offset: Int) -> Bool {
+        var enclosing: [Bool] = []
+        for index in 0..<offset {
+            switch closure[index] {
+            case SwiftText.openBrace: enclosing.append(index > 0 && opensControlFlowBlock(closure, at: index))
+            case SwiftText.closeBrace: _ = enclosing.popLast()
+            default: break
+            }
+        }
+        return enclosing.dropFirst().allSatisfy { $0 }
+    }
+
+    /// Whether the statement that the brace at `open` belongs to starts with a control-flow keyword. The
+    /// statement starts after the previous brace, semicolon or line break outside parentheses and
+    /// brackets, so `} else {` reads `else` and a condition's own closure argument is skipped.
+    static func opensControlFlowBlock(_ units: [UInt16], at open: Int) -> Bool {
+        var nesting = 0
+        var start = open
+        while start > 0 {
+            let unit = units[start - 1]
+            if unit == SwiftText.closeParen || unit == SwiftText.closeBracket {
+                nesting += 1
+            } else if unit == SwiftText.openParen || unit == SwiftText.openBracket {
+                if nesting == 0 { break }
+                nesting -= 1
+            } else if nesting == 0, [SwiftText.openBrace, SwiftText.closeBrace, SwiftText.semicolon, SwiftText.newline].contains(unit) {
+                break
+            }
+            start -= 1
+        }
+        let head = String(decoding: units[start..<open], as: UTF16.self).trimmingCharacters(in: .whitespaces)
+        return controlFlowKeywords.contains(String(head.prefix { $0.isLetter }))
     }
 
     func testTheParallaxTracksHoverOutsideItsOwnTilt() throws {
@@ -213,5 +277,237 @@ final class ParallaxHoverRulesTests: XCTestCase {
         let code = "x.onContinuousHover { a { b } c } trailing { d }"
         let start = code.range(of: ".onContinuousHover")!.lowerBound.utf16Offset(in: code)
         XCTAssertEqual(Self.hoverClosure(code, from: start), "{ a { b } c }")
+    }
+
+    // CodeRabbit's review of #111: four ways the floor check could be fooled.
+
+    /// The trailing-closure form, as `BatteryStatusViewModel` writes it, is a spring too.
+    func testATrailingClosureSpringBeforeTheTargetFails() {
+        let planted = """
+        content
+            .scaleEffect(1.02)
+            .contentShape(Rectangle())
+            .onContinuousHover { phase in
+                withAnimation { isHovering = true }
+                guard let next = ParallaxOffset.target(for: p, in: s, from: o, isHovering: h) else { return }
+            }
+        """
+        XCTAssertEqual(Self.problems(in: planted), [Self.floorProblem])
+    }
+
+    /// A brace in a string or a comment before the guard does not end the closure early.
+    func testABraceInAStringOrACommentDoesNotEndTheClosure() {
+        let planted = #"""
+        content
+            .scaleEffect(1.02)
+            .contentShape(Rectangle())
+            .onContinuousHover { phase in
+                print("}")
+                print("an escaped \" quote, then }")
+                print("https://example.com/}")
+                /* } a closing brace in a comment */
+                guard let next = ParallaxOffset.target(for: p, in: s, from: o, isHovering: h) else { return }
+                withAnimation(.interactiveSpring(response: 0.1, dampingFraction: 0.5)) { offset = next }
+            }
+        """#
+        XCTAssertEqual(Self.problems(in: planted), [])
+    }
+
+    /// The guard's text in a string or a block comment is not a guard.
+    func testTheGuardWrittenInAStringOrACommentFails() {
+        for text in [#"print("guard let next = ParallaxOffset.target(")"#, "/* guard let next = ParallaxOffset.target( */"] {
+            let planted = """
+            content
+                .scaleEffect(1.02)
+                .contentShape(Rectangle())
+                .onContinuousHover { phase in
+                    \(text)
+                    withAnimation(.interactiveSpring(response: 0.1, dampingFraction: 0.5)) { offset = next }
+                }
+            """
+            XCTAssertEqual(Self.problems(in: planted), [Self.floorProblem], text)
+        }
+    }
+
+    /// A guard in a nested function or closure need not run when the hover's closure does, so it guards
+    /// nothing the closure springs.
+    func testATargetGuardInANestedFunctionOrClosureFails() {
+        let nested = [
+            "func unused() {\n    guard let next = ParallaxOffset.target(for: p, in: s, from: o, isHovering: h) else { return }\n}",
+            "DispatchQueue.main.async {\n    guard let next = ParallaxOffset.target(for: p, in: s, from: o, isHovering: h) else { return }\n}",
+        ]
+        for declaration in nested {
+            let planted = """
+            content
+                .scaleEffect(1.02)
+                .contentShape(Rectangle())
+                .onContinuousHover { phase in
+            \(declaration)
+                    withAnimation(.interactiveSpring()) { isHovering = true }
+                }
+            """
+            XCTAssertEqual(Self.problems(in: planted), [Self.floorProblem], declaration)
+        }
+    }
+
+    /// A guard in a `switch` case is the closure's own code, and a reset that springs in another case is
+    /// allowed, as `.ended` does.
+    func testATargetGuardInASwitchCasePasses() {
+        let planted = """
+        content
+            .scaleEffect(1.02)
+            .contentShape(Rectangle())
+            .onContinuousHover { phase in
+                switch phase {
+                case .active(let location):
+                    guard NSEvent.pressedMouseButtons == 0 else { return }
+                    guard let next = ParallaxOffset.target(for: location, in: s, from: o, isHovering: h) else { return }
+                    withAnimation(.interactiveSpring(response: 0.1, dampingFraction: 0.5)) { offset = next }
+                case .ended:
+                    withAnimation { offset = .zero }
+                }
+            }
+        """
+        XCTAssertEqual(Self.problems(in: planted), [])
+    }
+
+    func testABraceOpensTheClosuresOwnBlockOnlyAfterAControlFlowKeyword() {
+        let lines = [
+            ("switch phase {", true),
+            ("} else {", true),
+            ("if let x = items.first(where: { $0 > 1 }) {", true),
+            ("func unused() {", false),
+            ("withAnimation {", false),
+            ("DispatchQueue.main.async {", false),
+            ("let reset = {", false),
+        ]
+        for (line, expected) in lines {
+            let units = Array(line.utf16)
+            XCTAssertEqual(Self.opensControlFlowBlock(units, at: units.count - 1), expected, line)
+        }
+    }
+
+    /// Strings (escaped quotes, interpolations holding quotes, raw and multi-line) and comments (nested
+    /// block comments included) are blanked, and every character keeps its offset.
+    func testTheMaskBlanksStringsAndCommentsAndKeepsOffsets() {
+        let source = ##"""
+        a("🔋}\(f("{"))\"}") // }
+        b(#"}"#) /* { /* } */ } */ c
+        d("""
+          } "quoted" {
+          """)
+        """##
+        let masked = Self.code(source)
+        XCTAssertEqual(masked.utf16.count, source.utf16.count)
+        XCTAssertEqual(masked.components(separatedBy: "\n").count, source.components(separatedBy: "\n").count)
+        XCTAssertEqual(masked.split(whereSeparator: \.isWhitespace), ["a(", ")", "b(", ")", "c", "d(", ")"])
+    }
+}
+
+/// Just enough Swift lexing to find where a comment or a string literal ends.
+private enum SwiftText {
+    static let slash = UInt16(UInt8(ascii: "/"))
+    static let star = UInt16(UInt8(ascii: "*"))
+    static let quote = UInt16(UInt8(ascii: "\""))
+    static let hash = UInt16(UInt8(ascii: "#"))
+    static let backslash = UInt16(UInt8(ascii: "\\"))
+    static let openParen = UInt16(UInt8(ascii: "("))
+    static let closeParen = UInt16(UInt8(ascii: ")"))
+    static let openBracket = UInt16(UInt8(ascii: "["))
+    static let closeBracket = UInt16(UInt8(ascii: "]"))
+    static let openBrace = UInt16(UInt8(ascii: "{"))
+    static let closeBrace = UInt16(UInt8(ascii: "}"))
+    static let semicolon = UInt16(UInt8(ascii: ";"))
+    static let newline = UInt16(UInt8(ascii: "\n"))
+    static let carriageReturn = UInt16(UInt8(ascii: "\r"))
+    static let space = UInt16(UInt8(ascii: " "))
+
+    /// One past the end of the comment or string literal that starts at `index`, or nil when none does.
+    static func endOfCommentOrString(_ units: [UInt16], at index: Int) -> Int? {
+        if starts(units, at: index, with: slash, slash) {
+            return units[index...].firstIndex(of: newline) ?? units.count
+        }
+        if starts(units, at: index, with: slash, star) {
+            return endOfBlockComment(units, from: index)
+        }
+        var hashes = 0
+        while index + hashes < units.count, units[index + hashes] == hash { hashes += 1 }
+        guard index + hashes < units.count, units[index + hashes] == quote else { return nil }
+        return endOfString(units, from: index + hashes, hashes: hashes)
+    }
+
+    /// Swift block comments nest.
+    private static func endOfBlockComment(_ units: [UInt16], from index: Int) -> Int {
+        var depth = 0
+        var cursor = index
+        while cursor < units.count {
+            if starts(units, at: cursor, with: slash, star) {
+                depth += 1
+                cursor += 2
+            } else if starts(units, at: cursor, with: star, slash) {
+                depth -= 1
+                cursor += 2
+                if depth == 0 { return cursor }
+            } else {
+                cursor += 1
+            }
+        }
+        return units.count
+    }
+
+    /// `open` is the literal's first quote; `hashes` is how many `#` a raw string's delimiters carry.
+    /// A single-line literal left open ends at its line break.
+    private static func endOfString(_ units: [UInt16], from open: Int, hashes: Int) -> Int {
+        let multiline = starts(units, at: open, with: quote, quote, quote)
+        var cursor = open + (multiline ? 3 : 1)
+        while cursor < units.count {
+            if units[cursor] == backslash, isRun(of: hash, count: hashes, in: units, at: cursor + 1) {
+                let escaped = cursor + 1 + hashes
+                cursor = escaped < units.count && units[escaped] == openParen
+                    ? endOfInterpolation(units, from: escaped)
+                    : escaped + 1
+                continue
+            }
+            if multiline {
+                if starts(units, at: cursor, with: quote, quote, quote), isRun(of: hash, count: hashes, in: units, at: cursor + 3) {
+                    return cursor + 3 + hashes
+                }
+            } else {
+                if units[cursor] == quote, isRun(of: hash, count: hashes, in: units, at: cursor + 1) {
+                    return cursor + 1 + hashes
+                }
+                if units[cursor] == newline { return cursor }
+            }
+            cursor += 1
+        }
+        return units.count
+    }
+
+    /// An interpolation is code, so it may hold strings, comments and parentheses of its own.
+    private static func endOfInterpolation(_ units: [UInt16], from open: Int) -> Int {
+        var depth = 0
+        var cursor = open
+        while cursor < units.count {
+            if let end = endOfCommentOrString(units, at: cursor) {
+                cursor = end
+                continue
+            }
+            if units[cursor] == openParen {
+                depth += 1
+            } else if units[cursor] == closeParen {
+                depth -= 1
+                if depth == 0 { return cursor + 1 }
+            }
+            cursor += 1
+        }
+        return units.count
+    }
+
+    private static func starts(_ units: [UInt16], at index: Int, with expected: UInt16...) -> Bool {
+        index + expected.count <= units.count && Array(units[index..<(index + expected.count)]) == expected
+    }
+
+    private static func isRun(of unit: UInt16, count: Int, in units: [UInt16], at index: Int) -> Bool {
+        index + count <= units.count && units[index..<(index + count)].allSatisfy { $0 == unit }
     }
 }

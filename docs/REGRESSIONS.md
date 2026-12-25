@@ -2279,10 +2279,18 @@ diagnostic's stack and the chain's order are the evidence.
 
 **Guard.** `ParallaxHoverRulesTests` fails when a transform is written after the hover handler, when the
 hover's content shape is not between the last transform and the hover, or when the hover's own closure
-does not bind `ParallaxOffset.target` in a `guard let` before its first `withAnimation` (a call elsewhere
-in the file, a result thrown away, or a check after the spring all fail, each planted). It is checked against the old chain, planted. `ParallaxOffsetTests` pins the
-maths and the floor. **Missing:** the rule covers this one file. A new self-transforming hover elsewhere
-is caught only by reading this entry. Check a change here on the installed build by resting the pointer
+does not bind `ParallaxOffset.target` in a `guard let` before its first `withAnimation`, called either as
+`withAnimation(…) { … }` or as `withAnimation { … }`. The guard must be the closure's own code: inside a
+`switch` case, an `if` or another control-flow block it counts; inside a nested `func` or closure, which
+need not run when the hover's does, it does not. Strings and comments are blanked before the source is
+read, so a `}` in a string or a comment cannot end the closure early, and the guard's text in a string or
+a comment is not a guard. A call elsewhere in the file, a result thrown away, a check after the spring, a
+trailing-closure spring before the guard, the guard's text in a string or a comment, and a guard in a
+nested function or closure all fail, each planted. It is checked against the old chain, planted.
+`ParallaxOffsetTests` pins the maths and the floor. **Missing:** the rule covers this one file. A new
+self-transforming hover elsewhere is caught only by reading this entry. Which branch an event takes is
+not read: the `.ended` reset springs in a case of its own without the guard, as it should, so a guard in
+an `if` that the spring sits outside of would also pass. Check a change here on the installed build by resting the pointer
 on the open notch's album art and reading `ps -o %cpu -p <pid>`.
 
 ---
