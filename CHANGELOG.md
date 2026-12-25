@@ -4,6 +4,33 @@ Each commit must add one new entry under `## [Unreleased]` before committing.
 
 ## [Unreleased]
 
+### 2026-12-25 - The parallax rules test reads past strings, comments and nested functions
+- **Developer label:** CodeRabbit's review of #111: "Recognize `withAnimation` calls without parentheses.", "Exclude string and comment contents from brace balancing.", "Exclude string contents from the guard check." and "Require the target guard to control the active animation path.", left for a follow-up when #111 merged
+- **Agent label:** Claude Code (Opus 5.5) — harden `ParallaxHoverRulesTests`' source-reading helper, each rule checked against an offender planted in `View+Parallax3D.swift`
+- **Changes:**
+  - `ParallaxHoverRulesTests` blanks every string literal and comment in one lexical pass before it reads the
+    source, and each character keeps its offset. Escaped quotes, interpolations, raw and multi-line strings and
+    nested block comments are handled. A `}` in a string or a comment no longer ends the hover's closure early,
+    which failed a valid handler; the guard's text in a string or a block comment no longer passes for a guard;
+    and a `//` inside a string such as `"https://example.com"` no longer cuts its line short.
+  - The spring the guard must come before is matched in both call forms, `withAnimation(…) { … }` and
+    `withAnimation { … }`. The trailing-closure form, which `BatteryStatusViewModel` uses, went unseen, so a
+    spring written that way before the guard passed.
+  - The guard counts only as the closure's own code: every brace around it inside the closure must open a
+    control-flow block (`switch`, `if`, `else`, `guard`, `for`, `while`, `repeat`, `do`, `catch`), so a guard
+    in a nested `func` or closure no longer satisfies the check. Chosen over full scope tracking because which
+    `case` or branch an event takes cannot be read from braces, and the `.ended` reset springs in a case of its
+    own without the guard on purpose. The production file passes unchanged.
+  - Planted fixtures for each finding: a trailing-closure spring before the guard; `}` in strings and in a block
+    comment before a valid guard, which passes; the guard's text in a string and in a block comment; the guard
+    in a nested function and in a `DispatchQueue.main.async` closure. Also a `switch` fixture that passes, a test
+    of which braces open the closure's own blocks, and a test of the blanking itself.
+  - Planted in `Kannu/components/Music/View+Parallax3D.swift` and then taken out, the first, third and fourth
+    offenders turn the real-file test red and the brace in a string leaves it green; the helper as #111 merged
+    it passed the first, third and fourth and failed the second. No file under `Kannu/` changes.
+  - docs/REGRESSIONS.md entry 26's guard paragraph says what the check now requires, and that the branch an
+    event takes is still not read.
+
 ### 2026-12-23 - Release day says where a release is tagged
 - **Developer label:** "Check, then ship as a PR" (David, of the release-day docs drafted on 2026-12-07 after "then continue if you have anything else to pikcup")
 - **Agent label:** Claude Code (Opus 5.5) — scripts/RELEASE.md's Release day, checked against where v2.0.0, v2.0.1 and v2.0.2 are tagged
